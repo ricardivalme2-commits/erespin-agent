@@ -1,0 +1,101 @@
+# 本机真实验证记录
+
+> #嘉立创EDA AI生态热身赛
+
+本文件记录开发机上**实际执行**的验证结果，供评委核对。可用 `npm test` 在本机重跑。
+
+## 环境
+
+| 项 | 实际值 | 获取方式 |
+| --- | --- | --- |
+| 操作系统 | Windows（Git Bash） | — |
+| Node.js | v22.23.4 | `node -v` |
+| Git | 2.55.0.windows.3 | `git --version` |
+| 嘉立创EDA专业版 | `4.1.126.e878aa07` | `lceda-pro --help` 首行 |
+| CLI 端点 | `connected:true`、`versionMatch:true`、`resultChannel:true` | `lceda-pro doctor` |
+| CLI 可执行文件 | `D:/lceda-pro/lceda-pro.exe`（国内版 `lceda-pro`） | `command -v lceda-pro` |
+| 执行日期 | 2026-12-09 | — |
+
+## 官方格式校验（非预设结果）
+
+| 文件 | 命令 | 结果 |
+| --- | --- | --- |
+| `fixtures/baseline/sch/Main/P1.esch2` | `lceda-pro format validate --file <abs>` | `value.ok=true`，error 0 / warning 0 / info 12 |
+| `fixtures/baseline/pcb/Board1.epcb2` | `lceda-pro format validate --file <abs>` | `value.ok=true`，error 0 / warning 0 / info 19 |
+| 改版后的两份记录流 | 由 `verifyProject()` 逐文件自动调用 | `value.ok=true`，error 0 |
+
+info 均为 `REF_UNVERIFIABLE`：单文档导出不含 SYMBOL / FOOTPRINT / DEVICE 库文档，官方校验器无法交叉验证库引用，属信息级提示，不影响 `value.ok`。
+
+## `npm test` 完整输出（真实模式）
+
+```
+ReSpin Agent 测试案例 · #嘉立创EDA AI生态热身赛
+
+PASS  案例 1 · 工程解析 + 官方格式校验 + 越权指令拦截
+      - 解析 97 条记录、6 个器件、15 个网络
+      - 官方校验通过：pcb/Board1.epcb2（0 error / 19 info）
+      - 官方校验通过：sch/Main/P1.esch2（0 error / 12 info）
+      - Schema 层拦截「整板重新生成」指令
+      - EDA CLI 4.1.126.e878aa07；编辑器端点 已连接
+
+PASS  案例 2 · Pin-to-Pin 换主控的精准增量改版
+      - 完整流程通过：模型提议 → 裁决 → 写入 → 复验
+      - 官方校验 2 份文件；授权改动 9 行；违规 0 条
+      - 器件位置 / 板框 / 布线几何零改动
+      - 原理图器件型号 + 立创编号 + PCB 属性三端联动
+      - 原工程字节级不变，输出为独立完整工程
+      - ECO 报告已输出：out/case02-report.json / out/case02-ECO.md
+
+PASS  案例 3 · 幻觉拦截与事务回滚
+      - 模型幻觉（虚构器件）在裁决层被拦截，零写入
+      - 复验不通过 → 事务回滚，完整保留失败证据
+      - 原工程字节级不变（对比全部文件 SHA-256）
+
+PASS  案例 4 · 引脚重映射与多厂商模型接入
+      - 模型接入层跑通（录制回放，报告明确标注 simulated，仅用于离线自测）
+      - 非 Pin-to-Pin 换型：2 处焊盘重映射，网络名集合不变，官方校验通过
+      - 真实模型调用：未配置 ERESPIN_API_KEY/ERESPIN_MODEL，跳过（配置后自动执行并写入 out/model-run.json）
+
+全部通过：4 个案例
+```
+
+## 离线 CI 模式
+
+命令：`LCEDA_CLI=__nonexistent_eda_cli__ ERESPIN_OFFLINE=1 npm test`
+
+结果：4 个案例全部 PASS；两份记录流的官方校验显式输出 `SKIPPED（当前环境无 lceda-pro CLI，CI 离线模式）`，`verification.mode = "offline"`。**离线模式不冒充真实校验结果**，仅用于无 EDA 客户端环境的逻辑回归。
+
+## 真实大模型 API 调用（2026-12-09，最终结果）
+
+| 项 | 实际值 |
+| --- | --- |
+| 厂商 / 模型 | 深度求索 DeepSeek / `deepseek-flash`（DeepSeek-V4.1-Flash-1017） |
+| 协议与端点 | OpenAI Chat Completions 兼容，`https://api.deepseek.com/chat/completions` |
+| 凭据来源 | 参赛者本人填入本地 `.env`（已在 `.gitignore` 中，未提交） |
+| 测试样例 | `fixtures/baseline` + 「把主控 U1 换成 STM32F103C8T6，保留全部已验证约束」 |
+| 命令 | `node src/cli.mjs apply fixtures/baseline "<诉求>" --out out/compat-deepseek --report out/compat-deepseek.json`，另执行 `node src/cli.mjs case 4` |
+| 结果 | **通过**：`passed=true`、`stage=apply`、`changeCount=9`、退出码 0 |
+| 闭环复验 | 两份记录流 `format validate` 均 `ok=true` / `errorCount=0`；约束锁定 9 行授权改动、0 违规；网表集合零增减；BOM 联动 `C8734`；输出独立完整工程 `out/compat-deepseek/` |
+| `simulated` | `false`（真实 API 调用，非回放） |
+| 模型记录 | `llm.latencyMs=4256`；usage：prompt 2047 / completion 746 / total 2793 tokens |
+| 运行证据 | `out/compat-deepseek.json`、`out/compat-deepseek.md`、`out/compat-deepseek/`、`out/model-run.json`（`case 4`：`passed=true`、`changeCount=9`、`verificationPassed=true`） |
+
+`npm test` 最终为 **4 个案例全部 PASS**，案例 4 输出「真实模型调用完成：openai/deepseek-flash，结果 通过」。
+
+### 达成通过前的迭代（如实记录，测试样例与预期结果全程未改）
+
+| 次序 | 结果 | 处置 |
+| --- | --- | --- |
+| 1 | `HTTP 402 insufficient_balance_error`（账户余额不足，642 ms） | 参赛者充值；补上模型侧异常留证（零写入、退出码 1、`llm.error`） |
+| 2 | 模型把 `from` 填成 PCB 域内嵌器件对象 JSON，裁决拒绝 | 摘要还原纯型号 + Schema 规范化型号引用 + 提示词约束 |
+| 3 | 模型往可选 `recompute` 填中文说明，裁决拒绝 | 非结构化建议忽略并留 warning（内核本就不执行该字段） |
+| 4 | 模型输出不合法 JSON，解析失败 | 括号配平提取 + 解析失败也纳入一次纠错重试 |
+| 5 | **通过**（见上表） | 同一命令、同一测试样例重跑成功 |
+
+上述改动只涉及「给模型看的摘要呈现」与「模型输出的规范化 / 容错」，**裁决严格性未降低**（档案内型号、已验证替代关系、封装一致、与工程现状相符仍为硬约束），未用 `--plan-file` 或 `replay` 冒充真实调用。详细记录见 `docs/model-compat.md` 第 3.1 节。
+
+## 未执行的部分（如实标注）
+
+- ERC / DRC / Gerber 导出：需要 GUI 会话，本项目默认不依赖，以保证 CI 与评委环境可复现。
+- 其余计划厂商实测：当前实测通过 1 家，取得其他厂商凭据后须基于**本次修复后的同一 commit** 重跑。
+- 演示视频、报名立项、GitHub 公开仓库与连续 commit：赛事规则要求参赛者本人完成。

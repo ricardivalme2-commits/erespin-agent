@@ -1,0 +1,176 @@
+# ReSpin Agent — 嘉立创EDA `.eprj3` 精准增量改版 Agent
+
+> #嘉立创EDA AI生态热身赛
+
+**参赛赛道：AI Agent 赛道** ｜ 作品形式：独立 Agent（可插拔多厂商大模型 + 确定性工程内核）
+
+一句话定位：**让大模型只负责「提议」，把「写板」的权力交给可验证的确定性内核。**
+
+---
+
+## 1. 为什么做这个
+
+官方练习教程里写了一句很关键的话：
+
+> 「AI 生成的原理图需要人工核对网表是否正确；每次生成的网表和 BOM 可能不一样。」
+
+现实中的硬件改版（换主控、断供替代、降本换型）不是「重新画一块板」。工程师已经验证过的板框、叠层、网络命名、器件位置、布线、BOM 立创编号，都是不能丢的资产。但让 Agent「根据新需求重新生成工程」，这些约束会被整体冲掉；让大模型直接改 `.eprj3` 文本，又会出现虚构器件、编造引脚号、破坏引用完整性。
+
+ReSpin 的做法是把职责切开：
+
+```
+用户诉求 + 工程语义摘要
+        │
+        ▼
+[模型提议层]  只输出结构化 ChangePlan（换哪颗料 / 换成什么 / 为什么）
+        │      Schema 校验：禁止整板重生成、禁止编造坐标、档案外型号一律拒绝
+        ▼
+[确定性裁决层] 查离线器件档案 → 引脚信号核验 → 替代关系 / 封装一致性校验
+        │      任何一条不过 → 整单拒绝，零写入
+        ▼
+[事务写入层] 在临时副本上做记录级精准改写（只动型号/料号/值/焊盘号）
+        │
+        ▼
+[闭环复验层] 官方 format validate + 约束锁定断言 + 网表保留 + BOM 联动
+        │
+        ├─ 通过 → 原子提交为独立的新 .eprj3 工程 + 输出 ECO 报告
+        └─ 不通过 → 删除副本，原工程一个字节都不变
+```
+
+**任何一处字节改动都必须在 ECO 清单里有对应授权**，否则判定违规并回滚。这是本工具与「AI 重画整板」最本质的区别。
+
+## 2. 真实接入嘉立创EDA 的方式
+
+| 接入点 | 具体实现 |
+| --- | --- |
+| `.eprj3` 文件夹工程 | 解析 `sch/**/*.esch2`、`pcb/**/*.epcb2` 的官方记录流：`{shell}\|\|{payload}\|` + LF；保留原始行，未改动行字节级不变 |
+| 官方 CLI | `lceda-pro doc format`（读取 199 个格式类型定义）、`lceda-pro format validate`（**每次改版后逐文件真实调用**）、`lceda-pro doctor`、`invoke` 封装 |
+| 官方格式规范 | 基线工程与改版结果都依据 `TDocHead` / `TMSchComponent` / `TSchAttr` / `TNet` / `TPadNetWire` / `TPcbAttr` 等字段构造，实测 `value.ok = true` |
+| 工程语义 | 器件语义图、网络集合、PAD_NET 焊盘映射、板框 POLY、几何记录指纹 |
+
+`format validate` 的顶层 `ok` 只表示命令执行成功，本项目按官方说明以 **`value.ok`** 作为格式校验结论，并单独统计 error / warning / info。
+
+## 3. 安装（零第三方依赖）
+
+```bash
+# 环境要求
+#   Node.js >= 20（开发机：v22.23.4）
+#   嘉立创EDA专业版桌面客户端 >= V4.1.70，推荐 V4.1.118+（开发机：4.1.126.e878aa07）
+#   浏览器版不支持 CLI；国内版可执行文件为 lceda-pro，国际版为 easyeda-pro
+#   不需要 npm install，项目 dependencies 为空
+
+git clone <你的公开仓库地址> erespin-agent
+cd erespin-agent
+node src/cli.mjs doctor      # 检查 CLI 版本、编辑器端点、模型配置
+npm test                     # 运行 4 个测试案例
+```
+
+若 `lceda-pro` 不在 PATH，用 `LCEDA_CLI=D:/lceda-pro/lceda-pro.exe` 指定（或设置 `EASYEDA_CLI`）。
+在没有 EDA 客户端的机器上做逻辑回归：`ERESPIN_OFFLINE=1 npm test`，此时官方校验会被**显式标记为 SKIPPED**，绝不伪装成通过。
+
+## 4. 运行命令
+
+```bash
+# 查看工程语义摘要（器件、网络、记录数）
+node src/cli.mjs analyze fixtures/baseline
+
+# 单独调用官方格式校验器
+node src/cli.mjs validate fixtures/baseline/sch/Main/P1.esch2
+
+# 完整改版：使用给定 ChangePlan，无需模型 API，评委可零配置复现
+node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" \
+  --plan-file fixtures/scenarios/plan-mcu-swap.json \
+  --out out/respin --report out/respin-report.json
+
+# 完整改版：真实调用大模型（需先配置 .env）
+cp .env.example .env        # 默认已配好 DeepSeek 基址与模型，只需填 ERESPIN_API_KEY
+node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" \
+  --out out/live --report out/live-report.json
+
+# 只预览不落盘
+node src/cli.mjs apply fixtures/baseline "换料" --plan-file fixtures/scenarios/plan-ldo-costdown.json --dry-run
+
+# 运行单个案例 / 全部案例
+node src/cli.mjs case 2
+npm test
+```
+
+`--plan-file` 传入的是**改版输入**，不是运行结果：裁决、写入、事务、官方校验、复验全部真实执行。它让没有模型 API Key 的评委也能一键复现完整闭环。
+
+## 5. 测试案例与预期结果
+
+| 案例 | 运行命令 | 预期结果 |
+| --- | --- | --- |
+| 1 · 解析 + 官方校验 + 越权拦截 | `node src/cli.mjs case 1` | 解析 97 条记录 / 6 个器件 / 15 个网络；两份记录流 `format validate` 均 0 error；含 `regenerateProject` 的计划被拒绝 |
+| 2 · Pin-to-Pin 换主控 | `node src/cli.mjs case 2` | 输出独立完整工程；9 行授权改动全部登记在 ECO；违规 0；网表集合与几何零变化；BOM 型号与立创编号联动；原工程 SHA-256 不变；产出 `out/case02-ECO.md` |
+| 3 · 幻觉拦截与事务回滚 | `node src/cli.mjs case 3` | 虚构型号在裁决层被拒、零写入；改动被锁定器件时复验失败并回滚，保留完整失败证据；两种失败下原工程字节不变 |
+| 4 · 引脚重映射与模型接入 | `node src/cli.mjs case 4` | 录制回放跑通模型提议路径并在报告中标注 `simulated`；GD32 换型产生 2 处 PAD_NET 重映射（30→42、31→43），网络名集合不变且官方校验通过；配置真实 API 后自动执行真实调用并写 `out/model-run.json` |
+
+本机实测（2026-12-09，嘉立创EDA专业版 4.1.126.e878aa07）：**4 个案例全部 PASS**；DeepSeek `deepseek-flash` 真实模型调用（`simulated=false`）亦通过，产出 `out/compat-deepseek/` 与 ECO 报告。详见 `docs/verification-log.md` 与 `docs/model-compat.md` 第 3 节。
+
+## 6. 模型接入与兼容性
+
+- 支持 **OpenAI Chat Completions 兼容协议**（覆盖多数国内外厂商，只需改 `ERESPIN_BASE_URL` / `ERESPIN_MODEL`）、**Anthropic 原生协议**，以及自研框架可走的 `custom`。
+- 凭据只从环境变量读取，不写进提示词、源码或 git 提交。
+- `replay` 提供者与 `fixtures/scenarios/replay-plan.json` **仅用于离线单元自测与 CI**，报告里强制标注 `simulated`，不作为参赛演示的实际运行结果。
+- 赛事要求「至少实测一家厂商，注明模型名称及版本，附测试样例、预期结果及运行命令」。**已完成 1 家实测通过**：DeepSeek `deepseek-flash`（DeepSeek-V4.1-Flash-1017），记录表与运行证据见 `docs/model-compat.md` 第 3 节。后续扩充其他厂商时，须基于**同一 commit + 同一组测试样例**重跑；实测通过厂商越多，兼容性加分越多。
+
+## 7. 提交物自查（对照赛事要求）
+
+| 赛事要求 | 本项目对应 |
+| --- | --- |
+| 赛事期间新立项、原创开发 | 本仓库为本次赛事新建；核心代码原创，仅引用官方公开格式规范 |
+| 两赛道均须实质接入 CLI 或 `.eprj3` | 解析真实记录流 + 逐文件调用 `lceda-pro format validate` |
+| AI Agent 赛道须接入模型 | `src/llm/client.mjs` 真实 fetch 调用，多厂商可插拔；`case 4` 走模型提议路径 |
+| 实际可用、可复现 | 4 个案例零配置可跑；`tools/make-fixture.mjs` 可重建基线工程 |
+| GitHub 公开仓库 + 中文 README + 目标验收表 | `README.md` / `ACCEPTANCE.md` |
+| 至少 3 个可运行测试案例 + 复现说明 | 提供 4 个，命令与预期结果见第 5 节 |
+| 真实、连续 commit / PR 记录 | 本人公开仓库 <https://github.com/ricardivalme2-commits/erespin-agent>，已按模块分批提交并持续迭代（见第 9 节） |
+| 项目演示视频 | 分镜脚本 `docs/demo-script.md`；需参赛者录制发布 |
+| 统一参赛话题 | `#嘉立创EDA AI生态热身赛` 已保留在本 README 与 ECO 报告中，视频简介亦须保留 |
+
+## 8. 输出物
+
+- `out/<名称>/`：改版后的完整 `.eprj3` 文件夹工程（原件不被修改）。
+- `out/*-report.json`：结构化 ECO 报告（模型记录、裁决、逐行变更、四维复验结论）。
+- `out/*-ECO.md`：人可读变更报告，含变更清单与复验结果。
+- 记录级改写入保证 `git diff` 只显示真实改动行，便于评审逐行核对。
+
+## 9. 参赛者本人必须完成的事
+
+1. 在赛事页用**本人嘉立创账号**完成「报名立项」（AI Agent 赛道），等待审核（作品提交截止 2027-02-12）。✅ 已完成。
+2. GitHub 公开仓库：<https://github.com/ricardivalme2-commits/erespin-agent>。本地仓库已用参赛者本人身份按模块分批提交，不代填提交者、不伪造日期；首次推送后按真实开发节奏持续提交，不要临近截止一次性上传成品：
+
+   ```bash
+   git add <具体文件>
+   git commit -m "feat/fix/docs: 做了什么"
+   git push
+   ```
+
+3. 模型 API Key 已填入本地 `.env`，DeepSeek 真实实测已通过（1 家）；若取得其他厂商凭据，可按 `docs/model-compat.md` 第 2 节扩充兼容性记录以争取加分。
+4. 按 `docs/demo-script.md` 录制并发布演示视频，README 与视频简介/话题都保留 `#嘉立创EDA AI生态热身赛`。
+
+## 10. 现有限制（如实说明）
+
+- 只处理**离线器件档案内、已验证替代关系、同封装**的换型；跨封装换型需要同步更新 SYMBOL / FOOTPRINT 库文档，会被裁决层直接拒绝而不是冒险生成半成品。
+- 精确改版的范围是型号、厂商料号、立创编号、值、PCB 属性与 PAD_NET 焊盘号；**不重新布局、不重新布线、不生成 Gerber**。
+- 复验使用官方 `format validate` + 工程语义断言；ERC/DRC、导出制造文件需要 GUI 会话，`src/eda/cli.mjs` 已封装 `invoke` 接口但默认不依赖，以保证 CI 可复现。
+- 随仓库提供的 `.eprj3` 索引文件是最小的可读索引；业务记录流才是被官方校验器验证过的部分。对真实用户工程，工具按目录扫描读取，不解析各家索引差异。
+
+## 11. 目录结构
+
+```
+src/core/        记录流解析、语义图、约束锁定、引脚裁决、ECO 写入、事务、报告
+src/llm/         多厂商模型客户端、ChangePlan Schema、提示词
+src/eda/         lceda-pro 封装、闭环复验
+src/agent.mjs    主编排      src/cli.mjs  命令行入口
+profiles/        离线器件档案（模型不得编造档案外型号）
+fixtures/        合法基线工程 + 5 个改版场景 + 录制回放
+tools/           基线工程生成器（可一键重建）
+tests/           4 个可运行测试案例
+docs/            验收表、演示脚本、模型兼容记录、本机验证记录
+```
+
+## 12. 许可
+
+MIT。作品知识产权归创作者所有。
