@@ -2,6 +2,8 @@
 
 > #嘉立创EDA AI生态热身赛
 
+[![CI](https://github.com/ricardivalme2-commits/erespin-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/ricardivalme2-commits/erespin-agent/actions/workflows/ci.yml)
+
 **参赛赛道：AI Agent 赛道** ｜ 作品形式：独立 Agent（可插拔多厂商大模型 + 确定性工程内核）
 
 一句话定位：**让大模型只负责「提议」，把「写板」的权力交给可验证的确定性内核。**
@@ -59,7 +61,7 @@ ReSpin 的做法是把职责切开：
 #   浏览器版不支持 CLI；国内版可执行文件为 lceda-pro，国际版为 easyeda-pro
 #   不需要 npm install，项目 dependencies 为空
 
-git clone <你的公开仓库地址> erespin-agent
+git clone https://github.com/ricardivalme2-commits/erespin-agent.git erespin-agent
 cd erespin-agent
 node src/cli.mjs doctor      # 检查 CLI 版本、编辑器端点、模型配置
 npm test                     # 运行 4 个测试案例
@@ -125,7 +127,7 @@ npm test
 | 实际可用、可复现 | 4 个案例零配置可跑；`tools/make-fixture.mjs` 可重建基线工程 |
 | GitHub 公开仓库 + 中文 README + 目标验收表 | `README.md` / `ACCEPTANCE.md` |
 | 至少 3 个可运行测试案例 + 复现说明 | 提供 4 个，命令与预期结果见第 5 节 |
-| 真实、连续 commit / PR 记录 | 本人公开仓库 <https://github.com/ricardivalme2-commits/erespin-agent>，已按模块分批提交并持续迭代（见第 9 节） |
+| 真实、连续 commit / PR 记录 | 本人公开仓库 [ricardivalme2-commits/erespin-agent](https://github.com/ricardivalme2-commits/erespin-agent)，已按模块分批提交并持续迭代（见第 9 节） |
 | 项目演示视频 | 分镜脚本 `docs/demo-script.md`；需参赛者录制发布 |
 | 统一参赛话题 | `#嘉立创EDA AI生态热身赛` 已保留在本 README 与 ECO 报告中，视频简介亦须保留 |
 
@@ -139,7 +141,7 @@ npm test
 ## 9. 参赛者本人必须完成的事
 
 1. 在赛事页用**本人嘉立创账号**完成「报名立项」（AI Agent 赛道），等待审核（作品提交截止 2027-02-12）。✅ 已完成。
-2. GitHub 公开仓库：<https://github.com/ricardivalme2-commits/erespin-agent>。本地仓库已用参赛者本人身份按模块分批提交，不代填提交者、不伪造日期；首次推送后按真实开发节奏持续提交，不要临近截止一次性上传成品：
+2. GitHub 公开仓库：[ricardivalme2-commits/erespin-agent](https://github.com/ricardivalme2-commits/erespin-agent)。本地仓库已用参赛者本人身份按模块分批提交，不代填提交者、不伪造日期；首次推送后按真实开发节奏持续提交，不要临近截止一次性上传成品：
 
    ```bash
    git add <具体文件>
