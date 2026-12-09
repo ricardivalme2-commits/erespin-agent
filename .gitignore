@@ -1,0 +1,9 @@
+node_modules/
+.erespin-*/
+.env
+*.log
+out/
+build/
+reports/*.json
+!reports/.gitkeep
+.DS_Store

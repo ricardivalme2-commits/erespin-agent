@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 重建可复现的 .eprj3 基线工程
+        run: node tools/make-fixture.mjs
+      - name: 运行 4 个测试案例（离线逻辑回归）
+        env:
+          ERESPIN_OFFLINE: '1'
+          LCEDA_CLI: __no_eda_client_in_ci__
+        run: npm test
+      - name: 说明
+        run: echo "CI 无嘉立创EDA客户端，官方 format validate 被显式标记为 SKIPPED；完整真实校验请在本机执行 npm test（见 docs/verification-log.md）。"
