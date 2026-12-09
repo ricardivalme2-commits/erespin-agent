@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReSpin Agent 演示录制提词器</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --ink: #1b1f26;
+    --muted: #5b6472;
+    --line: #dfe3ea;
+    --accent: #1f5fbf;
+    --accent-soft: #eaf1fd;
+    --code-bg: #f3f5f9;
+    --warn: #b25a09;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 24px;
+    margin-bottom: 16px;
+  }
+  .title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; }
+  h1 { font-size: 21px; margin: 0; letter-spacing: .3px; }
+  .topic { color: var(--accent); font-size: 14px; font-weight: 600; }
+  .clocks { display: flex; gap: 28px; margin-top: 12px; flex-wrap: wrap; }
+  .clock { font-variant-numeric: tabular-nums; }
+  .clock .label { color: var(--muted); font-size: 12px; margin-right: 6px; }
+  .clock .value { font-size: 20px; font-weight: 700; }
+  .clock.over .value { color: var(--warn); }
+  .bar { height: 6px; background: var(--line); border-radius: 99px; margin-top: 14px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+  .scene {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 30px;
+    min-height: 430px;
+  }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .badge {
+    background: var(--accent-soft); color: var(--accent);
+    border-radius: 8px; padding: 3px 12px; font-size: 13px; font-weight: 700;
+  }
+  .time { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  h2 { font-size: 27px; margin: 0 0 18px; line-height: 1.35; }
+  .section-label {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    letter-spacing: 1.2px; margin: 20px 0 6px;
+  }
+  .visual { color: var(--muted); font-size: 15px; margin: 0; }
+  .narration {
+    font-size: 21px; line-height: 1.85; margin: 0;
+    padding: 16px 20px; background: var(--accent-soft);
+    border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0;
+  }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 14px 16px; margin: 0 0 8px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-all;
+    color: #223;
+  }
+  .note { color: var(--warn); font-size: 14px; margin: 10px 0 0; }
+  footer {
+    margin-top: 16px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 16px 24px;
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between;
+  }
+  .keys { color: var(--muted); font-size: 13px; }
+  kbd {
+    background: var(--code-bg); border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 5px; padding: 1px 7px; font-family: inherit; font-size: 12px; color: var(--ink);
+  }
+  .jump { display: flex; gap: 6px; flex-wrap: wrap; }
+  .jump button {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    border-radius: 7px; width: 32px; height: 32px; cursor: pointer; font-size: 13px;
+  }
+  .jump button:hover { border-color: var(--accent); color: var(--accent); }
+  .jump button.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  @media (max-width: 700px) {
+    body { padding: 12px; }
+    h2 { font-size: 22px; }
+    .narration { font-size: 18px; }
+    .scene { padding: 20px; min-height: 0; }
+    pre { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-row">
+      <h1>ReSpin Agent · 演示录制提词器</h1>
+      <span class="topic">#嘉立创EDA AI生态热身赛</span>
+    </div>
+    <div class="clocks">
+      <div class="clock"><span class="label">总耗时</span><span class="value" id="total">00:00</span></div>
+      <div class="clock" id="sceneClock"><span class="label">本镜耗时 / 目标</span><span class="value" id="sceneTime">00:00</span><span class="value" id="sceneGoal"> / 00:20</span></div>
+      <div class="clock"><span class="label">镜头</span><span class="value" id="counter">1 / 9</span></div>
+    </div>
+    <div class="bar"><i id="progress"></i></div>
+  </header>
+
+  <main class="scene">
+    <div class="meta">
+      <span class="badge" id="badge">镜头 1</span>
+      <span class="time" id="range">0:00–0:20</span>
+    </div>
+    <h2 id="title"></h2>
+    <p class="section-label">画面</p>
+    <p class="visual" id="visual"></p>
+    <p class="section-label">旁白（逐字稿）</p>
+    <p class="narration" id="narration"></p>
+    <div id="commandArea">
+      <p class="section-label">现场命令 / 操作</p>
+      <div id="commands"></div>
+    </div>
+    <p class="note" id="note"></p>
+  </main>
+
+  <footer>
+    <div class="keys">
+      <kbd>&rarr;</kbd> / <kbd>空格</kbd> 下一镜 · <kbd>&larr;</kbd> 上一镜 ·
+      <kbd>1</kbd>–<kbd>9</kbd> 跳镜 · <kbd>R</kbd> 重置计时 · <kbd>F</kbd> 全屏 ·
+      <kbd>C</kbd> 复制本镜命令
+    </div>
+    <div class="jump" id="jump"></div>
+  </footer>
+</div>
+
+<script>
+const SCENES = [
+  {
+    title: '开场：作品与真实开发记录',
+    range: '0:00–0:20', seconds: 20,
+    visual: 'README.md 顶部（统一话题、CI 绿色徽章）+ GitHub 仓库页的提交列表',
+    narration: '这是 ReSpin Agent，参加 #嘉立创EDA AI生态热身赛 的 AI Agent 赛道，做的是硬件工程的精准增量改版。仓库从立项起按模块分 8 次真实提交，CI 全程通过。',
+    commands: ['# 画面展示：README.md 顶部 + GitHub 仓库 8 条 commit'],
+    note: '先确认浏览器已退出私密页面；录前 clear 清屏。'
+  },
+  {
+    title: '痛点：为什么不能让 AI 重画整板',
+    range: '0:20–0:45', seconds: 25,
+    visual: '展开 fixtures/baseline 目录，打开 sch/Main/P1.esch2 前几行记录流',
+    narration: '换主控、断供替代、降本换型时，板框、叠层、网络、器件位置、布线和 BOM 都是已经验证过的资产。让 AI 重新生成整块板，这些约束会被整体冲掉；让模型直接改工程文件，又会出现虚构器件和编造引脚。',
+    commands: ['# 画面展示：fixtures/baseline 目录树与 P1.esch2 记录流'],
+    note: '不要展示 .env 内容或任何 API Key。'
+  },
+  {
+    title: '工程解析：把 .eprj3 变成语义图',
+    range: '0:45–1:05', seconds: 20,
+    visual: '终端输出工程语义摘要 JSON',
+    narration: '先把工程解析成结构化语义图：97 条记录、6 个器件、15 个网络，两份记录流。交给模型的只有这个摘要，不是整份工程文件。',
+    commands: ['node src/cli.mjs analyze fixtures/baseline'],
+    note: ''
+  },
+  {
+    title: '架构：模型只有提议权',
+    range: '1:05–1:25', seconds: 20,
+    visual: 'README 第 1 节四层流程图，鼠标沿流程划过',
+    narration: '模型只有提议权，只输出结构化 ChangePlan；裁决、写入、闭环复验全部由确定性内核完成。模型永远接触不到写文件的代码路径。任何一处字节改动都必须在 ECO 清单里有对应授权，否则判违规并回滚。',
+    commands: ['# 画面展示：README 第 1 节架构图'],
+    note: ''
+  },
+  {
+    title: '核心操作：换主控并闭环复验',
+    range: '1:25–2:05', seconds: 40,
+    visual: '终端执行 apply，展示 passed=true 与 verification 结果',
+    narration: '这是真实输入、真实执行。可以看到改版成功：9 行授权改动全部登记，两份记录流都通过官方 format validate 且 0 error，约束锁定 0 违规，网络集合与几何零变化，BOM 联动到 C8734。',
+    commands: ['node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" --plan-file fixtures/scenarios/plan-mcu-swap.json --out out/respin --report out/respin-report.json'],
+    note: '--plan-file 是改版输入，不是运行结果；裁决/写入/校验/复验全部真实执行。'
+  },
+  {
+    title: '可核验结果：逐行比对只动了 9 行',
+    range: '2:05–2:30', seconds: 25,
+    visual: '打开 out/respin-report.json 与 out/respin-report.md，再跑 diff --stat',
+    narration: '逐行对比：2 个文件、9 行插入 9 行删除，只动了型号、厂商料号、立创编号、值和 PCB 属性。位号、坐标、板框、走线一条没动，原工程哈希不变，输出是独立完整的新工程。',
+    commands: [
+      '# 打开：out/respin-report.json 和 out/respin-report.md',
+      'git diff --no-index --stat fixtures/baseline out/respin'
+    ],
+    note: '报告 Markdown 实际文件名是 respin-report.md；git diff --no-index 有差异时退出码 1 属正常。'
+  },
+  {
+    title: '条件变化与异常处理',
+    range: '2:30–2:55', seconds: 25,
+    visual: '依次运行 case 3、case 4，展示 PASS 明细',
+    narration: '换一颗模型虚构的芯片，裁决层直接拒绝、零写入；改动被用户锁定的器件，复验不通过就事务回滚并保留完整失败证据。换成 USART1 引脚位置不同的 GD32 时，焊盘 30 到 42、31 到 43 由确定性引脚档案裁决，网络名集合仍不变且再次通过官方校验。',
+    commands: ['node src/cli.mjs case 3', 'node src/cli.mjs case 4'],
+    note: 'case 4 在 .env 存在时会发起一次真实模型调用，约 4–6 秒，属正常。'
+  },
+  {
+    title: '真实模型调用（非回放）',
+    range: '2:55–3:20', seconds: 25,
+    visual: '执行不带 --plan-file 的 apply，展示报告里的 llm 字段与 docs/evidence/compat-deepseek.json',
+    narration: '不带 --plan-file 时由模型实时提议，裁决与复验流程完全不变。报告里记录 provider、model、版本、耗时和 simulated 等于 false，这是真实 API 调用，不是回放。已实测通过 DeepSeek deepseek-flash，也就是 DeepSeek-V4.1-Flash-1017。',
+    commands: ['node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6，保留全部已验证约束" --out out/live --report out/live-report.json'],
+    note: '若模型输出波动导致失败，如实保留镜头并解说安全终止与留证，不要剪切伪装成一次通过。'
+  },
+  {
+    title: '完成情况、现有限制与复现方法',
+    range: '3:20–3:50', seconds: 30,
+    visual: 'ACCEPTANCE.md 状态列、npm test 四案例 PASS、.github/workflows/ci.yml',
+    narration: '对照立项目标逐项说明已实现功能。现有限制如实讲：只处理档案内、已验证替代关系、同封装的换型；不重新布局布线、不生成 Gerber；ERC 和 DRC 需要 GUI 会话。复现只需 Node 20 以上和嘉立创EDA专业版，npm test 一键跑完四个案例，零第三方依赖，仓库地址在简介里。',
+    commands: ['npm test', '# 画面展示：ACCEPTANCE.md 与 CI 配置'],
+    note: '收尾口播：视频简介与 README 都保留 #嘉立创EDA AI生态热身赛。'
+  }
+];
+
+let index = 0;
+let totalStart = Date.now();
+let sceneStart = Date.now();
+
+const $ = (id) => document.getElementById(id);
+const fmt = (ms) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+};
+
+function render() {
+  const s = SCENES[index];
+  $('badge').textContent = '镜头 ' + (index + 1);
+  $('range').textContent = s.range;
+  $('title').textContent = s.title;
+  $('visual').textContent = s.visual;
+  $('narration').textContent = s.narration;
+  $('note').textContent = s.note || '';
+  $('note').style.display = s.note ? 'block' : 'none';
+  $('counter').textContent = (index + 1) + ' / ' + SCENES.length;
+  $('sceneGoal').textContent = ' / ' + fmt(s.seconds * 1000);
+  $('progress').style.width = ((index + 1) / SCENES.length * 100) + '%';
+
+  const box = $('commands');
+  box.textContent = '';
+  s.commands.forEach((c) => {
+    const pre = document.createElement('pre');
+    pre.textContent = c;
+    box.appendChild(pre);
+  });
+
+  document.querySelectorAll('.jump button').forEach((b, i) => {
+    b.classList.toggle('active', i === index);
+  });
+}
+
+function goto(i) {
+  index = Math.min(SCENES.length - 1, Math.max(0, i));
+  sceneStart = Date.now();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function tick() {
+  $('total').textContent = fmt(Date.now() - totalStart);
+  const elapsed = Date.now() - sceneStart;
+  $('sceneTime').textContent = fmt(elapsed);
+  $('sceneClock').classList.toggle('over', elapsed > SCENES[index].seconds * 1000);
+}
+
+const jump = $('jump');
+SCENES.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.textContent = String(i + 1);
+  b.title = '跳到镜头 ' + (i + 1);
+  b.addEventListener('click', () => goto(i));
+  jump.appendChild(b);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goto(index + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goto(index - 1); }
+  else if (e.key === 'r' || e.key === 'R') { totalStart = Date.now(); sceneStart = Date.now(); }
+  else if (e.key === 'f' || e.key === 'F') {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
+  else if (e.key === 'c' || e.key === 'C') {
+    const text = SCENES[index].commands.join('\n');
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+  }
+  else if (/^[1-9]$/.test(e.key)) goto(Number(e.key) - 1);
+});
+
+render();
+tick();
+setInterval(tick, 250);
+</script>
+</body>
+</html>
