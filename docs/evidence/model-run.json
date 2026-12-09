@@ -1,0 +1,58 @@
+{
+  "provider": "openai",
+  "modelVersion": "deepseek-flash",
+  "latencyMs": 6730,
+  "passed": true,
+  "stage": "apply",
+  "plan": {
+    "intent": "将主控 U1 从 CH32V203C8T6 换型为 STM32F103C8T6，保持同封装、同引脚分布，且不触碰已有布局与走线",
+    "replacements": [
+      {
+        "designator": "U1",
+        "from": "CH32V203C8T6",
+        "to": "STM32F103C8T6",
+        "reason": "档案中的已验证替换记录确认 CH32V203C8T6 → STM32F103C8T6 为 pin-to-pin（同 LQFP-48 封装、同引脚分布）；各信号引脚（VDD、VSS、NRST、BOOT0、OSC_IN、OSC_OUT、USART1_TX、USART1_RX、SWDIO、SWCLK、USB_DM、USB_DP）一一对应，因此可直接换型；网络名集合（3V3、GND、NRST、BOOT0、OSC_IN、OSC_OUT、SWCLK、SWDIO、USART1_*、USB_*）与位号保持不变，无需改动已布好的线"
+      }
+    ],
+    "pinRemap": [],
+    "recompute": [],
+    "preserve": [
+      "boardOutline",
+      "layers",
+      "netNames",
+      "traces",
+      "positions",
+      "designators"
+    ],
+    "risks": [
+      "换型后需人工核对 LQFP-48 封装库与焊盘编号/间距是否与 STM32F103C8T6 官方引脚定义完全一致（尤其 VDD/OSC/USB 引脚编号）",
+      "元件属性与 BOM 需同步更新：LCSC 由 C2977777 改为 C8734，MPN、value 由 CH32V203C8T6 改为 STM32F103C8T6，PCB 与原理图中 U1 的两条记录须保持一致",
+      "固件需按 STM32F103 重新编译：启动地址、时钟树、USB 与 USART1 配置不同，需重验 SWD 下载与 BOOT0 启动模式",
+      "需复核 STM32F103C8T6 的 USB 上拉/晶振负载电容参数是否仍满足原 USB_DP/USB_DM 与 OSC_IN/OSC_OUT 电路（本次不允许改线，仅做人工确认）",
+      "库中若存在旧 CH32V203 专用符号或 3D 模型，换型后应一并替换为 STM32F103C8T6 对应档案，避免原理图符号脚名不一致"
+    ]
+  },
+  "llm": {
+    "provider": "openai",
+    "model": "deepseek-flash",
+    "version": "deepseek-flash",
+    "latencyMs": 4263,
+    "usage": {
+      "prompt_tokens": 2047,
+      "completion_tokens": 693,
+      "total_tokens": 2740,
+      "prompt_tokens_details": {
+        "cached_tokens": 1792
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 146
+      },
+      "prompt_cache_hit_tokens": 1792,
+      "prompt_cache_miss_tokens": 255
+    },
+    "simulated": false,
+    "temperature": 0
+  },
+  "changeCount": 9,
+  "verificationPassed": true
+}
