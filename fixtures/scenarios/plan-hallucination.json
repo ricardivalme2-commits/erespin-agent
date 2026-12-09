@@ -1,0 +1,15 @@
+{
+  "intent": "把主控换成一颗并不存在的 AI9000_SUPER_MCU",
+  "replacements": [
+    {
+      "designator": "U1",
+      "from": "CH32V203C8T6",
+      "to": "AI9000_SUPER_MCU",
+      "reason": "模型虚构的高性能型号"
+    }
+  ],
+  "pinRemap": [],
+  "recompute": [],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": []
+}

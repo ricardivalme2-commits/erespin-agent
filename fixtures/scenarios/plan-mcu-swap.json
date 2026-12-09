@@ -1,0 +1,15 @@
+{
+  "intent": "把主控 U1 从 CH32V203C8T6 换成 Pin-to-Pin 的 STM32F103C8T6，保留全部已验证约束",
+  "replacements": [
+    {
+      "designator": "U1",
+      "from": "CH32V203C8T6",
+      "to": "STM32F103C8T6",
+      "reason": "供应链多源备货，同封装同引脚分布可直接换型"
+    }
+  ],
+  "pinRemap": [],
+  "recompute": [],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": ["换型后需在编辑器中复核器件符号与固件外设映射"]
+}

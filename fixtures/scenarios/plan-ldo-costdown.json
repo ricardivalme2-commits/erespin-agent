@@ -1,0 +1,15 @@
+{
+  "intent": "把 LDO U2 降本替换为同封装的 XC6206P332MR",
+  "replacements": [
+    {
+      "designator": "U2",
+      "from": "ME6211C33M5G",
+      "to": "XC6206P332MR",
+      "reason": "同封装 LDO 降本替代，立创商城现货"
+    }
+  ],
+  "pinRemap": [],
+  "recompute": [],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": ["需复核输出电流与压差是否满足负载"]
+}

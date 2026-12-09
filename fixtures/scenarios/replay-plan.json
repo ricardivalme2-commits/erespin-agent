@@ -1,0 +1,5 @@
+{
+  "model": "recorded-plan-v1",
+  "note": "录制回放仅用于离线单元自测与 CI；参赛演示的实际运行结果必须来自真实模型调用，见 docs/model-compat.md",
+  "content": "{\"intent\":\"把主控 U1 从 CH32V203C8T6 换成 STM32F103C8T6\",\"replacements\":[{\"designator\":\"U1\",\"from\":\"CH32V203C8T6\",\"to\":\"STM32F103C8T6\",\"reason\":\"供应链多源备货\"}],\"pinRemap\":[],\"recompute\":[],\"preserve\":[\"boardOutline\",\"layers\",\"netNames\",\"traces\",\"positions\",\"designators\"],\"risks\":[]}"
+}

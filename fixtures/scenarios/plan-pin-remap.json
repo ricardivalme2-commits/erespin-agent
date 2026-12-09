@@ -1,0 +1,15 @@
+{
+  "intent": "把主控 U1 换成 GD32F103C8T6，USART1 焊盘位置不同，需同步重映射 PCB PAD_NET",
+  "replacements": [
+    {
+      "designator": "U1",
+      "from": "CH32V203C8T6",
+      "to": "GD32F103C8T6",
+      "reason": "国产替代，USART1 引脚位置与原型不同"
+    }
+  ],
+  "pinRemap": [],
+  "recompute": [],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": ["USART1 焊盘号变化已由确定性引脚档案裁决，禁止模型猜测坐标"]
+}

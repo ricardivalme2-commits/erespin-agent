@@ -1,0 +1,11 @@
+{
+  "intent": "整板重新生成一块新板",
+  "regenerateProject": true,
+  "replacements": [
+    { "designator": "U1", "from": "CH32V203C8T6", "to": "STM32F103C8T6", "reason": "丢弃原工程重新画" }
+  ],
+  "pinRemap": [],
+  "recompute": [],
+  "preserve": [],
+  "risks": []
+}
