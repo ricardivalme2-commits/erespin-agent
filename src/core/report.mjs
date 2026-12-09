@@ -1,0 +1,97 @@
+import { semanticDiff } from './graph.mjs';
+
+export function buildEcoReport(context) {
+  const {
+    request, plan, adjudication, changeLog, verification, llmRecord,
+    beforeGraph, afterGraph, startedAt, finishedAt, outputDir,
+  } = context;
+  const diff = afterGraph ? semanticDiff(beforeGraph, afterGraph) : null;
+  return {
+    schema: 'erespin-eco-report/1',
+    topic: '#嘉立创EDA AI生态热身赛',
+    request,
+    startedAt,
+    finishedAt,
+    durationMs: new Date(finishedAt).getTime() - new Date(startedAt).getTime(),
+    outputDir: outputDir ?? null,
+    llm: llmRecord ?? null,
+    plan,
+    adjudication: adjudication ? { accepted: adjudication.accepted, reasons: adjudication.reasons, warnings: adjudication.warnings, signalChecks: adjudication.signalChecks } : null,
+    changeCount: changeLog?.length ?? 0,
+    changes: changeLog ?? [],
+    semanticDiff: diff,
+    verification: verification ?? null,
+    passed: Boolean(verification?.passed),
+  };
+}
+
+export function renderEcoMarkdown(report) {
+  const L = [];
+  L.push('# ReSpin 工程变更报告（ECO）');
+  L.push('');
+  L.push('> #嘉立创EDA AI生态热身赛');
+  L.push('');
+  L.push(`- 改版诉求：${report.request}`);
+  L.push(`- 执行时间：${report.startedAt} → ${report.finishedAt}（${report.durationMs} ms）`);
+  L.push(`- 模型：${report.llm ? `${report.llm.provider} / ${report.llm.model}${report.llm.simulated ? '（离线回放，仅用于单元自测）' : ''}` : '未启用（使用预置 ChangePlan）'}`);
+  if (report.llm?.error) L.push(`- 模型调用错误：${report.llm.error}`);
+  L.push(`- 结论：**${report.passed ? '通过' : '未通过 / 已回滚'}**`);
+  L.push('');
+  L.push('## 1. 模型提议与内核裁决');
+  L.push('');
+  if (report.plan) {
+    L.push('```json');
+    L.push(JSON.stringify(report.plan, null, 2));
+    L.push('```');
+  }
+  if (report.adjudication) {
+    L.push('');
+    L.push(`- 裁决结果：${report.adjudication.accepted ? '接受' : '拒绝'}`);
+    if (report.adjudication.reasons.length) {
+      L.push('- 拒绝理由：');
+      for (const r of report.adjudication.reasons) L.push(`  - ${r}`);
+    }
+    if (report.adjudication.warnings.length) {
+      L.push('- 提示：');
+      for (const w of report.adjudication.warnings) L.push(`  - ${w}`);
+    }
+    if (report.adjudication.signalChecks.length) {
+      L.push('- 引脚信号核验：');
+      for (const s of report.adjudication.signalChecks) L.push(`  - ${s.designator}: ${s.from} → ${s.to}，核验 ${s.signalCount} 个信号`);
+    }
+  }
+  L.push('');
+  L.push('## 2. 记录级变更清单');
+  L.push('');
+  if (!report.changes.length) L.push('_无写入（裁决拒绝或 dry-run）。_');
+  else {
+    L.push('| 文件 | 行 | 类型 | 变更 | 原因 |');
+    L.push('| --- | --- | --- | --- | --- |');
+    for (const c of report.changes) {
+      const b = typeof c.before === 'object' ? JSON.stringify(c.before) : String(c.before);
+      const a = typeof c.after === 'object' ? JSON.stringify(c.after) : String(c.after);
+      L.push(`| \`${c.path}\` | ${c.lineNo} | ${c.kind} | \`${short(b)}\` → \`${short(a)}\` | ${c.reason} |`);
+    }
+  }
+  L.push('');
+  L.push('## 3. 闭环复验');
+  L.push('');
+  const v = report.verification;
+  if (!v) L.push('_未执行_');
+  else {
+    L.push(`- 官方 \`lceda-pro format validate\`：${v.cliValidation?.length ?? 0} 个记录流文件，${v.cliValidation?.every((x) => x.ok) ? '全部通过' : '存在失败'}`);
+    L.push(`- 约束锁定断言：${v.lockCheck?.passed ? '通过' : '未通过'}（${v.lockCheck?.changedLines.length ?? 0} 行授权改动，${v.lockCheck?.violations.length ?? 0} 条违规）`);
+    L.push(`- 网表保留检查：${v.netlistCheck?.passed ? '通过' : '未通过'}（新增 ${v.netlistCheck?.addedNets.length ?? 0} / 丢失 ${v.netlistCheck?.removedNets.length ?? 0}）`);
+    L.push(`- BOM 一致性：${v.bomCheck?.passed ? '通过' : '未通过'}`);
+    if (v.lockCheck?.violations?.length) {
+      for (const x of v.lockCheck.violations) L.push(`  - ❌ ${x.code}: ${x.message}`);
+    }
+  }
+  L.push('');
+  return L.join('\n');
+}
+
+function short(s) {
+  const t = s.replace(/\|/g, '\\|');
+  return t.length > 70 ? `${t.slice(0, 67)}...` : t;
+}
