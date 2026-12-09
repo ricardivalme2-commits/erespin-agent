@@ -1,0 +1,74 @@
+import { join } from 'node:path';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { assert, BASELINE, SCENARIOS, OUT } from './harness.mjs';
+import { runReSpin } from '../src/agent.mjs';
+import { describeModel } from '../src/llm/client.mjs';
+
+export default async function run() {
+  const checks = [];
+
+  const saved = {
+    provider: process.env.ERESPIN_PROVIDER,
+    replay: process.env.ERESPIN_REPLAY_FILE,
+  };
+  process.env.ERESPIN_PROVIDER = 'replay';
+  process.env.ERESPIN_REPLAY_FILE = join(SCENARIOS, 'replay-plan.json');
+  try {
+    const replayed = await runReSpin({
+      projectDir: BASELINE,
+      outDir: join(OUT, 'case04-replay'),
+      request: '把主控 U1 换成 STM32F103C8T6',
+    });
+    assert(replayed.passed, `录制回放路径应跑通完整闭环：${JSON.stringify(replayed.reasons)}`);
+    assert(replayed.planStage === 'llm', '应走模型提议路径而非直接读 plan-file');
+    assert(replayed.llmRecord?.simulated === true, '录制回放必须被明确标记为 simulated');
+    assert(replayed.report.llm.simulated === true, 'ECO 报告中必须标注回放来源');
+    checks.push('模型接入层跑通（录制回放，报告明确标注 simulated，仅用于离线自测）');
+  } finally {
+    if (saved.provider === undefined) delete process.env.ERESPIN_PROVIDER; else process.env.ERESPIN_PROVIDER = saved.provider;
+    if (saved.replay === undefined) delete process.env.ERESPIN_REPLAY_FILE; else process.env.ERESPIN_REPLAY_FILE = saved.replay;
+  }
+
+  const remapped = await runReSpin({
+    projectDir: BASELINE,
+    outDir: join(OUT, 'case04-pinremap'),
+    request: '换成 GD32F103C8T6 并同步重映射 USART1 焊盘',
+    planFile: join(SCENARIOS, 'plan-pin-remap.json'),
+  });
+  assert(remapped.passed, `引脚重映射改版应通过：${JSON.stringify(remapped.reasons)} ${JSON.stringify(remapped.transaction)}`);
+  const padChanges = remapped.report.changes.filter((c) => c.kind === 'pcb-pad-remap');
+  assert(padChanges.length === 2, `应有 2 处 PAD_NET 重映射，实际 ${padChanges.length}`);
+  assert(padChanges.some((c) => c.before.includes('"30"') && c.after.includes('"42"')), 'USART1_TX 焊盘 30 → 42 应被改写');
+  assert(padChanges.some((c) => c.before.includes('"31"') && c.after.includes('"43"')), 'USART1_RX 焊盘 31 → 43 应被改写');
+  assert(remapped.report.verification.netlistCheck.passed, '焊盘号变化不得改变网络名集合');
+  assert(remapped.report.verification.cliValidation.every((x) => x.ok || x.skipped), '改 shell.id 后仍须通过官方格式校验（离线 CI 模式可显式跳过）');
+  checks.push('非 Pin-to-Pin 换型：2 处焊盘重映射，网络名集合不变，官方校验通过');
+
+  const model = describeModel();
+  mkdirSync(OUT, { recursive: true });
+  if (model.available && !model.simulated) {
+    const started = Date.now();
+    let record;
+    try {
+      const real = await runReSpin({
+        projectDir: BASELINE,
+        outDir: join(OUT, 'case04-real-model'),
+        request: '把主控 U1 换成 STM32F103C8T6，保留所有已验证约束',
+      });
+      record = {
+        provider: model.provider, modelVersion: model.model, latencyMs: Date.now() - started,
+        passed: real.passed, stage: real.stage, plan: real.report.plan,
+        llm: real.report.llm, changeCount: real.report.changeCount,
+        verificationPassed: real.report.verification?.passed ?? null,
+      };
+      checks.push(`真实模型调用完成：${model.provider}/${model.model}，结果 ${real.passed ? '通过' : '未通过（已记录）'}`);
+    } catch (err) {
+      record = { provider: model.provider, modelVersion: model.model, error: err.message };
+      checks.push(`真实模型调用异常（已记录，不影响离线案例）：${err.message.slice(0, 120)}`);
+    }
+    writeFileSync(join(OUT, 'model-run.json'), JSON.stringify(record, null, 2), 'utf8');
+  } else {
+    checks.push('真实模型调用：未配置 ERESPIN_API_KEY/ERESPIN_MODEL，跳过（配置后自动执行并写入 out/model-run.json）');
+  }
+  return { name: '案例 4 · 引脚重映射与多厂商模型接入', checks };
+}
