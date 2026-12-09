@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
+import { runReSpin } from './agent.mjs';
+import { loadProject } from './core/records.mjs';
+import { buildGraph, projectSummary } from './core/graph.mjs';
+import { doctor, cliVersion, formatValidate } from './eda/cli.mjs';
+import { describeModel } from './llm/client.mjs';
+
+const argv = process.argv.slice(2);
+const cmd = argv[0];
+
+function flags(list) {
+  const out = { _: [] };
+  for (let i = 0; i < list.length; i += 1) {
+    const a = list[i];
+    if (a.startsWith('--')) {
+      const key = a.slice(2);
+      const next = list[i + 1];
+      if (next && !next.startsWith('--')) { out[key] = next; i += 1; }
+      else out[key] = true;
+    } else out._.push(a);
+  }
+  return out;
+}
+
+function printJson(value) {
+  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+}
+
+async function main() {
+  if (!cmd || cmd === 'help' || cmd === '--help') {
+    printUsage();
+    return;
+  }
+  if (cmd === 'doctor') {
+    const d = doctor();
+    printJson({
+      cliVersion: cliVersion(),
+      cliExecutable: process.env.LCEDA_CLI || 'lceda-pro',
+      editorConnected: d.ok,
+      endpoint: d.value,
+      model: describeModel(),
+      node: process.version,
+    });
+    return;
+  }
+  if (cmd === 'analyze') {
+    const root = resolve(argv[1] || 'fixtures/baseline');
+    const files = loadProject(root);
+    printJson(projectSummary(buildGraph(files)));
+    return;
+  }
+  if (cmd === 'validate') {
+    const target = resolve(argv[1]);
+    printJson(formatValidate(target));
+    return;
+  }
+  if (cmd === 'apply') {
+    const f = flags(argv.slice(1));
+    const projectDir = resolve(f._[0] || 'fixtures/baseline');
+    const request = f._[1] || '把主控换成国产替代型号';
+    const outDir = resolve(f.out || join(dirname(import.meta.dirname), '../out/respin'));
+    const result = await runReSpin({
+      projectDir,
+      request,
+      outDir,
+      planFile: f['plan-file'] ? resolve(f['plan-file']) : null,
+      dryRun: Boolean(f['dry-run']),
+    });
+    if (f.report) {
+      const p = resolve(f.report);
+      mkdirSync(dirname(p), { recursive: true });
+      writeFileSync(p, JSON.stringify(result.report, null, 2), 'utf8');
+      writeFileSync(p.replace(/\.json$/, '.md'), result.markdown, 'utf8');
+    }
+    printJson({
+      passed: result.passed,
+      stage: result.stage,
+      transaction: result.transaction ?? null,
+      reasons: result.reasons,
+      warnings: result.warnings,
+      changeCount: result.report?.changeCount ?? 0,
+      verification: result.report?.verification ? {
+        passed: result.report.verification.passed,
+        cliValidation: result.report.verification.cliValidation,
+        lockCheck: { passed: result.report.verification.lockCheck.passed, changedLines: result.report.verification.lockCheck.changedLines.length, violations: result.report.verification.lockCheck.violations },
+        netlistCheck: result.report.verification.netlistCheck,
+        bomCheck: result.report.verification.bomCheck,
+      } : null,
+      model: result.model ?? null,
+    });
+    if (!result.passed) process.exitCode = 1;
+    return;
+  }
+  if (cmd === 'case') {
+    const n = argv[1] || 'all';
+    const { runCases } = await import('../tests/run-all.mjs');
+    const ok = await runCases(n);
+    if (!ok) process.exitCode = 1;
+    return;
+  }
+  if (cmd === 'plan-from-file') {
+    printJson(JSON.parse(readFileSync(resolve(argv[1]), 'utf8')));
+    return;
+  }
+  printUsage();
+  process.exitCode = 1;
+}
+
+function printUsage() {
+  process.stdout.write(`ReSpin Agent — 嘉立创EDA .eprj3 精准增量改版 Agent
+#嘉立创EDA AI生态热身赛
+
+用法：
+  node src/cli.mjs doctor                          检查 EDA CLI / 模型配置
+  node src/cli.mjs analyze <工程目录>               输出工程语义摘要
+  node src/cli.mjs validate <记录流文件>            调用官方 format validate
+  node src/cli.mjs apply <工程目录> "<改版诉求>" [选项]
+      --plan-file <json>   使用给定的 ChangePlan（无需模型 API，用于可复现验证）
+      --out <目录>         改版后工程输出目录
+      --report <路径>      输出 ECO 报告（JSON + 同名 Markdown）
+      --dry-run            只预览，不落盘
+  node src/cli.mjs case 1|2|3|4|all              运行内置测试案例
+  npm test                                      运行全部测试案例
+`);
+}
+
+main().catch((err) => {
+  process.stderr.write(`${err.stack || err.message}\n`);
+  process.exitCode = 1;
+});
