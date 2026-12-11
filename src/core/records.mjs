@@ -15,8 +15,8 @@ export function parseLine(raw, lineNo, allowUnterminated = false) {
   if (line.endsWith('|')) {
     body = line.slice(0, -1);
   } else if (allowUnterminated) {
-    // 真实用户工程（非自建 fixture）末行可能没有结尾 "|"，也没有末尾 LF。
-    // 官方 format validate 认可这种文件，因此末行放宽；中间行仍严格要求终止符。
+    // 官方 format validate 认可末行无终止符、无末尾 LF 的写法，因此末行放宽；
+    // 中间行仍严格要求终止符，避免掩盖真正损坏的记录。
     body = line;
   } else {
     throw new Error(`第 ${lineNo} 行：记录必须以 "|" 结尾（且使用 LF 换行）`);
@@ -27,7 +27,7 @@ export function parseLine(raw, lineNo, allowUnterminated = false) {
   const payloadText = body.slice(splitAt + 2);
   try {
     shell = JSON.parse(body.slice(0, splitAt));
-    // 真实工程里空 payload 写成 `shell|||`（终止符前多一个 "|"），等价于空对象 {}。
+    // 空 payload 可写成 `shell|||`（终止符前多一个 "|"），等价于空对象 {}。
     payload = payloadText === '' || payloadText === '|' ? {} : JSON.parse(payloadText);
   } catch (err) {
     throw new Error(`第 ${lineNo} 行：JSON 解析失败 - ${err.message}`);
