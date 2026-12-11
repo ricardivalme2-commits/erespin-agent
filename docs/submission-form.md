@@ -25,7 +25,7 @@ ReSpin Agent
 https://github.com/ricardivalme2-commits/erespin-agent
 ```
 
-仓库现状（2026-12-11 核验）：**Public**、MIT 许可、默认分支 `main`、12 条真实连续提交，最新提交 `c8787cf`（含提交表单文案与仓库状态更新）。README、验收表、4 个测试案例、DeepSeek 实测证据均已公开，CI 在 `c8787cf` 上结论为 success。
+仓库现状（2026-12-11 核验）：**Public**、MIT 许可、默认分支 `main`；提交已按开发节奏分批推送，完整记录以 GitHub 仓库实际状态为准。README、验收表、4 个测试案例、DeepSeek 实测证据均已公开，CI 状态以仓库 Actions 徽章为准。
 
 ## 4. 项目演示视频
 
@@ -69,6 +69,6 @@ ReSpin Agent 已完成 .eprj3 精准增量改版 Agent：模型只输出 ChangeP
 
 - [ ] 视频已公开、链接已替换占位符，评审期不删除
 - [ ] 视频简介/话题含完整 `#嘉立创EDA AI生态热身赛`
-- [ ] 仓库 Public 且最新提交 `c8787cf` 可访问（提交后若回填视频链接，需再产生新 commit 并 push）
+- [ ] 仓库 Public 且提交记录可访问（提交后若回填视频链接，需再产生新 commit 并 push）
 - [ ] 以上三项材料填入活动页后，**点击正式提交**——公开展示不替代活动页提交
 - [ ] 保留提交成功截图/页面状态备查
