@@ -107,7 +107,7 @@
 1. [x] `git push` — 所有提交已全部推送，本地与 `origin/main` 同步。
 2. [x] 立项审核已通过（2026-12-11 通知）；赛道 AI Agent 不可再改。
 3. [x] 演示视频已发布并核验公开可访问：<https://www.bilibili.com/video/BV1g1CxzSER7/>（2026-12-11，3:01）。
-4. [x] 视频链接已写回 `README.md` 第 7 节与 `docs/submission-form.md` 第 4 节，并形成新的真实 commit 推送。
+4. [ ] 视频链接已写回 `README.md` 第 7 节与 `docs/submission-form.md` 第 4 节，形成新的真实 commit；因执行环境代理 502 暂未推送，需在本人终端 `git push` 后完成核验。
 5. [ ] 按 `docs/submission-form.md` 复制三项材料，**在赛事活动页完成「提交作品」正式提交**（关键，别漏）。
 6. [ ] 可选加分：补第二家厂商实测（务必在**最终 commit** 上把 DeepSeek 也重跑，保证「同一作品版本 + 同一组测试样例」）；填仓库 description / topics；自主推广积累 Star。
 
