@@ -128,11 +128,11 @@ npm test
 | GitHub 公开仓库 + 中文 README + 目标验收表 | `README.md` / `ACCEPTANCE.md` |
 | 至少 3 个可运行测试案例 + 复现说明 | 提供 4 个，命令与预期结果见第 5 节 |
 | 真实、连续 commit / PR 记录 | 本人公开仓库 [ricardivalme2-commits/erespin-agent](https://github.com/ricardivalme2-commits/erespin-agent)，已按模块分批提交并持续迭代（见第 9 节） |
-| 项目演示视频 | 分镜脚本 `docs/demo-script.md` 与自动演示播放器；需参赛者录制发布 |
+| 项目演示视频 | [B 站公开演示](https://www.bilibili.com/video/BV1g1CxzSER7/)（BV1g1CxzSER7，2026-12-11 发布，时长 3:01）；分镜脚本见 `docs/demo-script.md` |
 | 统一参赛话题 | `#嘉立创EDA AI生态热身赛` 已保留在本 README 与 ECO 报告中，视频简介亦须保留 |
 | **赛事活动页「提交作品」正式提交** | 官方 FAQ 明确「公开展示不替代赛事页面的正式提交」；推仓库、发视频之后仍须按活动页指引填写仓库地址与视频链接，见 `docs/submission-checklist.md` |
 | 完整规则对照与待办 | `docs/submission-checklist.md`（据 2026-12-08 官方 FAQ 更新） |
-| 提交表单填写稿 | `docs/submission-form.md`（立项已通过，三项材料可复制；视频链接待发布后回填） |
+| 提交表单填写稿 | `docs/submission-form.md`（立项已通过，三项材料已齐，可直接复制） |
 
 ## 8. 输出物
 
@@ -153,7 +153,7 @@ npm test
    ```
 
 3. 模型 API Key 已填入本地 `.env`，DeepSeek 真实实测已通过（1 家）；若取得其他厂商凭据，可按 `docs/model-compat.md` 第 2 节扩充兼容性记录以争取加分。
-4. 按 `docs/demo-script.md` 录制并发布演示视频，README 与视频简介/话题都保留 `#嘉立创EDA AI生态热身赛`；发布后可 @嘉立创 EDA 方便官方看到。
+4. 演示视频已公开发布：[B 站视频](https://www.bilibili.com/video/BV1g1CxzSER7/)（2026-12-11，时长 3:01）；README 与视频简介/话题均保留 `#嘉立创EDA AI生态热身赛`，评审期请保持公开可访问。分镜与复现方法见 `docs/demo-script.md`。
 5. **在赛事活动页完成「提交作品」正式提交**——公开发布不等于提交（官方 FAQ 五·09）。按页面指引填写仓库地址、视频链接与项目说明，并确认评审期间仓库与视频持续可访问。逐项核对见 `docs/submission-checklist.md` 第 4 节。
 
 ## 10. 现有限制（如实说明）
