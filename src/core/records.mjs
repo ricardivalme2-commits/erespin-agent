@@ -8,19 +8,27 @@ export const SOURCE_EXTENSIONS = new Set(['.esch2', '.epcb2', '.epan2']);
  * 官方磁盘行格式：{shell}||{payload}|  + LF
  * shell 至少含 type，通常还含 ticket / id；payload 是该图元类型的字段集合。
  */
-export function parseLine(raw, lineNo) {
+export function parseLine(raw, lineNo, allowUnterminated = false) {
   const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
   if (line === '') return null;
-  if (!line.endsWith('|')) {
+  let body;
+  if (line.endsWith('|')) {
+    body = line.slice(0, -1);
+  } else if (allowUnterminated) {
+    // 真实用户工程（非自建 fixture）末行可能没有结尾 "|"，也没有末尾 LF。
+    // 官方 format validate 认可这种文件，因此末行放宽；中间行仍严格要求终止符。
+    body = line;
+  } else {
     throw new Error(`第 ${lineNo} 行：记录必须以 "|" 结尾（且使用 LF 换行）`);
   }
-  const body = line.slice(0, -1);
   const splitAt = body.indexOf('||');
   if (splitAt < 0) throw new Error(`第 ${lineNo} 行：缺少 "||" 分隔符`);
   let shell, payload;
+  const payloadText = body.slice(splitAt + 2);
   try {
     shell = JSON.parse(body.slice(0, splitAt));
-    payload = JSON.parse(body.slice(splitAt + 2));
+    // 真实工程里空 payload 写成 `shell|||`（终止符前多一个 "|"），等价于空对象 {}。
+    payload = payloadText === '' || payloadText === '|' ? {} : JSON.parse(payloadText);
   } catch (err) {
     throw new Error(`第 ${lineNo} 行：JSON 解析失败 - ${err.message}`);
   }
@@ -34,7 +42,8 @@ export function parseRecordStream(text, path = '<memory>') {
   const lines = text.split('\n');
   const records = [];
   for (let i = 0; i < lines.length; i += 1) {
-    const rec = parseLine(lines[i], i + 1);
+    const isLast = i === lines.length - 1;
+    const rec = parseLine(lines[i], i + 1, isLast);
     if (rec) records.push(rec);
   }
   if (records.length === 0) throw new Error(`${path}：空的记录流`);

@@ -35,7 +35,7 @@
 
 | # | 立项目标 | 验收标准（可核验） | 验证命令 / 证据 | 状态 |
 | --- | --- | --- | --- | --- |
-| E1 | ≥3 个可运行测试案例 | 提供 4 个，零配置可跑，含运行命令与预期结果 | `npm test`、`README.md 第 5 节` | 已达成（4 个） |
+| E1 | ≥3 个可运行测试案例 | 默认提供 4 个零配置案例；另有 1 个真实工程格式兼容案例（需自备工程） | `npm test`、`ERESPIN_REAL_PROJECT=... npm test`、`README.md 第 5 节` | 已达成（4 + 1 可选，实测 5/5 PASS） |
 | E2 | 可复现的基线工程 | `tools/make-fixture.mjs` 可重建合法记录流并通过官方校验 | `node tools/make-fixture.mjs && npm test` | 已达成 |
 | E3 | 零第三方依赖 | `package.json` 的 dependencies 为空；仅需 Node >=20 | `npm test`（无需 npm install） | 已达成 |
 | E4 | CI 回归 | 无 EDA 客户端的环境也能跑逻辑回归，官方校验显式标注 SKIPPED | `.github/workflows/ci.yml`、`ERESPIN_OFFLINE=1 npm test` | 已达成 |

@@ -107,8 +107,9 @@ npm test
 | 2 · Pin-to-Pin 换主控 | `node src/cli.mjs case 2` | 输出独立完整工程；9 行授权改动全部登记在 ECO；违规 0；网表集合与几何零变化；BOM 型号与立创编号联动；原工程 SHA-256 不变；产出 `out/case02-ECO.md` |
 | 3 · 幻觉拦截与事务回滚 | `node src/cli.mjs case 3` | 虚构型号在裁决层被拒、零写入；改动被锁定器件时复验失败并回滚，保留完整失败证据；两种失败下原工程字节不变 |
 | 4 · 引脚重映射与模型接入 | `node src/cli.mjs case 4` | 录制回放跑通模型提议路径并在报告中标注 `simulated`；GD32 换型产生 2 处 PAD_NET 重映射（30→42、31→43），网络名集合不变且官方校验通过；配置真实 API 后自动执行真实调用并写 `out/model-run.json` |
+| 5 · 真实工程格式兼容（可选） | `ERESPIN_REAL_PROJECT="D:/path/to/real-project" npm test` | 需自备真实 `.eprj3` 工程；默认套件不含此项以保证零配置可跑。识别 ≥15 份记录流、>30000 条记录、≥1000 条空 payload、末行无终止符文件；本地用独立 4 层板实测 5/5 PASS，详见 `docs/real-board-validation.md` |
 
-本机实测（2026-12-09，嘉立创EDA专业版 4.1.126.e878aa07）：**4 个案例全部 PASS**；DeepSeek `deepseek-flash` 真实模型调用（`simulated=false`）亦通过，产出 `out/compat-deepseek/` 与 ECO 报告。详见 `docs/verification-log.md` 与 `docs/model-compat.md` 第 3 节。
+本机实测（2026-12-09，嘉立创EDA专业版 4.1.126.e878aa07）：**4 个默认案例全部 PASS**；DeepSeek `deepseek-flash` 真实模型调用（`simulated=false`）亦通过，产出 `out/compat-deepseek/` 与 ECO 报告。2026-12-11 增加真实工程格式兼容案例（第 5 个，需外部工程），5/5 PASS。详见 `docs/verification-log.md`、`docs/real-board-validation.md` 与 `docs/model-compat.md` 第 3 节。
 
 ## 6. 模型接入与兼容性
 
@@ -126,13 +127,14 @@ npm test
 | AI Agent 赛道须接入模型（主运行模式依赖大模型） | `src/llm/client.mjs` 真实 fetch 调用，多厂商可插拔；`apply` 不带 `--plan-file` 时由模型实时提议，已用 DeepSeek 真实跑通（`simulated=false`）。`--plan-file` 仅为无 Key 的评委提供可复现入口，属输入源替换而非默认模式；完整论证见 `docs/submission-checklist.md` 第 2.3 节 |
 | 实际可用、可复现 | 4 个案例零配置可跑；`tools/make-fixture.mjs` 可重建基线工程 |
 | GitHub 公开仓库 + 中文 README + 目标验收表 | `README.md` / `ACCEPTANCE.md` |
-| 至少 3 个可运行测试案例 + 复现说明 | 提供 4 个，命令与预期结果见第 5 节 |
+| 至少 3 个可运行测试案例 + 复现说明 | 默认提供 4 个（零配置）；提供真实工程时可启用第 5 个格式兼容案例，命令与预期结果见第 5 节 |
 | 真实、连续 commit / PR 记录 | 本人公开仓库 [ricardivalme2-commits/erespin-agent](https://github.com/ricardivalme2-commits/erespin-agent)，已按模块分批提交并持续迭代（见第 9 节） |
 | 项目演示视频 | [B 站公开演示](https://www.bilibili.com/video/BV1g1CxzSER7/)（BV1g1CxzSER7，2026-12-11 发布，时长 3:01）；分镜脚本见 `docs/demo-script.md` |
 | 统一参赛话题 | `#嘉立创EDA AI生态热身赛` 已保留在本 README 与 ECO 报告中，视频简介亦须保留 |
 | **赛事活动页「提交作品」正式提交** | 官方 FAQ 明确「公开展示不替代赛事页面的正式提交」；推仓库、发视频之后仍须按活动页指引填写仓库地址与视频链接，见 `docs/submission-checklist.md` |
 | 完整规则对照与待办 | `docs/submission-checklist.md`（据 2026-12-08 官方 FAQ 更新） |
 | 提交表单填写稿 | `docs/submission-form.md`（立项已通过，三项材料已齐，可直接复制） |
+| 真实工程兼容性验证 | `docs/real-board-validation.md`（用独立生成的 4 层板真实工程验证解析器，34,099 条记录、621 器件） |
 
 ## 8. 输出物
 

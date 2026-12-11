@@ -4,8 +4,12 @@ import case1 from './case-01-parse-and-cli.mjs';
 import case2 from './case-02-mcu-swap.mjs';
 import case3 from './case-03-hallucination-guard.mjs';
 import case4 from './case-04-pin-remap-and-model.mjs';
+import case5 from './case-05-real-world-compat.mjs';
 
+// 案例 5 需要外部真实工程（ERESPIN_REAL_PROJECT），默认套件保持零配置可跑；
+// 设置该环境变量后自动纳入，便于在有真实工程的机器上复验格式兼容性。
 const cases = [case1, case2, case3, case4];
+if (process.env.ERESPIN_REAL_PROJECT) cases.push(case5);
 
 export async function runCases(which = 'all') {
   const selected = which === 'all' ? cases : cases.filter((_, i) => String(i + 1) === String(which));
