@@ -2,7 +2,7 @@
 
 > #嘉立创EDA AI生态热身赛
 
-> **2026-12-18 修订说明**：下方本机验证记录（2026-12-09）及完整输出对应**修复前** commit。2026-12-18 的修复提交完成了以下改动，并已在无 EDA 客户端环境以 `LCEDA_CLI=__no_eda_client_in_ci__ ERESPIN_OFFLINE=1 npm test` 重跑通过（4 个案例，官方校验显式 SKIPPED）：
+> **2026-12-18 修复说明与真实模式重跑结果（重要）**：2026-12-18 的修复提交完成了以下改动，并已在**修复后最新 commit `ba36a41`** 上以**真实模式**（本机有 `lceda-pro`，官方 `format validate` 真实调用）重跑通过：
 >
 > - `src/core/eco.mjs`：不再把 BOM 属性 `Name` 覆写成硬编码型号（`={Value}` 公式保留）；`SymbolName` 仅在原本等于旧型号时才同步改名；换型授权改动由 9 行变为 8 行；
 > - `src/core/eco.mjs`：`PAD_NET` 焊盘重映射同时校验 `componentId`，不再误改其他器件的同编号焊盘；
@@ -15,7 +15,7 @@
 > - `profiles/devices.json`：更正 GD32F103C8T6 引脚（USART1 在 30/31 脚，与 STM32F103C8T6 的 LQFP-48 引脚定义一致）与 XC6206P332MR 封装（SOT-23-3L 三引脚），移除不成立的 ME6211→XC6206 替代关系；焊盘重映射机制改由**测试专用合成档案** `fixtures/scenarios/profiles-remap-test.json`（虚构器件 `DEMO_REMAP_MCU`）验证，不再冒充真实器件数据；
 > - 测试：案例 1/2/4 增加回归断言（CRLF 字节保持、空提议拒绝、重复位号拦截、PAD_NET 按器件限定作用域、`Name` 公式保留、残留引用提示、GD32 Pin-to-Pin 0 处重映射、合成档案 2 处重映射）。
 >
-> 在具备 `lceda-pro` 的机器上按最新 commit 重跑真实模式并更新本记录前，请勿把下方旧输出当作最新 commit 的结果；三家厂商实测证据同样对应修复前 commit（见 `docs/model-compat.md` 顶部说明）。
+> **2026-12-18 真实模式重跑（commit `ba36a41`）**：`npm test` 4 个案例全部 PASS（真实 `lceda-pro format validate`）；案例 2「授权改动 8 行；违规 0 条」「`Name` 公式 `={Value}` 未被覆写」「残留旧器件库引用 1 项（`partId`）如实暴露」；案例 4「GD32F103C8T6 换型：0 处焊盘重映射」「合成档案换型：2 处 PAD_NET 重映射（30→42、31→43）」「真实模型调用完成：openai/deepseek-flash，结果 通过」。三家厂商（DeepSeek / Kimi / 通义千问）也在同一 commit `ba36a41` 上重跑通过（`changeCount=8`、`simulated=false`），证据已更新至 `docs/evidence/multi-model/`。下方保留的 2026-12-09 修复前输出仅作历史对照。
 
 本文件记录开发机上**实际执行**的验证结果，供评委核对。可用 `npm test` 在本机重跑。
 
@@ -27,9 +27,9 @@
 | Node.js | v22.23.4 | `node -v` |
 | Git | 2.55.0.windows.3 | `git --version` |
 | 嘉立创EDA专业版 | `4.1.126.e878aa07` | `lceda-pro --help` 首行 |
-| CLI 端点 | `connected:true`、`versionMatch:true`、`resultChannel:true` | `lceda-pro doctor` |
+| CLI 端点 | 2026-12-09：`connected:true`、`versionMatch:true`、`resultChannel:true`；2026-12-18 重跑：编辑器桥接 `connected:false`（`format validate` 不依赖编辑器，仍可独立调用，见 `src/eda/cli.mjs`） | `lceda-pro doctor` |
 | CLI 可执行文件 | `D:/lceda-pro/lceda-pro.exe`（国内版 `lceda-pro`） | `command -v lceda-pro` |
-| 执行日期 | 2026-12-09（修复前版本） | — |
+| 执行日期 | 2026-12-09（首次，修复前版本）；**2026-12-18（最新 commit `ba36a41` 真实模式重跑）** | — |
 
 ## 官方格式校验（非预设结果）
 
@@ -41,9 +41,12 @@
 
 info 均为 `REF_UNVERIFIABLE`：单文档导出不含 SYMBOL / FOOTPRINT / DEVICE 库文档，官方校验器无法交叉验证库引用，属信息级提示，不影响 `value.ok`。**这也意味着 `format validate` 不能证明器件库引用语义正确**；修复后的 `residualReferenceCheck` 会在 ECO 报告中如实列出残留的旧器件库引用（`partId` 等，不阻断）。
 
-## `npm test` 完整输出（真实模式，修复前版本）
+## `npm test` 完整输出（真实模式，2026-12-18，commit `ba36a41`）
 
 ```
+> erespin-agent@0.1.0 test
+> node tests/run-all.mjs
+
 ReSpin Agent 测试案例 · #嘉立创EDA AI生态热身赛
 
 PASS  案例 1 · 工程解析 + 官方格式校验 + 越权指令拦截
@@ -51,13 +54,18 @@ PASS  案例 1 · 工程解析 + 官方格式校验 + 越权指令拦截
       - 官方校验通过：pcb/Board1.epcb2（0 error / 19 info）
       - 官方校验通过：sch/Main/P1.esch2（0 error / 12 info）
       - Schema 层拦截「整板重新生成」指令
-      - EDA CLI 4.1.126.e878aa07；编辑器端点 已连接
+      - 回归：CRLF / 无末行换行的记录流保持原始字节
+      - 回归：空提议走裁决拒绝而非 Schema 失败；重复位号在 Schema 层拦截
+      - 回归：PAD_NET 重映射按器件限定作用域；Name 公式保留
+      - EDA CLI 4.1.126.e878aa07；编辑器端点 未连接（format validate 不依赖编辑器）
 
 PASS  案例 2 · Pin-to-Pin 换主控的精准增量改版
       - 完整流程通过：模型提议 → 裁决 → 写入 → 复验
-      - 官方校验 2 份文件；授权改动 9 行；违规 0 条
+      - 官方校验 2 份文件；授权改动 8 行；违规 0 条
       - 器件位置 / 板框 / 布线几何零改动
       - 原理图器件型号 + 立创编号 + PCB 属性三端联动
+      - 回归：Name 公式 ={Value} 未被覆写
+      - 已知限制已暴露：残留旧器件库引用 1 项（partId 等），不阻断但需在编辑器中重绑目标器件库
       - 原工程字节级不变，输出为独立完整工程
       - ECO 报告已输出：out/case02-report.json / out/case02-ECO.md
 
@@ -68,11 +76,18 @@ PASS  案例 3 · 幻觉拦截与事务回滚
 
 PASS  案例 4 · 引脚重映射与多厂商模型接入
       - 模型接入层跑通（录制回放，报告明确标注 simulated，仅用于离线自测）
-      - 非 Pin-to-Pin 换型：2 处焊盘重映射，网络名集合不变，官方校验通过
-      - 真实模型调用：未配置 ERESPIN_API_KEY/ERESPIN_MODEL，跳过（配置后自动执行并写入 out/model-run.json）
+      - GD32F103C8T6 换型：引脚定义一致，0 处焊盘重映射，网表不变且格式校验通过
+      - 合成档案换型：2 处 PAD_NET 重映射（30→42、31→43），按器件限定作用域，网络名集合不变
+      - 真实模型调用完成：openai/deepseek-flash，结果 通过
 
 全部通过：4 个案例
 ```
+
+原始输出另存 `out/verification-run-2026-12-18.txt`（未入库，`out/` 已 gitignore）。
+
+### 2026-12-09 修复前版本输出（历史对照，已由 2026-12-18 重跑取代）
+
+修复前版本的 `npm test` 同样 4 个案例 PASS，但当时为 9 行授权改动、无残留引用提示，案例 4 为「非 Pin-to-Pin 换型：2 处焊盘重映射」。该版本输出与当时生成的 `out/` 文件已被本次重跑结果取代，记录见本文件 git 历史（提交 `ba36a41` 之前版本）。
 
 ## 离线 CI 模式
 
@@ -80,9 +95,9 @@ PASS  案例 4 · 引脚重映射与多厂商模型接入
 
 结果：4 个案例全部 PASS；两份记录流的官方校验显式输出 `SKIPPED（当前环境无 lceda-pro CLI，CI 离线模式）`，`verification.mode = "offline"`。**离线模式不冒充真实校验结果**，仅用于无 EDA 客户端环境的逻辑回归。
 
-2026-12-18 修复提交后的离线回归输出（本机 Node v22.23.2，`LCEDA_CLI=__no_eda_client_in_ci__ ERESPIN_OFFLINE=1 npm test`）：4 个案例全部 PASS；案例 2 输出「官方校验 2 份文件；授权改动 8 行；违规 0 条」「回归：Name 公式 ={Value} 未被覆写」「已知限制已暴露：残留旧器件库引用 1 项（partId 等）」；案例 4 输出「GD32F103C8T6 换型：引脚定义一致，0 处焊盘重映射」与「合成档案换型：2 处 PAD_NET 重映射（30→42、31→43），按器件限定作用域」。真实模式（有 `lceda-pro`）与真实模型调用未在本机执行，待在参赛者开发机重跑并更新本节。
+2026-12-18 修复提交后的离线回归输出（本机 Node v22.23.x，`LCEDA_CLI=__no_eda_client_in_ci__ ERESPIN_OFFLINE=1 npm test`）：4 个案例全部 PASS；案例 2 输出「官方校验 2 份文件；授权改动 8 行；违规 0 条」「回归：Name 公式 ={Value} 未被覆写」「已知限制已暴露：残留旧器件库引用 1 项（partId 等）」；案例 4 输出「GD32F103C8T6 换型：引脚定义一致，0 处焊盘重映射」与「合成档案换型：2 处 PAD_NET 重映射（30→42、31→43），按器件限定作用域」。修复后真实模式（有 `lceda-pro`）与真实模型调用已于 2026-12-18 在本机完成，见上文完整输出与下一节。
 
-## 真实大模型 API 调用（2026-12-09，最终结果；修复前版本）
+## 真实大模型 API 调用（2026-12-18，最新 commit `ba36a41`，最终结果）
 
 | 项 | 实际值 |
 | --- | --- |
@@ -91,13 +106,19 @@ PASS  案例 4 · 引脚重映射与多厂商模型接入
 | 凭据来源 | 参赛者本人填入本地 `.env`（已在 `.gitignore` 中，未提交） |
 | 测试样例 | `fixtures/baseline` + 「把主控 U1 换成 STM32F103C8T6，保留全部已验证约束」 |
 | 命令 | `node src/cli.mjs apply fixtures/baseline "<诉求>" --out out/compat-deepseek --report out/compat-deepseek.json`，另执行 `node src/cli.mjs case 4` |
-| 结果 | **通过**：`passed=true`、`stage=apply`、`changeCount=9`（修复后为 8）、退出码 0 |
-| 闭环复验 | 两份记录流 `format validate` 均 `ok=true` / `errorCount=0`；约束锁定 9 行授权改动、0 违规；网表集合零增减；BOM 联动 `C8734`；输出独立完整工程 `out/compat-deepseek/` |
+| 结果 | **通过**：`passed=true`、`stage=apply`、`changeCount=8`、退出码 0 |
+| 闭环复验 | 两份记录流 `format validate` 均 `ok=true` / `errorCount=0`；约束锁定 8 行授权改动、0 违规；网表集合零增减；BOM 联动 `C8734`；`residualReferenceCheck` 如实暴露 1 项旧器件库引用（`U1 partId CH32V203C8T6.1`，不阻断）；输出独立完整工程 `out/compat-deepseek/` |
 | `simulated` | `false`（真实 API 调用，非回放） |
-| 模型记录 | `llm.latencyMs=4256`；usage：prompt 2047 / completion 746 / total 2793 tokens |
-| 运行证据 | `out/compat-deepseek.json`、`out/compat-deepseek.md`、`out/compat-deepseek/`、`out/model-run.json`（`case 4`：`passed=true`、`changeCount=9`、`verificationPassed=true`） |
+| 模型记录 | `llm.latencyMs=3694`；usage：prompt 2079 / completion 772 / total 2851 tokens |
+| 运行证据 | `out/compat-deepseek.json`、`out/compat-deepseek.md`、`out/compat-deepseek/`、`out/model-run.json`（`case 4`：`passed=true`、`changeCount=8`、`verificationPassed=true`）；已归档 `docs/evidence/` 与 `docs/evidence/multi-model/` |
 
-`npm test` 最终为 **4 个案例全部 PASS**，案例 4 输出「真实模型调用完成：openai/deepseek-flash，结果 通过」。以上为修复前版本记录；修复后需重跑。
+同一 commit `ba36a41` 上另跑通两家（详见 `docs/model-compat.md` 第 3 节）：Kimi `kimi-k3`（`ERESPIN_TEMPERATURE=1`，8765 ms）、通义千问 `qwen3.8-max`（20695 ms），均 `passed=true`、`changeCount=8`、`simulated=false`。
+
+`npm test` 最终为 **4 个案例全部 PASS**，案例 4 输出「真实模型调用完成：openai/deepseek-flash，结果 通过」。
+
+### 2026-12-09 修复前版本记录（历史对照）
+
+修复前首次真实验证：DeepSeek `deepseek-flash` 调用通过，当时 `changeCount=9`、`llm.latencyMs=4256`、usage prompt 2047 / completion 746 / total 2793；`npm test` 4 个案例 PASS。该记录已被 2026-12-18 重跑结果取代，保留在 git 历史（`ba36a41` 之前）与本文件修订记录中。
 
 ### 达成通过前的迭代（如实记录，测试样例与预期结果全程未改）
 
@@ -114,6 +135,7 @@ PASS  案例 4 · 引脚重映射与多厂商模型接入
 ## 未执行的部分（如实标注）
 
 - ERC / DRC / Gerber 导出：需要 GUI 会话，本项目默认不依赖，以保证 CI 与评委环境可复现。
-- 其余计划厂商实测：截至 2026-12-09 实测通过 1 家；2026-12-18 三家实测记录见 `docs/model-compat.md` 第 3 节（对应修复前 commit，修复后须按最新 commit 重跑）。
-- 修复后版本的真实模式验证（有 `lceda-pro` 环境）与真实大模型调用：待参赛者本人在开发机重跑并更新本记录。
-- 演示视频、报名立项、GitHub 公开仓库与连续 commit：赛事规则要求参赛者本人完成。
+- 其余计划厂商实测：截至 2026-12-18 实测通过 3 家（DeepSeek、Kimi、通义千问，见 `docs/model-compat.md` 第 3 节，均基于最新 commit `ba36a41` 重跑）。
+- 修复后真实模式验证与真实大模型调用：已于 2026-12-18 在本机完成并更新本记录；离线 CI 模式仍保留以支持无 EDA 客户端环境。
+- 演示视频录制于 2026-12-11 修复前版本（画面中为 9 行与 GD32 重映射旧口径）；README、`docs/model-compat.md` 与本文件已如实标注版本差异。
+- 报名立项、GitHub 公开仓库与连续 commit：赛事规则要求参赛者本人完成。

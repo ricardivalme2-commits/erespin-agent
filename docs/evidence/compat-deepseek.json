@@ -2,39 +2,39 @@
   "schema": "erespin-eco-report/1",
   "topic": "#嘉立创EDA AI生态热身赛",
   "request": "把主控 U1 换成 STM32F103C8T6，保留全部已验证约束",
-  "startedAt": "2026-12-09T03:34:11.925Z",
-  "finishedAt": "2026-12-09T03:34:18.687Z",
-  "durationMs": 6762,
+  "startedAt": "2026-12-18T14:33:16.446Z",
+  "finishedAt": "2026-12-18T14:33:22.498Z",
+  "durationMs": 6052,
   "outputDir": "D:\\2026-12-09-10-17-28\\erespin-agent\\out\\compat-deepseek",
   "llm": {
     "provider": "openai",
     "model": "deepseek-flash",
     "version": "deepseek-flash",
-    "latencyMs": 4256,
+    "latencyMs": 3694,
     "usage": {
-      "prompt_tokens": 2047,
-      "completion_tokens": 746,
-      "total_tokens": 2793,
+      "prompt_tokens": 2079,
+      "completion_tokens": 772,
+      "total_tokens": 2851,
       "prompt_tokens_details": {
-        "cached_tokens": 1792
+        "cached_tokens": 384
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 334
+        "reasoning_tokens": 210
       },
-      "prompt_cache_hit_tokens": 1792,
-      "prompt_cache_miss_tokens": 255
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 1695
     },
     "simulated": false,
     "temperature": 0
   },
   "plan": {
-    "intent": "将主控 U1 由 CH32V203C8T6 精准替换为 STM32F103C8T6，并保留现有板框、叠层、网络、位号、器件位置角度与已布线。",
+    "intent": "将主控 MCU U1 由 CH32V203C8T6 更换为管脚兼容的 STM32F103C8T6，其余器件、网络与走线保持原样。",
     "replacements": [
       {
         "designator": "U1",
         "from": "CH32V203C8T6",
         "to": "STM32F103C8T6",
-        "reason": "已验证为同封装 LQFP-48 且引脚分布兼容的 pin-to-pin 替代，可在不改变布局布线的条件下完成主控换型。"
+        "reason": "两者均为 LQFP-48 且已登记为管脚兼容替换，VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1/USB/SWD 等信号集合一致，可直接换型以保持现存网络与走线不变。"
       }
     ],
     "pinRemap": [],
@@ -48,12 +48,13 @@
       "designators"
     ],
     "risks": [
-      "U1 同时存在于 PCB 与原理图文档中，需确认两域型号、封装 LQFP-48、符号引脚映射同步更新且一致。",
-      "需人工复核 STM32F103C8T6 的 VDD/VSS、NRST、BOOT0、OSC_IN/OSC_OUT、SWDIO/SWCLK、USART1、USB_DM/USB_DP 与现有网络连接完全对应。",
-      "需确认原理图符号与 PCB 封装库中 STM32F103C8T6 的引脚编号和 CH32V203C8T6 完全一致，避免隐藏引脚定义差异。",
-      "需复核固件工程、启动配置、时钟树、USB 与 USART1 外设配置是否适配 STM32F103C8T6。",
-      "需确认供应链料号由 C2977777 切换为 C8734，并更新 BOM 与贴片文件。",
-      "换型不应改动板框、叠层、网络名集合、位号集合、器件位置角度及已布好的线，需在改版后做 DRC 与网络连通性复核。"
+      "PCB 侧 U1 的 footprint 字段为空，需人工确认 PCB 封装确为 LQFP-48_7x7mm_P0.5mm 与 STM32F103C8T6 一致后再落料。",
+      "换型后供应链编码由 C2977777 变更为 C8734，需同步更新 BOM/采购与贴片清单。",
+      "CH32V203C8T6 与 STM32F103C8T6 内核与时钟树不同（主频、PLL、Flash 等待周期、启动配置），固件需重新编译并验证 OSC_IN/OSC_OUT 外部晶振频率与 BOOT0 上下拉配置。",
+      "需复核 USB_DP 是否需要外部 1.5kΩ 上拉以及 SWDIO/SWCLK、NRST 上拉与去耦电容布局是否满足 STM32F103 的推荐值。",
+      "确认 U2（ME6211C33M5G）输出电流裕量满足 STM32F103C8T6 工作电流，并核对外部 3V3 电源纹波与模拟电源滤波需求。",
+      "原理图符号库中 U1 的引脚映射（特别是 USB_DP/USB_DM、USART1 默认引脚）需由确定性档案重新裁决焊盘，模型不提供 pinRemap。",
+      "本次仅换料，不重新布局布线；换型后建议全板 DRC 与网表一致性复核，确认无新增未连接网络。"
     ]
   },
   "adjudication": {
@@ -69,7 +70,7 @@
       }
     ]
   },
-  "changeCount": 9,
+  "changeCount": 8,
   "changes": [
     {
       "path": "sch/Main/P1.esch2",
@@ -109,55 +110,7 @@
         "zIndex": 1,
         "yAxisDirection": "up"
       },
-      "reason": "已验证为同封装 LQFP-48 且引脚分布兼容的 pin-to-pin 替代，可在不改变布局布线的条件下完成主控换型。"
-    },
-    {
-      "path": "sch/Main/P1.esch2",
-      "lineNo": 8,
-      "kind": "schematic-bom-attr",
-      "before": {
-        "parentId": "0000000000000001",
-        "key": "Name",
-        "value": "={Value}",
-        "keyVisible": false,
-        "valueVisible": true,
-        "x": 410,
-        "y": 560,
-        "rotation": 0,
-        "version": "2.0",
-        "color": null,
-        "fillColor": null,
-        "fontFamily": null,
-        "fontSize": null,
-        "underline": null,
-        "italic": null,
-        "fontWeight": null,
-        "align": "left",
-        "zIndex": 2,
-        "yAxisDirection": "up"
-      },
-      "after": {
-        "parentId": "0000000000000001",
-        "key": "Name",
-        "value": "STM32F103C8T6",
-        "keyVisible": false,
-        "valueVisible": true,
-        "x": 410,
-        "y": 560,
-        "rotation": 0,
-        "version": "2.0",
-        "color": null,
-        "fillColor": null,
-        "fontFamily": null,
-        "fontSize": null,
-        "underline": null,
-        "italic": null,
-        "fontWeight": null,
-        "align": "left",
-        "zIndex": 2,
-        "yAxisDirection": "up"
-      },
-      "reason": "Name"
+      "reason": "两者均为 LQFP-48 且已登记为管脚兼容替换，VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1/USB/SWD 等信号集合一致，可直接换型以保持现存网络与走线不变。"
     },
     {
       "path": "sch/Main/P1.esch2",
@@ -580,7 +533,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 19,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-23004-1796787256194\\pcb\\Board1.epcb2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-12040-1797604400152\\pcb\\Board1.epcb2",
         "errors": []
       },
       {
@@ -590,7 +543,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 12,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-23004-1796787256194\\sch\\Main\\P1.esch2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-12040-1797604400152\\sch\\Main\\P1.esch2",
         "errors": []
       }
     ],
@@ -602,7 +555,6 @@
         "pcb/Board1.epcb2:21",
         "pcb/Board1.epcb2:22",
         "sch/Main/P1.esch2:4",
-        "sch/Main/P1.esch2:8",
         "sch/Main/P1.esch2:9",
         "sch/Main/P1.esch2:11",
         "sch/Main/P1.esch2:12",
@@ -610,7 +562,6 @@
       ],
       "authorizedLines": [
         "sch/Main/P1.esch2:4",
-        "sch/Main/P1.esch2:8",
         "sch/Main/P1.esch2:9",
         "sch/Main/P1.esch2:11",
         "sch/Main/P1.esch2:12",
@@ -641,6 +592,20 @@
           "ok": true
         }
       ]
+    },
+    "residualReferenceCheck": {
+      "passed": false,
+      "blocking": false,
+      "items": [
+        {
+          "designator": "U1",
+          "domain": "sch",
+          "field": "partId",
+          "value": "CH32V203C8T6.1",
+          "targetDevice": "STM32F103C8T6"
+        }
+      ],
+      "note": "仅元数据改名：器件库引用（partId / Symbol / Device UUID）未随换型更新，需在嘉立创EDA中重新绑定目标器件库并执行 ERC/DRC；本检查不阻断写入。"
     },
     "semanticDiff": {
       "changes": [

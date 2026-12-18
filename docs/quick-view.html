@@ -53,16 +53,15 @@
   <section>
     <h2>一句话看懂这次改版</h2>
     <img class="banner" src="assets/before-after.svg" alt="改前改后对比图">
-    <p class="note">诉求：把主控 U1 换成 STM32F103C8T6，保留全部已验证约束。工具只在原理图和 PCB 里改了 9 行，板框、叠层、网络、位号、布线、器件位置一个字节没动。</p>
+    <p class="note">诉求：把主控 U1 换成 STM32F103C8T6，保留全部已验证约束。工具只在原理图和 PCB 里改了 8 行，板框、叠层、网络、位号、布线、器件位置一个字节没动。</p>
   </section>
 
   <section>
-    <h2>逐行改了什么（9 行授权改动）</h2>
+    <h2>逐行改了什么（8 行授权改动）</h2>
     <table>
       <thead><tr><th>文件</th><th>行</th><th>字段</th><th>改动</th></tr></thead>
       <tbody>
         <tr><td><code>sch/Main/P1.esch2</code></td><td>4</td><td>器件型号</td><td>U1 换型 CH32V203C8T6 → STM32F103C8T6</td></tr>
-        <tr><td><code>sch/Main/P1.esch2</code></td><td>8</td><td>Name</td><td>= {Value} → STM32F103C8T6</td></tr>
         <tr><td><code>sch/Main/P1.esch2</code></td><td>9</td><td>Manufacturer Part</td><td>原厂料号同步更新</td></tr>
         <tr><td><code>sch/Main/P1.esch2</code></td><td>11</td><td>Supplier Part</td><td>C2977777 → C8734</td></tr>
         <tr><td><code>sch/Main/P1.esch2</code></td><td>12</td><td>Value</td><td>CH32V203C8T6 → STM32F103C8T6</td></tr>
@@ -72,7 +71,7 @@
         <tr><td><code>pcb/Board1.epcb2</code></td><td>22</td><td>Value</td><td>CH32V203C8T6 → STM32F103C8T6</td></tr>
       </tbody>
     </table>
-    <p class="note">完整逐行 before/after 原文见 <code>docs/evidence/multi-model/compat-deepseek.md</code> 与同名 JSON。</p>
+    <p class="note">BOM 的 <code>Name</code> 公式 <code>={Value}</code> 未被覆写。完整逐行 before/after 原文见 <code>docs/evidence/multi-model/compat-deepseek.md</code> 与同名 JSON。</p>
   </section>
 
   <section>
@@ -80,17 +79,18 @@
     <div class="checks">
       <div class="check"><b>0 error</b><span>官方 lceda-pro format validate，两份记录流全通过</span></div>
       <div class="check"><b>0 增减</b><span>网表集合不变，新增 0 / 丢失 0</span></div>
-      <div class="check"><b>0 违规</b><span>约束锁定断言，9 行改动全部授权</span></div>
+      <div class="check"><b>0 违规</b><span>约束锁定断言，8 行改动全部授权</span></div>
       <div class="check"><b>字节不变</b><span>原工程 SHA-256 前后一致，改的是独立新工程</span></div>
     </div>
+    <p class="note">另如实暴露残留旧器件库引用 1 项（<code>U1 partId CH32V203C8T6.1</code>，不阻断），需在嘉立创EDA中重绑目标器件库并执行 ERC/DRC。</p>
   </section>
 
   <section>
     <h2>模型真实调用</h2>
     <ul>
       <li>厂商 / 模型：深度求索 DeepSeek <code>deepseek-flash</code></li>
-      <li>真实 API 调用，<code>simulated = false</code>，请求耗时约 3062 ms</li>
-      <li>三家厂商（DeepSeek / Kimi / 通义千问）在同一 commit、同一组样例上实测通过</li>
+      <li>真实 API 调用，<code>simulated = false</code>，请求耗时约 3694 ms</li>
+      <li>三家厂商（DeepSeek / Kimi / 通义千问）在同一 commit <code>ba36a41</code>、同一组样例上实测通过</li>
     </ul>
   </section>
 

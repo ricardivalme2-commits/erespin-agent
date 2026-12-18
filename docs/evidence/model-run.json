@@ -1,17 +1,17 @@
 {
   "provider": "openai",
   "modelVersion": "deepseek-flash",
-  "latencyMs": 6730,
+  "latencyMs": 5658,
   "passed": true,
   "stage": "apply",
   "plan": {
-    "intent": "将主控 U1 从 CH32V203C8T6 换型为 STM32F103C8T6，保持同封装、同引脚分布，且不触碰已有布局与走线",
+    "intent": "将主控 U1 由 CH32V203C8T6 原位替换为 STM32F103C8T6（同为 LQFP-48 引脚兼容），不改动任何布局、叠层与已布走线。",
     "replacements": [
       {
         "designator": "U1",
         "from": "CH32V203C8T6",
         "to": "STM32F103C8T6",
-        "reason": "档案中的已验证替换记录确认 CH32V203C8T6 → STM32F103C8T6 为 pin-to-pin（同 LQFP-48 封装、同引脚分布）；各信号引脚（VDD、VSS、NRST、BOOT0、OSC_IN、OSC_OUT、USART1_TX、USART1_RX、SWDIO、SWCLK、USB_DM、USB_DP）一一对应，因此可直接换型；网络名集合（3V3、GND、NRST、BOOT0、OSC_IN、OSC_OUT、SWCLK、SWDIO、USART1_*、USB_*）与位号保持不变，无需改动已布好的线"
+        "reason": "需求指定主控换为 STM32F103C8T6；该型号在可用器件档案内，且被已验证券商的 pin-to-pin 结论覆盖（同 LQFP-48 封装、同引脚分布，信号集 VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP 完全一致），可原位换型而无需改动布局布线。"
       }
     ],
     "pinRemap": [],
@@ -25,34 +25,34 @@
       "designators"
     ],
     "risks": [
-      "换型后需人工核对 LQFP-48 封装库与焊盘编号/间距是否与 STM32F103C8T6 官方引脚定义完全一致（尤其 VDD/OSC/USB 引脚编号）",
-      "元件属性与 BOM 需同步更新：LCSC 由 C2977777 改为 C8734，MPN、value 由 CH32V203C8T6 改为 STM32F103C8T6，PCB 与原理图中 U1 的两条记录须保持一致",
-      "固件需按 STM32F103 重新编译：启动地址、时钟树、USB 与 USART1 配置不同，需重验 SWD 下载与 BOOT0 启动模式",
-      "需复核 STM32F103C8T6 的 USB 上拉/晶振负载电容参数是否仍满足原 USB_DP/USB_DM 与 OSC_IN/OSC_OUT 电路（本次不允许改线，仅做人工确认）",
-      "库中若存在旧 CH32V203 专用符号或 3D 模型，换型后应一并替换为 STM32F103C8T6 对应档案，避免原理图符号脚名不一致"
+      "换型后供料信息变化：CH32V203C8T6（C2977777）替换为 STM32F103C8T6（C8734），需同步更新 BOM 与采购料号，原理图 U1 位号保持不动。",
+      "虽为 LQFP-48 pin-to-pin，仍需人工复核 PCB 上 U1 各焊盘与网络（3V3、GND、NRST、BOOT0、OSC_IN、OSC_OUT、SWDIO、SWCLK、USART1_RX/TX、USB_DM/USB_DP）的对应关系与去耦电容、BOOT0 下拉、NRST 上拉等已验证约束在 STM32 上同样成立。",
+      "STM32F103C8T6 与 CH32V203C8T6 的时钟（HSE 频率）、BOOT0 时序、USB 时钟配置等固件差异需在软件侧重新适配并回归验证。",
+      "原理图 U1 记录的封装字段需与 PCB 侧封装一致（LQFP-48_7x7mm_P0.5mm），替换后需确认符号引脚编号与焊盘映射由确定性档案裁决，勿手工改焊盘号。",
+      "本计划不含任何重布线/重布局动作，替换后如出现需改动走线或位置的约束冲突，须回到人工评审，不得整板重构。"
     ]
   },
   "llm": {
     "provider": "openai",
     "model": "deepseek-flash",
     "version": "deepseek-flash",
-    "latencyMs": 4263,
+    "latencyMs": 3234,
     "usage": {
-      "prompt_tokens": 2047,
-      "completion_tokens": 693,
-      "total_tokens": 2740,
+      "prompt_tokens": 2079,
+      "completion_tokens": 757,
+      "total_tokens": 2836,
       "prompt_tokens_details": {
-        "cached_tokens": 1792
+        "cached_tokens": 128
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 146
+        "reasoning_tokens": 162
       },
-      "prompt_cache_hit_tokens": 1792,
-      "prompt_cache_miss_tokens": 255
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 1951
     },
     "simulated": false,
     "temperature": 0
   },
-  "changeCount": 9,
+  "changeCount": 8,
   "verificationPassed": true
 }

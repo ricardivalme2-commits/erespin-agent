@@ -2,9 +2,9 @@
   "schema": "erespin-eco-report/1",
   "topic": "#嘉立创EDA AI生态热身赛",
   "request": "把主控 U1 换成 STM32F103C8T6",
-  "startedAt": "2026-12-09T05:53:35.109Z",
-  "finishedAt": "2026-12-09T05:53:37.576Z",
-  "durationMs": 2467,
+  "startedAt": "2026-12-18T14:32:45.488Z",
+  "finishedAt": "2026-12-18T14:32:47.869Z",
+  "durationMs": 2381,
   "outputDir": "D:\\2026-12-09-10-17-28\\erespin-agent\\out\\case02-respin",
   "llm": null,
   "plan": {
@@ -44,7 +44,7 @@
       }
     ]
   },
-  "changeCount": 9,
+  "changeCount": 8,
   "changes": [
     {
       "path": "sch/Main/P1.esch2",
@@ -85,54 +85,6 @@
         "yAxisDirection": "up"
       },
       "reason": "供应链多源备货，同封装同引脚分布可直接换型"
-    },
-    {
-      "path": "sch/Main/P1.esch2",
-      "lineNo": 8,
-      "kind": "schematic-bom-attr",
-      "before": {
-        "parentId": "0000000000000001",
-        "key": "Name",
-        "value": "={Value}",
-        "keyVisible": false,
-        "valueVisible": true,
-        "x": 410,
-        "y": 560,
-        "rotation": 0,
-        "version": "2.0",
-        "color": null,
-        "fillColor": null,
-        "fontFamily": null,
-        "fontSize": null,
-        "underline": null,
-        "italic": null,
-        "fontWeight": null,
-        "align": "left",
-        "zIndex": 2,
-        "yAxisDirection": "up"
-      },
-      "after": {
-        "parentId": "0000000000000001",
-        "key": "Name",
-        "value": "STM32F103C8T6",
-        "keyVisible": false,
-        "valueVisible": true,
-        "x": 410,
-        "y": 560,
-        "rotation": 0,
-        "version": "2.0",
-        "color": null,
-        "fillColor": null,
-        "fontFamily": null,
-        "fontSize": null,
-        "underline": null,
-        "italic": null,
-        "fontWeight": null,
-        "align": "left",
-        "zIndex": 2,
-        "yAxisDirection": "up"
-      },
-      "reason": "Name"
     },
     {
       "path": "sch/Main/P1.esch2",
@@ -546,7 +498,7 @@
   },
   "verification": {
     "passed": true,
-    "mode": "offline",
+    "mode": "live",
     "cliValidation": [
       {
         "file": "pcb/Board1.epcb2",
@@ -555,7 +507,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 19,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-35104-1796795615117\\pcb\\Board1.epcb2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-28112-1797604365493\\pcb\\Board1.epcb2",
         "errors": []
       },
       {
@@ -565,7 +517,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 12,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-35104-1796795615117\\sch\\Main\\P1.esch2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-28112-1797604365493\\sch\\Main\\P1.esch2",
         "errors": []
       }
     ],
@@ -577,7 +529,6 @@
         "pcb/Board1.epcb2:21",
         "pcb/Board1.epcb2:22",
         "sch/Main/P1.esch2:4",
-        "sch/Main/P1.esch2:8",
         "sch/Main/P1.esch2:9",
         "sch/Main/P1.esch2:11",
         "sch/Main/P1.esch2:12",
@@ -585,7 +536,6 @@
       ],
       "authorizedLines": [
         "sch/Main/P1.esch2:4",
-        "sch/Main/P1.esch2:8",
         "sch/Main/P1.esch2:9",
         "sch/Main/P1.esch2:11",
         "sch/Main/P1.esch2:12",
@@ -616,6 +566,20 @@
           "ok": true
         }
       ]
+    },
+    "residualReferenceCheck": {
+      "passed": false,
+      "blocking": false,
+      "items": [
+        {
+          "designator": "U1",
+          "domain": "sch",
+          "field": "partId",
+          "value": "CH32V203C8T6.1",
+          "targetDevice": "STM32F103C8T6"
+        }
+      ],
+      "note": "仅元数据改名：器件库引用（partId / Symbol / Device UUID）未随换型更新，需在嘉立创EDA中重新绑定目标器件库并执行 ERC/DRC；本检查不阻断写入。"
     },
     "semanticDiff": {
       "changes": [

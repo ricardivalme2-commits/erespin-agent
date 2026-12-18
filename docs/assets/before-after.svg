@@ -2,7 +2,7 @@
   <rect width="680" height="374" rx="14" fill="#f5f8fc"/>
 
   <text x="24" y="38" font-size="20" font-weight="700" fill="#14243d">一次真实的换型：U1 换主控</text>
-  <text x="24" y="63" font-size="12.5" fill="#5b6b84">一句话诉求 → 只改该改的 9 行 → 官方校验 0 error（数据来自真实 ECO 报告）</text>
+  <text x="24" y="63" font-size="12.5" fill="#5b6b84">一句话诉求 → 只改该改的 8 行 → 官方校验 0 error（数据来自真实 ECO 报告）</text>
 
   <rect x="24" y="82" width="248" height="150" rx="10" fill="#ffffff" stroke="#d9e2f0"/>
   <text x="40" y="110" font-size="12" font-weight="700" fill="#8493aa">改前 · BEFORE</text>
@@ -15,7 +15,7 @@
   <line x1="281" y1="157" x2="399" y2="157" stroke="#4a86d8" stroke-width="2.5"/>
   <path d="M399 157 l-9 -5 v10 z" fill="#4a86d8"/>
   <rect x="286" y="120" width="108" height="26" rx="13" fill="#e8f0fd"/>
-  <text x="340" y="137" font-size="12" font-weight="700" fill="#1f5fbf" text-anchor="middle">9 行授权改动</text>
+  <text x="340" y="137" font-size="12" font-weight="700" fill="#1f5fbf" text-anchor="middle">8 行授权改动</text>
 
   <rect x="408" y="82" width="248" height="150" rx="10" fill="#ffffff" stroke="#bcd9ca"/>
   <text x="424" y="110" font-size="12" font-weight="700" fill="#2f8a5b">改后 · AFTER</text>

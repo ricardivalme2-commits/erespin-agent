@@ -3,7 +3,7 @@
 > #嘉立创EDA AI生态热身赛
 
 - 改版诉求：把主控 U1 换成 STM32F103C8T6，保留全部已验证约束
-- 执行时间：2026-12-18T08:21:01.682Z → 2026-12-18T08:21:24.186Z（22504 ms）
+- 执行时间：2026-12-18T14:33:27.155Z → 2026-12-18T14:33:38.254Z（11099 ms）
 - 模型：openai / kimi-k3
 - 结论：**通过**
 
@@ -11,13 +11,14 @@
 
 ```json
 {
-  "intent": "将主控 U1 由 CH32V203C8T6 换型为档案内已验证的 pin-to-pin 替代料 STM32F103C8T6，保留全部已验证约束与现有布线",
+  "intent": "将主控 U1 由 CH32V203C8T6 记录级换型为 STM32F103C8T6，保留全部已验证约束",
   "replacements": [
     {
       "designator": "U1",
       "from": "CH32V203C8T6",
       "to": "STM32F103C8T6",
-      "reason": "用户指定换型；availableDevices 含 STM32F103C8T6（LQFP-48，C8734），且 verifiedSubstitutions 确认 CH32V203C8T6 -> STM32F103C8T6 为 pin-to-pin 同封装同引脚分布，可直接换型，无需改动位置、焊盘网络与已布线"
+      "reason": "STM32F103C8T6 与原型号同为 LQFP-48 封装，且已验证为 pin-to-pin 直接换型（同封装同引脚分布），信号集 VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP 完全覆盖现有网络，无需改动布局布线",
+      "reason_detail": null
     }
   ],
   "pinRemap": [],
@@ -31,11 +32,12 @@
     "designators"
   ],
   "risks": [
-    "U1 在 PCB 与原理图两个文档中均有记录，需确认两侧器件记录同步换型且位号不变",
-    "换型后料号/供应商编号应变更为 STM32F103C8T6（C8734），请人工复核 BOM 与贴装信息",
-    "CH32V203 为 RISC-V 内核、STM32F103 为 Cortex-M3，虽引脚兼容但固件不可直接沿用，需重新移植并烧录验证",
-    "建议人工复核 BOOT0 上下拉、NRST 复位电路及 USB_DP 上拉在新主控下的电平与时序要求",
-    "封装丝印与焊盘几何虽未变更，仍建议人工目视复核 LQFP-48 焊盘与 STM32F103C8T6 引脚1标识方向一致"
+    "STM32F103C8T6 为 ARM Cortex-M3 内核，原 CH32V203 为 RISC-V 内核，固件需重新编译并适配外设库（标准库/HAL），需人工复核软件层面",
+    "两者 Flash/RAM 容量均为 64KB/20KB 量级但启动文件与链接脚本不同，需人工确认固件工程配置",
+    "BOOT0 启动方式与系统存储器 Bootloader 协议存在差异，量产烧录流程需复核",
+    "USB 外设寄存器不兼容，若使用 USB 功能需更换对应驱动栈",
+    "换型后需由确定性档案裁决焊盘映射，人工复核封装焊盘与原理图符号引脚对应关系",
+    "供货与 LCSC 料号由 C2977777 变更为 C8734，BOM 需同步更新"
   ]
 }
 ```
@@ -48,8 +50,7 @@
 
 | 文件 | 行 | 类型 | 变更 | 原因 |
 | --- | --- | --- | --- | --- |
-| `sch/Main/P1.esch2` | 4 | schematic-component | `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` → `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` | 用户指定换型；availableDevices 含 STM32F103C8T6（LQFP-48，C8734），且 verifiedSubstitutions 确认 CH32V203C8T6 -> STM32F103C8T6 为 pin-to-pin 同封装同引脚分布，可直接换型，无需改动位置、焊盘网络与已布线 |
-| `sch/Main/P1.esch2` | 8 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Name","value":"={Value}","key...` → `{"parentId":"0000000000000001","key":"Name","value":"STM32F103C8T6"...` | Name |
+| `sch/Main/P1.esch2` | 4 | schematic-component | `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` → `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` | STM32F103C8T6 与原型号同为 LQFP-48 封装，且已验证为 pin-to-pin 直接换型（同封装同引脚分布），信号集 VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP 完全覆盖现有网络，无需改动布局布线 |
 | `sch/Main/P1.esch2` | 9 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Manufacturer Part","value":"C...` → `{"parentId":"0000000000000001","key":"Manufacturer Part","value":"S...` | Manufacturer Part |
 | `sch/Main/P1.esch2` | 11 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Supplier Part","value":"C2977...` → `{"parentId":"0000000000000001","key":"Supplier Part","value":"C8734...` | Supplier Part |
 | `sch/Main/P1.esch2` | 12 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Value","value":"CH32V203C8T6"...` → `{"parentId":"0000000000000001","key":"Value","value":"STM32F103C8T6...` | Value |
@@ -60,7 +61,9 @@
 
 ## 3. 闭环复验
 
-- 官方 `lceda-pro format validate`：2 个记录流文件，全部通过
-- 约束锁定断言：通过（9 行授权改动，0 条违规）
+- 官方 `lceda-pro format validate`：2 个记录流文件，全部通过（mode=live；该校验只验证单文档格式，不交叉验证器件库引用）
+- 约束锁定断言：通过（8 行授权改动，0 条违规）
 - 网表保留检查：通过（新增 0 / 丢失 0）
 - BOM 一致性：通过
+- 残留旧器件引用检查（不阻断）：1 项残留——仅元数据改名：器件库引用（partId / Symbol / Device UUID）未随换型更新，需在嘉立创EDA中重新绑定目标器件库并执行 ERC/DRC；本检查不阻断写入。
+  - U1（sch）的 partId 仍指向旧器件：`CH32V203C8T6.1`

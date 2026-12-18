@@ -2,39 +2,39 @@
   "schema": "erespin-eco-report/1",
   "topic": "#嘉立创EDA AI生态热身赛",
   "request": "把主控 U1 换成 STM32F103C8T6，保留全部已验证约束",
-  "startedAt": "2026-12-18T08:21:32.682Z",
-  "finishedAt": "2026-12-18T08:21:53.046Z",
-  "durationMs": 20364,
+  "startedAt": "2026-12-18T14:33:42.623Z",
+  "finishedAt": "2026-12-18T14:34:05.677Z",
+  "durationMs": 23054,
   "outputDir": "D:\\2026-12-09-10-17-28\\erespin-agent\\out\\compat-qwen",
   "llm": {
     "provider": "openai",
     "model": "qwen3.8-max",
     "version": "qwen3.8-max",
-    "latencyMs": 17949,
+    "latencyMs": 20695,
     "usage": {
-      "prompt_tokens": 2372,
-      "total_tokens": 3148,
-      "completion_tokens": 776,
+      "prompt_tokens": 2404,
+      "total_tokens": 3365,
+      "completion_tokens": 961,
       "prompt_tokens_details": {
         "cached_tokens": 0,
-        "text_tokens": 2372
+        "text_tokens": 2404
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 476,
-        "text_tokens": 776
+        "reasoning_tokens": 663,
+        "text_tokens": 961
       }
     },
     "simulated": false,
     "temperature": 0
   },
   "plan": {
-    "intent": "将主控 U1 从 CH32V203C8T6 精准替换为 STM32F103C8T6，并保留全部已验证约束",
+    "intent": "将主控 U1 精准替换为 STM32F103C8T6，保留现有板框、网络、布局和已布线约束",
     "replacements": [
       {
         "designator": "U1",
         "from": "CH32V203C8T6",
         "to": "STM32F103C8T6",
-        "reason": "用户指定更换主控；档案内目标型号与原器件同封装、同引脚分布，可记录级直接换型"
+        "reason": "用户指定更换主控；档案内 STM32F103C8T6 与原 CH32V203C8T6 同为 LQFP-48，且关键信号一致，符合已验证 pin-to-pin 换型条件"
       }
     ],
     "pinRemap": [],
@@ -48,9 +48,8 @@
       "designators"
     ],
     "risks": [
-      "STM32F103C8T6 与 CH32V203C8T6 的固件、外设寄存器和启动行为差异需软件复核",
-      "BOOT0、NRST、OSC_IN、OSC_OUT 相关启动与时钟配置需人工复核",
-      "USB_DM、USB_DP 的时钟、上拉或协议栈兼容性需人工复核"
+      "需人工复核固件启动、时钟、外设寄存器从 CH32V203 迁移到 STM32F103 的差异",
+      "需人工复核 BOOT0、NRST、USB、SWD 调试信号在换型后的电气及时序兼容性"
     ]
   },
   "adjudication": {
@@ -66,7 +65,7 @@
       }
     ]
   },
-  "changeCount": 9,
+  "changeCount": 8,
   "changes": [
     {
       "path": "sch/Main/P1.esch2",
@@ -106,55 +105,7 @@
         "zIndex": 1,
         "yAxisDirection": "up"
       },
-      "reason": "用户指定更换主控；档案内目标型号与原器件同封装、同引脚分布，可记录级直接换型"
-    },
-    {
-      "path": "sch/Main/P1.esch2",
-      "lineNo": 8,
-      "kind": "schematic-bom-attr",
-      "before": {
-        "parentId": "0000000000000001",
-        "key": "Name",
-        "value": "={Value}",
-        "keyVisible": false,
-        "valueVisible": true,
-        "x": 410,
-        "y": 560,
-        "rotation": 0,
-        "version": "2.0",
-        "color": null,
-        "fillColor": null,
-        "fontFamily": null,
-        "fontSize": null,
-        "underline": null,
-        "italic": null,
-        "fontWeight": null,
-        "align": "left",
-        "zIndex": 2,
-        "yAxisDirection": "up"
-      },
-      "after": {
-        "parentId": "0000000000000001",
-        "key": "Name",
-        "value": "STM32F103C8T6",
-        "keyVisible": false,
-        "valueVisible": true,
-        "x": 410,
-        "y": 560,
-        "rotation": 0,
-        "version": "2.0",
-        "color": null,
-        "fillColor": null,
-        "fontFamily": null,
-        "fontSize": null,
-        "underline": null,
-        "italic": null,
-        "fontWeight": null,
-        "align": "left",
-        "zIndex": 2,
-        "yAxisDirection": "up"
-      },
-      "reason": "Name"
+      "reason": "用户指定更换主控；档案内 STM32F103C8T6 与原 CH32V203C8T6 同为 LQFP-48，且关键信号一致，符合已验证 pin-to-pin 换型条件"
     },
     {
       "path": "sch/Main/P1.esch2",
@@ -577,7 +528,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 19,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-16284-1797582110643\\pcb\\Board1.epcb2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-23756-1797604443330\\pcb\\Board1.epcb2",
         "errors": []
       },
       {
@@ -587,7 +538,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 12,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-16284-1797582110643\\sch\\Main\\P1.esch2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-23756-1797604443330\\sch\\Main\\P1.esch2",
         "errors": []
       }
     ],
@@ -599,7 +550,6 @@
         "pcb/Board1.epcb2:21",
         "pcb/Board1.epcb2:22",
         "sch/Main/P1.esch2:4",
-        "sch/Main/P1.esch2:8",
         "sch/Main/P1.esch2:9",
         "sch/Main/P1.esch2:11",
         "sch/Main/P1.esch2:12",
@@ -607,7 +557,6 @@
       ],
       "authorizedLines": [
         "sch/Main/P1.esch2:4",
-        "sch/Main/P1.esch2:8",
         "sch/Main/P1.esch2:9",
         "sch/Main/P1.esch2:11",
         "sch/Main/P1.esch2:12",
@@ -638,6 +587,20 @@
           "ok": true
         }
       ]
+    },
+    "residualReferenceCheck": {
+      "passed": false,
+      "blocking": false,
+      "items": [
+        {
+          "designator": "U1",
+          "domain": "sch",
+          "field": "partId",
+          "value": "CH32V203C8T6.1",
+          "targetDevice": "STM32F103C8T6"
+        }
+      ],
+      "note": "仅元数据改名：器件库引用（partId / Symbol / Device UUID）未随换型更新，需在嘉立创EDA中重新绑定目标器件库并执行 ERC/DRC；本检查不阻断写入。"
     },
     "semanticDiff": {
       "changes": [
