@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReSpin Agent · 作品速览（静态证据页）</title>
+<style>
+  :root{
+    --bg:#f5f8fc; --card:#fff; --ink:#14243d; --muted:#5b6b84;
+    --line:#dce5f2; --accent:#1f5fbf; --accent-soft:#e8f0fd;
+    --good:#137a4b; --good-soft:#e6f6ed; --term:#111a2b; --term-ink:#dce7f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+  header h1{font-size:26px;margin:0 0 6px}
+  .topic{display:inline-block;color:var(--accent);font-weight:700;font-size:14px;
+    background:var(--accent-soft);border-radius:8px;padding:3px 12px}
+  .lead{font-size:16px;margin:16px 0 4px}
+  .note{font-size:13px;color:var(--muted)}
+  .note strong{color:var(--ink)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px 24px;margin-top:18px}
+  h2{font-size:18px;margin:0 0 14px;padding-left:11px;border-left:4px solid var(--accent)}
+  img.banner{width:100%;max-width:680px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:700;background:#fafcff}
+  code{background:#eef2f8;border-radius:5px;padding:1px 6px;font-size:12px;
+    font-family:Consolas,"Courier New",monospace}
+  .cmd{background:var(--term);color:var(--term-ink);border-radius:10px;padding:14px 18px;
+    font-family:Consolas,"Courier New",monospace;font-size:13px;overflow-x:auto}
+  .cmd .p{color:#7fd1a8}
+  .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .check{background:var(--good-soft);border:1px solid #bfe6d0;border-radius:10px;padding:12px 14px}
+  .check b{display:block;color:var(--good);font-size:16px}
+  .check span{font-size:12px;color:var(--muted)}
+  a{color:var(--accent)}
+  footer{margin-top:22px;font-size:12px;color:var(--muted);text-align:center}
+  ul{margin:8px 0;padding-left:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ReSpin Agent · 作品速览</h1>
+    <span class="topic">#嘉立创EDA AI生态热身赛 · AI Agent 赛道</span>
+    <p class="lead">让大模型只负责「提议」，把「写板」的权力交给可验证的确定性内核。</p>
+    <p class="note"><strong>这是静态证据页</strong>：以下内容逐字取自真实 ECO 报告，双击即可离线查看，不运行任何命令、不联网。要看真实执行过程，请打开页面底部的演示视频，或按第 4 节命令本地复现。</p>
+  </header>
+
+  <section>
+    <h2>一句话看懂这次改版</h2>
+    <img class="banner" src="assets/before-after.svg" alt="改前改后对比图">
+    <p class="note">诉求：把主控 U1 换成 STM32F103C8T6，保留全部已验证约束。工具只在原理图和 PCB 里改了 9 行，板框、叠层、网络、位号、布线、器件位置一个字节没动。</p>
+  </section>
+
+  <section>
+    <h2>逐行改了什么（9 行授权改动）</h2>
+    <table>
+      <thead><tr><th>文件</th><th>行</th><th>字段</th><th>改动</th></tr></thead>
+      <tbody>
+        <tr><td><code>sch/Main/P1.esch2</code></td><td>4</td><td>器件型号</td><td>U1 换型 CH32V203C8T6 → STM32F103C8T6</td></tr>
+        <tr><td><code>sch/Main/P1.esch2</code></td><td>8</td><td>Name</td><td>= {Value} → STM32F103C8T6</td></tr>
+        <tr><td><code>sch/Main/P1.esch2</code></td><td>9</td><td>Manufacturer Part</td><td>原厂料号同步更新</td></tr>
+        <tr><td><code>sch/Main/P1.esch2</code></td><td>11</td><td>Supplier Part</td><td>C2977777 → C8734</td></tr>
+        <tr><td><code>sch/Main/P1.esch2</code></td><td>12</td><td>Value</td><td>CH32V203C8T6 → STM32F103C8T6</td></tr>
+        <tr><td><code>sch/Main/P1.esch2</code></td><td>14</td><td>DeviceName</td><td>CH32V203 → STM32F103</td></tr>
+        <tr><td><code>pcb/Board1.epcb2</code></td><td>19</td><td>pcb-component</td><td>三端联动换型</td></tr>
+        <tr><td><code>pcb/Board1.epcb2</code></td><td>21</td><td>Supplier Part</td><td>C2977777 → C8734</td></tr>
+        <tr><td><code>pcb/Board1.epcb2</code></td><td>22</td><td>Value</td><td>CH32V203C8T6 → STM32F103C8T6</td></tr>
+      </tbody>
+    </table>
+    <p class="note">完整逐行 before/after 原文见 <code>docs/evidence/multi-model/compat-deepseek.md</code> 与同名 JSON。</p>
+  </section>
+
+  <section>
+    <h2>改完怎么证明没问题（四维复验）</h2>
+    <div class="checks">
+      <div class="check"><b>0 error</b><span>官方 lceda-pro format validate，两份记录流全通过</span></div>
+      <div class="check"><b>0 增减</b><span>网表集合不变，新增 0 / 丢失 0</span></div>
+      <div class="check"><b>0 违规</b><span>约束锁定断言，9 行改动全部授权</span></div>
+      <div class="check"><b>字节不变</b><span>原工程 SHA-256 前后一致，改的是独立新工程</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>模型真实调用</h2>
+    <ul>
+      <li>厂商 / 模型：深度求索 DeepSeek <code>deepseek-flash</code></li>
+      <li>真实 API 调用，<code>simulated = false</code>，请求耗时约 3062 ms</li>
+      <li>三家厂商（DeepSeek / Kimi / 通义千问）在同一 commit、同一组样例上实测通过</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>自己动手复现（无需 API Key）</h2>
+    <div class="cmd">
+      <span class="p"># 1. 克隆后进入目录</span><br>
+      git clone https://github.com/ricardivalme2-commits/erespin-agent.git<br>
+      cd erespin-agent<br><br>
+      <span class="p"># 2. 零配置跑通完整闭环（用内置 ChangePlan）</span><br>
+      node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" \<br>
+      &nbsp;&nbsp;--plan-file fixtures/scenarios/plan-mcu-swap.json --out out/respin<br><br>
+      <span class="p"># 3. 或运行全部 4 个测试案例</span><br>
+      npm test
+    </div>
+    <p class="note">运行需 Node.js 20+；本机实测用嘉立创EDA专业版 4.1.126。无 EDA 客户端时用 <code>ERESPIN_OFFLINE=1 npm test</code>，官方校验会显式标记 SKIPPED，绝不伪装成通过。</p>
+  </section>
+
+  <section>
+    <h2>更多</h2>
+    <ul>
+      <li>演示视频（3:01）：<a href="https://www.bilibili.com/video/BV1g1CxzSER7/">bilibili.com/video/BV1g1CxzSER7</a></li>
+      <li>源码与完整文档：<a href="https://github.com/ricardivalme2-commits/erespin-agent">github.com/ricardivalme2-commits/erespin-agent</a></li>
+      <li>自动演示播放器（真实逐条执行命令）：<code>node tools/demo-server.mjs</code> 后打开 <code>http://127.0.0.1:8787/docs/auto-demo.html</code></li>
+    </ul>
+  </section>
+
+  <footer>静态证据页 · 数据取自 docs/evidence/multi-model/compat-deepseek.json · 不涉及任何密钥</footer>
+</div>
+</body>
+</html>
