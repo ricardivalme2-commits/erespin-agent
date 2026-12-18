@@ -94,7 +94,7 @@ export function netNameFromId(id) {
 
 /** 交给大模型的工程摘要：只含结构化事实，不灌入整份记录流，避免撑爆上下文。 */
 /** 给模型/人看的摘要：把 PCB 域内嵌的器件对象 JSON 还原成纯型号，避免被误当作型号引用。仅影响呈现，不改动 graph 原始数据。 */
-function displayDevice(value) {
+export function displayDevice(value) {
   const text = String(value ?? '').trim();
   if (!text.startsWith('{')) return text;
   try {

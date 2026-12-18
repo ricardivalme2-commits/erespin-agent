@@ -1,11 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { assert, BASELINE, ROOT, SCENARIOS } from './harness.mjs';
-import { loadProject, parseRecordStream, serializeRecordStream } from '../src/core/records.mjs';
+import { assert, BASELINE, ROOT, SCENARIOS, OUT, hashDir, sameDir } from './harness.mjs';
+import { runReSpin } from '../src/agent.mjs';
+import { loadProject, parseRecordStream, serializeRecordStream, cloneProject } from '../src/core/records.mjs';
 import { buildGraph, projectSummary } from '../src/core/graph.mjs';
 import { loadProfiles, adjudicate } from '../src/core/pinmap.mjs';
 import { applyAdjudicated } from '../src/core/eco.mjs';
 import { formatValidate, doctor, cliVersion } from '../src/eda/cli.mjs';
+import { checkPadNetMapping, checkResidualReferences } from '../src/eda/verify.mjs';
 import { validateChangePlan } from '../src/llm/schema.mjs';
 
 export default async function run() {
@@ -79,6 +81,147 @@ export default async function run() {
     assert(nameAttr && nameAttr.payload.value === '={Value}', 'Name 属性公式 ={Value} 不得被覆写为硬编码型号');
     assert(parseRecordStream(serializeRecordStream(pcbFile.records)).length === pcbFile.records.length, '改写后的 PCB 记录流应可重新解析');
     checks.push('回归：PAD_NET 重映射按器件限定作用域；Name 公式保留');
+  }
+
+  // 回归：完整网表按「器件—焊盘—网络」映射校验；把焊盘错接到另一个仍然存在的网络也必须失败
+  {
+    const beforeFiles = loadProject(BASELINE);
+    const beforeGraph = buildGraph(beforeFiles);
+    const mutated = loadProject(BASELINE);
+    const pcbFile = mutated.get('pcb/Board1.epcb2');
+    const padRec = pcbFile.records.find((r) => r.shell.type === 'PAD_NET'
+      && JSON.parse(r.shell.id)[1] === '0000000000000001' && JSON.parse(r.shell.id)[2] === '30');
+    assert(padRec, '应找到 U1 焊盘 30 的 PAD_NET 记录');
+    padRec.payload = { ...padRec.payload, padNet: 'USART1_RX' };
+    padRec.dirty = true;
+    const mapping = checkPadNetMapping(beforeGraph, buildGraph(mutated), { pinRemap: [] });
+    assert(!mapping.passed && mapping.changed.length === 1, '焊盘从 USART1_TX 错接到已存在的 USART1_RX 时，完整网表检查必须失败');
+    checks.push('回归：网表保留按器件-焊盘-网络完整映射校验（网络名集合不变也能拦截错接）');
+  }
+
+  // 回归：残留旧引用检查必须识别 UUID 形式、且不含旧型号字符串的 Symbol / Device 引用
+  {
+    const beforeFiles = loadProject(BASELINE);
+    const beforeGraph = buildGraph(beforeFiles);
+    const afterFiles = loadProject(BASELINE);
+    const plan = JSON.parse(readFileSync(join(SCENARIOS, 'plan-mcu-swap.json'), 'utf8'));
+    const decision = adjudicate(plan, beforeGraph, loadProfiles());
+    assert(decision.accepted, `换型计划应被接受：${decision.reasons.join('; ')}`);
+    applyAdjudicated(afterFiles, decision.adjudicated);
+    const residual = checkResidualReferences(beforeGraph, buildGraph(afterFiles), decision.adjudicated);
+    const fields = new Set(residual.items.map((i) => i.field));
+    assert(fields.has('partId') && fields.has('symbol') && fields.has('device'), `UUID 形式的旧引用必须被识别，实际字段：${[...fields].join(',')}`);
+    checks.push(`回归：残留检查识别 UUID 旧引用（${residual.items.length} 项：${[...fields].join(' / ')}）`);
+  }
+
+  // 回归：--dry-run 复验通过时报告与返回状态一致，且不落盘
+  {
+    const dryOut = join(OUT, 'case01-dry-run-out');
+    rmSync(dryOut, { recursive: true, force: true });
+    const dry = await runReSpin({
+      projectDir: BASELINE,
+      outDir: dryOut,
+      request: '把主控 U1 换成 STM32F103C8T6',
+      planFile: join(SCENARIOS, 'plan-mcu-swap.json'),
+      dryRun: true,
+    });
+    assert(dry.passed === true && dry.stage === 'dry-run' && dry.report.passed === true, `dry-run 通过时 pass 状态应一致：${JSON.stringify({ passed: dry.passed, stage: dry.stage, reportPassed: dry.report.passed })}`);
+    assert(!existsSync(dryOut), 'dry-run 不得产生输出目录');
+    checks.push('回归：--dry-run 复验通过返回 passed=true、报告一致且零落盘');
+  }
+
+  // 回归：输出目录与输入工程相同或互相包含时必须拒绝，原工程字节不变
+  {
+    const guardSrc = join(OUT, 'case01-guard-src');
+    mkdirSync(OUT, { recursive: true });
+    rmSync(guardSrc, { recursive: true, force: true });
+    cloneProject(BASELINE, guardSrc);
+    const before = hashDir(guardSrc);
+    const sameOut = await runReSpin({
+      projectDir: guardSrc,
+      outDir: guardSrc,
+      request: '把主控 U1 换成 STM32F103C8T6',
+      planFile: join(SCENARIOS, 'plan-mcu-swap.json'),
+    });
+    assert(!sameOut.passed && sameOut.stage === 'rollback' && sameOut.reasons.some((r) => r.includes('不能与输入工程目录相同')), '输出目录等于输入工程时必须拒绝');
+    const nestedOut = await runReSpin({
+      projectDir: guardSrc,
+      outDir: join(guardSrc, 'nested-out'),
+      request: '把主控 U1 换成 STM32F103C8T6',
+      planFile: join(SCENARIOS, 'plan-mcu-swap.json'),
+    });
+    assert(!nestedOut.passed && nestedOut.stage === 'rollback' && nestedOut.reasons.some((r) => r.includes('不能互相包含')), '输出目录位于输入工程内部时必须拒绝');
+    assert(sameDir(before, hashDir(guardSrc)), '目录防护拒绝后原工程必须字节级不变');
+    assert(!existsSync(join(guardSrc, 'nested-out')), '被拒绝的输出目录不得被创建');
+    try { rmSync(guardSrc, { recursive: true, force: true }); } catch { /* Windows 下临时目录清理失败不影响断言 */ }
+    checks.push('回归：输出目录等于/包含于输入工程时拒绝写入，原工程字节不变');
+  }
+
+  // 回归：PCB 缺少对应位号时不得静默通过，必须复验失败并回滚
+  {
+    const src = join(OUT, 'case01-missing-pcb-src');
+    const out = join(OUT, 'case01-missing-pcb-out');
+    mkdirSync(OUT, { recursive: true });
+    rmSync(src, { recursive: true, force: true });
+    rmSync(out, { recursive: true, force: true });
+    cloneProject(BASELINE, src);
+    const pcbPath = join(src, 'pcb', 'Board1.epcb2');
+    const lines = readFileSync(pcbPath, 'utf8').split('\n').filter((line) => {
+      const sep = line.indexOf('||');
+      if (sep < 0) return true;
+      try {
+        const shell = JSON.parse(line.slice(0, sep));
+        const payload = JSON.parse(line.slice(sep + 2).replace(/\|$/, ''));
+        return !(shell.type === 'ATTR' && payload.parentId === '0000000000000001' && payload.key === 'Designator' && payload.value === 'U1');
+      } catch { return true; }
+    });
+    writeFileSync(pcbPath, lines.join('\n'), 'utf8');
+    const res = await runReSpin({
+      projectDir: src,
+      outDir: out,
+      request: '把主控 U1 换成 STM32F103C8T6',
+      planFile: join(SCENARIOS, 'plan-mcu-swap.json'),
+    });
+    assert(!res.passed && res.stage === 'rollback', 'PCB 缺少 U1 位号时必须复验失败并回滚');
+    assert(res.report.verification?.bomCheck?.passed === false, '复验报告必须记录 BOM/PCB 双端校验失败');
+    assert(!existsSync(out), 'PCB 联动失败回滚后不得留下输出工程');
+    try { rmSync(src, { recursive: true, force: true }); } catch { /* 忽略清理失败 */ }
+    checks.push('回归：PCB 缺少目标位号时 BOM 双端校验失败并事务回滚，不静默通过');
+  }
+
+  // 回归：裁决要求重映射的 PAD_NET 缺失（漏改）时必须失败回滚
+  {
+    const src = join(OUT, 'case01-missing-pad-src');
+    const out = join(OUT, 'case01-missing-pad-out');
+    mkdirSync(OUT, { recursive: true });
+    rmSync(src, { recursive: true, force: true });
+    rmSync(out, { recursive: true, force: true });
+    cloneProject(BASELINE, src);
+    const pcbPath = join(src, 'pcb', 'Board1.epcb2');
+    const lines = readFileSync(pcbPath, 'utf8').split('\n').filter((line) => {
+      const sep = line.indexOf('||');
+      if (sep < 0) return true;
+      try {
+        const shell = JSON.parse(line.slice(0, sep));
+        if (shell.type !== 'PAD_NET') return true;
+        const parts = JSON.parse(shell.id);
+        return !(parts[1] === '0000000000000001' && parts[2] === '30');
+      } catch { return true; }
+    });
+    writeFileSync(pcbPath, lines.join('\n'), 'utf8');
+    const res = await runReSpin({
+      projectDir: src,
+      outDir: out,
+      request: '【测试机制】换到合成测试器件 DEMO_REMAP_MCU 并重映射 USART1 焊盘',
+      planFile: join(SCENARIOS, 'plan-remap-test.json'),
+      profilesPath: join(SCENARIOS, 'profiles-remap-test.json'),
+    });
+    assert(!res.passed && res.stage === 'rollback', '裁决要求的 PAD_NET 重映射缺失时必须失败回滚');
+    assert(res.report.verification?.padRemapCheck?.passed === false, '复验报告必须记录焊盘重映射落实检查失败');
+    assert(res.report.verification?.padRemapCheck?.items?.some((i) => i.signal === 'USART1_TX' && i.applied === false), '报告应指出未落实的 USART1_TX 重映射');
+    assert(!existsSync(out), '漏改焊盘回滚后不得留下输出工程');
+    try { rmSync(src, { recursive: true, force: true }); } catch { /* 忽略清理失败 */ }
+    checks.push('回归：PAD_NET 重映射漏改时 padRemapCheck 失败并事务回滚');
   }
 
   const d = doctor();

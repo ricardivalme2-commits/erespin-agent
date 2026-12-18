@@ -6,7 +6,9 @@
 
 **评审对照方式**：逐项运行下表中的验证命令，核对控制台输出与 `out/` 下的产物。
 
-> **2026-12-18 修订说明**：本表已按 2026-12-18 代码修复更新验收口径（换型授权改动 8 行、GD32 为 Pin-to-Pin 无焊盘重映射、焊盘重映射由测试专用合成档案验证、新增残留旧器件引用检查）。**修复后已在最新 commit `8de0e43` 上重跑真实模式并更新证据**：`npm test` 4 个案例全部 PASS，DeepSeek、Kimi、通义千问三家真实调用全部通过（`simulated=false`、`changeCount=8`），`docs/evidence/` 已更新为修复后版本。2026-12-11 发布的演示视频录制于修复前版本，画面中为旧口径，已在 README 与 `docs/verification-log.md` 顶部如实标注。其中 `8de0e43` 在 `ba36a41` 之上仅额外修正 `llm.temperature` 记录字段（实际请求 `temperature=1`、旧记录误写为 0），不改变请求与写入结果；三家已在 `8de0e43` 上按同一版本重跑并更新证据。详见 `docs/verification-log.md` 顶部。
+> **2026-12-18 修订说明**：本表已按 2026-12-18 代码修复更新验收口径（换型授权改动 8 行、GD32 为 Pin-to-Pin 无焊盘重映射、焊盘重映射由测试专用合成档案验证、新增残留旧器件引用检查）。**修复后已在 commit `8de0e43` 上重跑真实模式并更新证据**：`npm test` 4 个案例全部 PASS，DeepSeek、Kimi、通义千问三家真实调用全部通过（`simulated=false`、`changeCount=8`），`docs/evidence/` 已更新为该版本证据。2026-12-11 发布的演示视频录制于修复前版本，画面中为旧口径，已在 README 与 `docs/verification-log.md` 顶部如实标注。其中 `8de0e43` 在 `ba36a41` 之上仅额外修正 `llm.temperature` 记录字段（实际请求 `temperature=1`、旧记录误写为 0），不改变请求与写入结果；三家已在 `8de0e43` 上按同一版本重跑并更新证据。详见 `docs/verification-log.md` 顶部。
+
+> **2026-12-18 硬化修订（优先阅读）**：本表后续验收口径已进一步收紧——复验新增 `padRemapCheck`（每处 PAD_NET 重映射恰好落实一次）、完整「器件—焊盘—网络」映射比对、原理图/PCB BOM 双端校验、字段级 ECO 写入一致性、UUID 形式残留引用识别（案例 2 为 `partId` / `symbol` / `device` 共 3 项，不阻断）、输出目录与输入工程互相包含防护、`--dry-run` 状态一致、真实模型失败判案例失败。本机 `npm test` 4 个案例全部 PASS（官方 `format validate` 真实调用；未配置模型 Key，真实模型调用跳过）；下方 `8de0e43` 的真实模型与真实模式证据对应硬化前提交，建议在最新提交上重跑更新。
 
 ---
 
@@ -17,11 +19,11 @@
 | F1 | 解析真实 `.eprj3` 记录流 | 识别 ≥2 份记录流、97 条记录、6 个器件、15 个网络；未改动行字节级不变（含 CRLF 与末行换行） | `node src/cli.mjs analyze fixtures/baseline`、`node src/cli.mjs case 1` | 已达成（基线为按官方格式构造的合成夹具，非真实板导出） |
 | F2 | 实质接入嘉立创EDA官方 CLI | 改版前后逐文件调用 `lceda-pro format validate`，`value.ok=true`、error=0；注意该校验只验单文档格式，库引用为 `REF_UNVERIFIABLE` | `node src/cli.mjs case 1`、`out/case02-report.json → verification.cliValidation` | 已达成（最新 commit `8de0e43` 真实模式已跑通） |
 | F3 | 接入大模型（AI Agent 赛道硬性要求） | 模型输出经 Schema 校验后进入裁决；记录 provider / model / version / latency；纠错重试保留首次调用记录 | `node src/cli.mjs case 4`、`docs/model-compat.md` 第 3 节 | **已达成**：DeepSeek `deepseek-flash`、Kimi `kimi-k3`、通义千问 `qwen3.8-max` 均真实调用 `simulated=false`（最新 commit `8de0e43` 重跑通过） |
-| F4 | 精准增量改版，不重建工程 | 换主控仅产生 8 行授权改动（修复前为 9 行：不再覆写 `Name` 公式）；器件坐标/角度、板框、布线几何零变化；网络名集合不增不减 | `node src/cli.mjs case 2`、`out/case02-ECO.md` | 已达成（最新 commit `8de0e43` 真实模式重跑通过） |
-| F5 | 原理图 / PCB / BOM 三端联动 | U1 型号 → `STM32F103C8T6`、立创编号 → `C8734`，PCB 属性同步；`Name` 公式 `={Value}` 保留 | `node src/cli.mjs case 2` | 已达成 |
-| F6 | 引脚重映射 | 测试专用合成档案 `DEMO_REMAP_MCU` 换型产生 2 处 PAD_NET 改写（30→42、31→43），按器件限定作用域，网络名集合不变且仍通过官方校验；真实 GD32F103C8T6 与原型 LQFP-48 引脚一致，换型为 Pin-to-Pin（0 处重映射） | `node src/cli.mjs case 4` | 已达成 |
-| F7 | 输出完整工程变更记录 ECO | 逐行列出文件/行号/变更前后/原因，含模型记录与四维复验结论 | `out/case02-ECO.md`、`out/case02-report.json` | 已达成 |
-| F8 | 如实暴露已知限制 | ECO 复验输出 `residualReferenceCheck`，列出残留的 `partId` 等旧器件库引用（`blocking:false`，需在编辑器中重绑器件库并跑 ERC/DRC） | `node src/cli.mjs case 2`、`out/case02-report.json` | 已达成 |
+| F4 | 精准增量改版，不重建工程 | 换主控仅产生 8 行授权改动（修复前为 9 行：不再覆写 `Name` 公式）；器件坐标/角度、板框、布线几何零变化；完整「器件—焊盘—网络」映射不增不减、裁决外零变化 | `node src/cli.mjs case 2`、`out/case02-ECO.md` | 已达成（本机硬化修订后复跑通过） |
+| F5 | 原理图 / PCB / BOM 三端联动 | U1 型号 → `STM32F103C8T6`、立创编号 → `C8734`，PCB 属性同步；`Name` 公式 `={Value}` 保留；复验对原理图与 PCB 双端校验型号/厂商料号/立创编号/值 | `node src/cli.mjs case 2` | 已达成 |
+| F6 | 引脚重映射 | 测试专用合成档案 `DEMO_REMAP_MCU` 换型产生 2 处 PAD_NET 改写（30→42、31→43），按器件限定作用域，完整焊盘映射一致且仍通过官方校验；真实 GD32F103C8T6 与原型 LQFP-48 引脚一致，换型为 Pin-to-Pin（0 处重映射）；`padRemapCheck` 要求每处重映射恰好落实一次 | `node src/cli.mjs case 4`、`node src/cli.mjs case 1` | 已达成 |
+| F7 | 输出完整工程变更记录 ECO | 逐行列出文件/行号/变更前后/原因，含模型记录与五维复验结论 | `out/case02-ECO.md`、`out/case02-report.json` | 已达成 |
+| F8 | 如实暴露已知限制 | ECO 复验输出 `residualReferenceCheck`，按基线对比列出残留的 `partId` / `symbol` / `device` 等旧器件库引用（含 UUID 形式，`blocking:false`，需在编辑器中重绑器件库并跑 ERC/DRC） | `node src/cli.mjs case 2`、`out/case02-report.json` | 已达成 |
 
 ## 二、安全与可信目标
 

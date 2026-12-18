@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { cloneProject, loadProject, writeProject, serializeRecordStream } from './records.mjs';
 
 /**
@@ -8,7 +8,23 @@ import { cloneProject, loadProject, writeProject, serializeRecordStream } from '
  */
 export async function withTransaction(sourceRoot, targetRoot, work, options = {}) {
   const { dryRun = false, keepWorkDir = false } = options;
-  const tmp = join(dirname(targetRoot), `.erespin-tmp-${process.pid}-${Date.now()}`);
+  const sourceAbs = resolve(sourceRoot);
+  const targetAbs = resolve(targetRoot);
+  const isInside = (parent, child) => {
+    const rel = relative(parent, child);
+    return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+  };
+  if (isInside(sourceAbs, targetAbs) || isInside(targetAbs, sourceAbs)) {
+    const same = sourceAbs === targetAbs;
+    return {
+      committed: false,
+      rolledBack: true,
+      reason: same ? '输出目录不能与输入工程目录相同，已拒绝写入以保护原工程' : '输出目录与输入工程目录不能互相包含，已拒绝写入以保护原工程',
+      changeLog: [],
+      verification: null,
+    };
+  }
+  const tmp = join(dirname(targetAbs), `.erespin-tmp-${process.pid}-${Date.now()}`);
   let result;
   try {
     cloneProject(sourceRoot, tmp);

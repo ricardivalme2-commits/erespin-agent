@@ -2,7 +2,7 @@
 
 > #嘉立创EDA AI生态热身赛
 
-> **版本说明（2026-12-18）**：本脚本对应 2026-12-11 已发布的演示视频，录制于 2026-12-18 修复前版本——片中「9 行授权改动」「GD32 重映射（30→42、31→43）」为修复前口径。修复后换型为 **8 行授权改动**（BOM `Name` 公式 `={Value}` 不再被覆写）、GD32F103C8T6 与原型引脚一致为 **Pin-to-Pin 0 处重映射**（焊盘重映射机制改由测试专用合成档案 `DEMO_REMAP_MCU` 验证）。若重录视频，请按修复后口径调整台词；详见 `docs/model-compat.md` 第 2 节与 `docs/verification-log.md`。
+> **版本说明（2026-12-18 硬化修订）**：本脚本分镜表已同步为修复后口径——换型为 **8 行授权改动**（BOM `Name` 公式 `={Value}` 不再被覆写）、GD32F103C8T6 与原型引脚一致为 **Pin-to-Pin 0 处重映射**（焊盘重映射机制由测试专用合成档案 `DEMO_REMAP_MCU` 验证）。2026-12-11 已发布的视频录制于更早版本，画面中仍为「9 行」「GD32 重映射 30→42、31→43」旧口径，已在 README 与 `docs/verification-log.md` 标注；若重录请直接使用下表新口径。
 
 **目标时长**：3:30–4:00 ｜ **建议分辨率**：1920×1080 或更高 ｜ **不要求露脸、不要求专业剪辑**
 
@@ -106,9 +106,9 @@ node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6，�
 | 2 | 0:20–0:45 | 痛点 + `.eprj3` 目录 | 展开 `fixtures/baseline`，打开 `sch/Main/P1.esch2` 前几行 | 「换主控、断供替代、降本换型时，板框、叠层、网络、器件位置、布线和 BOM 都是已验证资产。让 AI 重新生成整板会冲掉这些约束；让模型直接改工程文件又会虚构器件、编错引脚。」 |
 | 3 | 0:45–1:05 | 工程语义摘要 | `node src/cli.mjs analyze fixtures/baseline` | 「先解析成结构化语义图：97 条记录、6 个器件、15 个网络，两份记录流。交给模型的只有这个摘要，不是整份工程文件。」 |
 | 4 | 1:05–1:25 | README 第 1 节架构图 | 静态画面，鼠标沿四层流程划过 | 「模型只有提议权，只输出结构化 ChangePlan；裁决、写入、复验全部由确定性内核完成。模型接触不到写文件的代码路径。」 |
-| 5 | 1:25–2:05 | **核心操作演示** | `node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" --plan-file fixtures/scenarios/plan-mcu-swap.json --out out/respin --report out/respin-report.json` | 「这是真实输入、真实执行。输出显示 passed=true、9 行授权改动、两份记录流都通过官方 format validate 且 0 error、约束锁定 0 违规、网表与几何零变化。」 |
-| 6 | 2:05–2:30 | 可核验结果 | 打开 `out/respin-report.json` 和 **`out/respin-report.md`**；再跑 `git diff --no-index --stat fixtures/baseline out/respin` | 「逐行对比：2 个文件、9 行插入 9 行删除，只动了型号、厂商料号、立创编号、值和 PCB 属性。位号、坐标、板框、走线一条没动，原工程哈希不变，输出是独立完整的新工程。」 |
-| 7 | 2:30–2:55 | **条件变化 / 异常处理** | `node src/cli.mjs case 3` 然后 `node src/cli.mjs case 4` | 「换一颗模型虚构的芯片，裁决层直接拒绝、零写入；改动被锁定的器件，复验不通过就事务回滚并保留失败证据。换成 USART1 引脚位置不同的 GD32 时，焊盘 30→42、31→43 由确定性档案裁决，网络名集合仍不变且再次通过官方校验。」 |
+| 5 | 1:25–2:05 | **核心操作演示** | `node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" --plan-file fixtures/scenarios/plan-mcu-swap.json --out out/respin --report out/respin-report.json` | 「这是真实输入、真实执行。输出显示 passed=true、8 行授权改动、两份记录流都通过官方 format validate 且 0 error、约束锁定 0 违规、完整焊盘-网络映射零差异、BOM 双端联动到 C8734。」 |
+| 6 | 2:05–2:30 | 可核验结果 | 打开 `out/respin-report.json` 和 **`out/respin-report.md`**；再跑 `git diff --no-index --stat fixtures/baseline out/respin` | 「逐行对比：2 个文件、8 行插入 8 行删除，只动了型号、厂商料号、立创编号、值和 PCB 属性。位号、坐标、板框、走线一条没动，原工程哈希不变，输出是独立完整的新工程。」 |
+| 7 | 2:30–2:55 | **条件变化 / 异常处理** | `node src/cli.mjs case 3` 然后 `node src/cli.mjs case 4` | 「换一颗模型虚构的芯片，裁决层直接拒绝、零写入；改动被锁定的器件，复验不通过就事务回滚并保留失败证据。换成与原型 Pin-to-Pin 的 GD32 时，0 处焊盘重映射；焊盘重映射机制由测试专用合成器件 DEMO_REMAP_MCU 验证，焊盘 30→42、31→43 由确定性档案裁决，网络名集合与完整焊盘映射仍保持一致且再次通过官方校验。」 |
 | 8 | 2:55–3:20 | **真实模型调用** | `node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6，保留全部已验证约束" --out out/live --report out/live-report.json`；随后打开报告里的 `llm` 字段与 `docs/evidence/compat-deepseek.json` | 「不带 `--plan-file` 时由模型实时提议，裁决与复验流程完全不变。报告里记录 provider、model、版本、耗时和 simulated=false——这是真实 API 调用，不是回放。已实测通过 DeepSeek `deepseek-flash`（DeepSeek-V4.1-Flash-1017）。」 |
 | 9 | 3:20–3:50 | 完成情况 + 复现方法 | 展示 `ACCEPTANCE.md` 状态列、`npm test` 四案例 PASS、`.github/workflows/ci.yml` | 「对照立项目标逐项说明已实现功能。现有限制如实讲：只处理档案内、已验证替代关系、同封装的换型；不重新布局布线、不生成 Gerber；ERC/DRC 需 GUI 会话。复现只需 Node 20+ 与嘉立创EDA专业版，`npm test` 一键跑完四个案例，零第三方依赖。」 |
 
@@ -126,7 +126,7 @@ node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6，�
 | API 返回 402 / 超时 | 先查 DeepSeek 账户余额；镜头 8 可改为展示 `docs/evidence/compat-deepseek.json` 这份已产生的真实运行记录并口述说明，同时如实讲当前网络/账户状态 |
 | `git diff --no-index` 显示退出码 1 | 有差异时 Git 正常返回 1，**不是报错**。用 `--stat` 版本，或在命令后加 `; echo "差异如上"` |
 | 报告 Markdown 找不到 | 实际文件名是 `out/respin-report.md`（由 `--report` 路径推导同名 `.md`），**不是** `respin-ECO.md` |
-| `npm test` / `case 4` 每次都调 API | `.env` 存在时会真实调用一次，约 4–6 秒。属正常，但预演与录制都会产生少量费用；若只想跑逻辑回归，用 `ERESPIN_OFFLINE=1 npm test`（官方校验会标 SKIPPED） |
+| `npm test` / `case 4` 每次都调 API | `.env` 存在时会真实调用一次，约 4–6 秒。属正常，但预演与录制都会产生少量费用；若只想跑逻辑回归，用 `ERESPIN_OFFLINE=1 npm test`（官方校验会标 SKIPPED）。真实模型调用失败时案例 4 会留证并判失败，不会伪装成通过 |
 | `out/` 目录很乱 | 事务回滚会留 `.erespin-old-*` 副本，录前按第 2 节清掉；这些都在 `.gitignore` 中，不影响仓库 |
 | 终端字号太小、录完看不清 | 先录 20 秒试片，导出后自己看一遍再正式录 |
 

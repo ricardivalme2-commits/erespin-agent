@@ -60,7 +60,7 @@
 
 - **作品版本**：`erespin-agent v0.1.0`，代码基准 **commit `8de0e43`**（2026-12-18 修复后）；所有厂商必须使用同一 commit、同一组样例，见第 3.1 节
 - **测试样例**：`fixtures/baseline` + 改版诉求「把主控 U1 换成 STM32F103C8T6，保留全部已验证约束」
-- **预期结果**：模型输出合法 ChangePlan（U1 / CH32V203C8T6 → STM32F103C8T6），裁决接受，写入 8 行授权改动（修复前版本为 9 行，因会覆写 `Name` 公式；修复后 `Name` 保持 `={Value}`），两份记录流通过 `lceda-pro format validate`，网表集合与几何零变化，BOM 联动为 `C8734`，`passed=true`，ECO 报告另列出 1 项不阻断的残留旧器件库引用（`partId`）
+- **预期结果**：模型输出合法 ChangePlan（U1 / CH32V203C8T6 → STM32F103C8T6），裁决接受，写入 8 行授权改动（修复前版本为 9 行，因会覆写 `Name` 公式；修复后 `Name` 保持 `={Value}`），两份记录流通过 `lceda-pro format validate`，网表集合与几何零变化，BOM 联动为 `C8734`，`passed=true`，ECO 报告另列出不阻断的残留旧器件库引用（硬化前口径为 1 项 `partId`；硬化后按基线对比识别为 `partId` / `symbol` / `device` 共 3 项，不阻断）
 - **运行命令**：
 
 ```bash

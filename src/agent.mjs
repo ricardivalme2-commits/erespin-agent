@@ -143,10 +143,10 @@ export async function runReSpin(options = {}) {
     outputDir: tx.committed ? tx.outputDir : null,
   });
   return {
-    passed: Boolean(tx.committed && verification?.passed),
+    passed: Boolean(verification?.passed && !tx.rolledBack),
     stage: tx.rolledBack ? 'rollback' : tx.dryRun ? 'dry-run' : 'apply',
     transaction: { committed: tx.committed, rolledBack: Boolean(tx.rolledBack), dryRun: Boolean(tx.dryRun), reason: tx.reason ?? null, outputDir: tx.outputDir ?? null },
-    reasons: decision.reasons,
+    reasons: decision.reasons.length ? decision.reasons : (tx.rolledBack && tx.reason ? [tx.reason] : []),
     warnings: decision.warnings,
     signalChecks: decision.signalChecks,
     report,

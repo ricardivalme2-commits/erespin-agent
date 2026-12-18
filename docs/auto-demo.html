@@ -186,6 +186,7 @@
 <script>
 'use strict';
 let scenes = [];
+let demoToken = '';
 let idx = 0;
 let running = false;
 let paused = false;
@@ -271,7 +272,7 @@ function streamScene(num) {
     let ok = true;
     let finished = false;
     if (es) { try { es.close(); } catch (e) {} }
-    es = new EventSource('/api/run?scene=' + num);
+    es = new EventSource('/api/run?scene=' + num + '&token=' + encodeURIComponent(demoToken));
     const data = (e) => { try { return JSON.parse(e.data); } catch (err) { return {}; } };
     es.addEventListener('step', (e) => {
       const d = data(e);
@@ -410,6 +411,7 @@ document.addEventListener('keydown', (e) => {
 
 fetch('/api/scenes').then((r) => r.json()).then((d) => {
   scenes = d.scenes;
+  demoToken = d.token || '';
   if (d.topic) $('topic').textContent = d.topic;
   renderScene();
   setStatus('就绪 · ' + scenes.length + ' 镜 · Node ' + d.node, 'ok');

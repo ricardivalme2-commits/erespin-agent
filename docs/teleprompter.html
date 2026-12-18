@@ -117,7 +117,7 @@
   </header>
 
   <p style="margin:0 0 16px;padding:10px 14px;border-radius:10px;background:#fff7e8;border:1px solid #f0d7a8;color:#7a4a05;font-size:13px;line-height:1.6">
-    版本说明（2026-12-18）：本提词器对应 2026-12-11 已发布的演示视频，录制于修复前版本——台词中的「9 行授权改动」「GD32 重映射 30→42、31→43」为修复前口径。修复后为 8 行授权改动、GD32 为 Pin-to-Pin 0 处重映射（重映射机制改由测试专用合成档案 DEMO_REMAP_MCU 验证）；若重录请按修复后口径调整。
+    版本说明（2026-12-18 硬化修订）：本提词器台词已同步为修复后口径（8 行授权改动、GD32 为 Pin-to-Pin 0 处重映射、焊盘重映射由测试专用合成档案 DEMO_REMAP_MCU 验证）。2026-12-11 已发布的视频录制于更早版本，画面中仍为「9 行」「GD32 重映射 30→42、31→43」旧口径，已在 README 与 docs/verification-log.md 标注。
   </p>
 
   <main class="scene">
@@ -185,15 +185,15 @@ const SCENES = [
     title: '核心操作：换主控并闭环复验',
     range: '1:25–2:05', seconds: 40,
     visual: '终端执行 apply，展示 passed=true 与 verification 结果',
-    narration: '这是真实输入、真实执行。可以看到改版成功：9 行授权改动全部登记，两份记录流都通过官方 format validate 且 0 error，约束锁定 0 违规，网络集合与几何零变化，BOM 联动到 C8734。',
+    narration: '这是真实输入、真实执行。可以看到改版成功：8 行授权改动全部登记，两份记录流都通过官方 format validate 且 0 error，约束锁定 0 违规，完整焊盘-网络映射零差异，BOM 双端联动到 C8734。',
     commands: ['node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" --plan-file fixtures/scenarios/plan-mcu-swap.json --out out/respin --report out/respin-report.json'],
     note: '--plan-file 是改版输入，不是运行结果；裁决/写入/校验/复验全部真实执行。'
   },
   {
-    title: '可核验结果：逐行比对只动了 9 行',
+    title: '可核验结果：逐行比对只动了 8 行',
     range: '2:05–2:30', seconds: 25,
     visual: '打开 out/respin-report.json 与 out/respin-report.md，再跑 diff --stat',
-    narration: '逐行对比：2 个文件、9 行插入 9 行删除，只动了型号、厂商料号、立创编号、值和 PCB 属性。位号、坐标、板框、走线一条没动，原工程哈希不变，输出是独立完整的新工程。',
+    narration: '逐行对比：2 个文件、8 行插入 8 行删除，只动了型号、厂商料号、立创编号、值和 PCB 属性。位号、坐标、板框、走线一条没动，原工程哈希不变，输出是独立完整的新工程。',
     commands: [
       '# 打开：out/respin-report.json 和 out/respin-report.md',
       'git diff --no-index --stat fixtures/baseline out/respin'
@@ -204,7 +204,7 @@ const SCENES = [
     title: '条件变化与异常处理',
     range: '2:30–2:55', seconds: 25,
     visual: '依次运行 case 3、case 4，展示 PASS 明细',
-    narration: '换一颗模型虚构的芯片，裁决层直接拒绝、零写入；改动被用户锁定的器件，复验不通过就事务回滚并保留完整失败证据。换成 USART1 引脚位置不同的 GD32 时，焊盘 30 到 42、31 到 43 由确定性引脚档案裁决，网络名集合仍不变且再次通过官方校验。',
+    narration: '换一颗模型虚构的芯片，裁决层直接拒绝、零写入；改动被用户锁定的器件，复验不通过就事务回滚并保留完整失败证据。换成与原型 Pin-to-Pin 的 GD32 时，0 处焊盘重映射；焊盘重映射机制由明确标注为测试专用的合成器件 DEMO_REMAP_MCU 验证，焊盘 30 到 42、31 到 43 由确定性档案裁决，网络名集合与完整焊盘映射仍保持一致且再次通过官方校验。',
     commands: ['node src/cli.mjs case 3', 'node src/cli.mjs case 4'],
     note: 'case 4 在 .env 存在时会发起一次真实模型调用，约 4–6 秒，属正常。'
   },

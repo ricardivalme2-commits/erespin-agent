@@ -51,6 +51,7 @@ export default async function run() {
   const gd32PadChanges = gd32.report.changes.filter((c) => c.kind === 'pcb-pad-remap');
   assert(gd32PadChanges.length === 0, `GD32 与原型引脚一致，不应改写 PAD_NET，实际 ${gd32PadChanges.length} 处`);
   assert(gd32.report.verification.netlistCheck.passed, '网络名集合不得变化');
+  assert(gd32.report.verification.netlistCheck.padNetCheck?.passed === true && gd32.report.verification.padRemapCheck?.passed === true, 'GD32 换型完整焊盘映射检查必须通过且 0 处重映射要求');
   assert(gd32.report.verification.cliValidation.every((x) => x.ok || x.skipped), '改后仍须通过官方格式校验（离线 CI 模式可显式跳过）');
   checks.push('GD32F103C8T6 换型：引脚定义一致，0 处焊盘重映射，网表不变且格式校验通过');
 
@@ -68,6 +69,7 @@ export default async function run() {
   assert(padChanges.some((c) => c.before.includes('"30"') && c.after.includes('"42"')), 'USART1_TX 焊盘 30 → 42 应被改写');
   assert(padChanges.some((c) => c.before.includes('"31"') && c.after.includes('"43"')), 'USART1_RX 焊盘 31 → 43 应被改写');
   assert(remapped.report.verification.netlistCheck.passed, '焊盘号变化不得改变网络名集合');
+  assert(remapped.report.verification.netlistCheck.padNetCheck?.passed === true && remapped.report.verification.padRemapCheck?.passed === true, '合成档案的 2 处 PAD_NET 重映射必须逐条落实且完整网络映射一致');
   assert(remapped.report.verification.cliValidation.every((x) => x.ok || x.skipped), '改 shell.id 后仍须通过官方格式校验（离线 CI 模式可显式跳过）');
   checks.push('合成档案换型：2 处 PAD_NET 重映射（30→42、31→43），按器件限定作用域，网络名集合不变');
 
@@ -76,6 +78,7 @@ export default async function run() {
   if (model.available && !model.simulated) {
     const started = Date.now();
     let record;
+    let failure = null;
     try {
       const real = await runReSpin({
         projectDir: BASELINE,
@@ -88,12 +91,20 @@ export default async function run() {
         llm: real.report.llm, changeCount: real.report.changeCount,
         verificationPassed: real.report.verification?.passed ?? null,
       };
-      checks.push(`真实模型调用完成：${model.provider}/${model.model}，结果 ${real.passed ? '通过' : '未通过（已记录）'}`);
+      if (!real.passed) {
+        failure = new Error(`真实模型调用未通过（stage=${real.stage}）：${JSON.stringify(real.reasons)}`);
+        record.error = failure.message;
+        checks.push(`真实模型调用未通过（已留证并判案例失败）：${failure.message.slice(0, 160)}`);
+      } else {
+        checks.push(`真实模型调用完成：${model.provider}/${model.model}，结果通过`);
+      }
     } catch (err) {
       record = { provider: model.provider, modelVersion: model.model, error: err.message };
-      checks.push(`真实模型调用异常（已记录，不影响离线案例）：${err.message.slice(0, 120)}`);
+      failure = err;
+      checks.push(`真实模型调用异常（已留证并判案例失败）：${err.message.slice(0, 120)}`);
     }
     writeFileSync(join(OUT, 'model-run.json'), JSON.stringify(record, null, 2), 'utf8');
+    if (failure) throw failure;
   } else {
     checks.push('真实模型调用：未配置 ERESPIN_API_KEY/ERESPIN_MODEL，跳过（配置后自动执行并写入 out/model-run.json）');
   }

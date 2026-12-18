@@ -6,8 +6,8 @@ import { documentsOf, markDirty } from './records.mjs';
  */
 export function applyAdjudicated(files, adjudication) {
   const changeLog = [];
-  const log = (path, entry, kind, reason) => {
-    changeLog.push({ path, lineNo: entry.lineNo, kind, before: entry.before, after: entry.after, reason });
+  const log = (path, entry, kind, reason, meta = {}) => {
+    changeLog.push({ path, lineNo: entry.lineNo, kind, before: entry.before, after: entry.after, reason, ...meta });
   };
 
   for (const rep of adjudication.replacements) {
@@ -23,7 +23,7 @@ export function applyAdjudicated(files, adjudication) {
     if (attrs.FootprintName && rep.target.footprint && attrs.FootprintName !== rep.target.footprint) {
       attrs.FootprintName = rep.target.footprint;
     }
-    log(rep.path, markDirty(file, rep.lineNo, { attrs }, `换型 ${rep.from} -> ${rep.to}`), 'schematic-component', rep.reason || '主控/器件换型');
+    log(rep.path, markDirty(file, rep.lineNo, { attrs }, `换型 ${rep.from} -> ${rep.to}`), 'schematic-component', rep.reason || '主控/器件换型', { designator: rep.designator });
 
     // 只同步确定性的 BOM 属性；Name 往往是 "={Value}" 这类动态公式，不能覆写成硬编码型号。
     const attrValues = {
@@ -37,7 +37,7 @@ export function applyAdjudicated(files, adjudication) {
       if (!rec || rec.shell.type !== 'ATTR') continue;
       const next = attrValues[rec.payload.key];
       if (next === undefined || String(rec.payload.value) === String(next)) continue;
-      log(rep.path, markDirty(file, lineNo, { value: next }, `同步 BOM 属性 ${rec.payload.key}`), 'schematic-bom-attr', rec.payload.key);
+      log(rep.path, markDirty(file, lineNo, { value: next }, `同步 BOM 属性 ${rec.payload.key}`), 'schematic-bom-attr', rec.payload.key, { designator: rep.designator, field: rec.payload.key });
     }
 
     applyPcbSide(files, rep, adjudication, changeLog, log);
@@ -57,22 +57,31 @@ function applyPcbSide(files, rep, adjudication, changeLog, log) {
         if (!attrsByParent.has(rec.payload.parentId)) attrsByParent.set(rec.payload.parentId, new Map());
         attrsByParent.get(rec.payload.parentId).set(rec.payload.key, rec);
       }
-      let matchedId = null;
+      const matchedIds = [];
       for (const [parentId, amap] of attrsByParent) {
-        if (amap.get('Designator')?.payload.value === rep.designator) matchedId = parentId;
+        if (amap.get('Designator')?.payload.value === rep.designator) matchedIds.push(parentId);
       }
+      // 位号缺失或重复都不猜测：跳过 PCB 侧写入，让复验的 BOM/PCB 双端校验判定失败并回滚。
+      if (matchedIds.length !== 1) continue;
+      const matchedId = matchedIds[0];
       for (const rec of doc.records) {
         if (rec.shell.type === 'COMPONENT' && rec.shell.id === matchedId) {
           const attrs = { ...(rec.payload.attrs ?? {}) };
-          if (typeof attrs.DeviceName === 'string' && attrs.DeviceName.trim().startsWith('{')) {
+          const rawDevice = typeof attrs.DeviceName === 'string' ? attrs.DeviceName.trim() : '';
+          if (rawDevice.startsWith('{')) {
             try {
-              const obj = JSON.parse(attrs.DeviceName);
-              obj.name = rep.to;
-              attrs.DeviceName = JSON.stringify(obj);
-              log(path, markDirty(file, rec.lineNo, { attrs }, 'PCB 器件名与原理图联动'), 'pcb-component', '三端联动');
+              const obj = JSON.parse(rawDevice);
+              if (obj && typeof obj === 'object') {
+                obj.name = rep.to;
+                attrs.DeviceName = JSON.stringify(obj);
+                log(path, markDirty(file, rec.lineNo, { attrs }, 'PCB 器件名与原理图联动'), 'pcb-component', '三端联动', { designator: rep.designator });
+              }
             } catch {
-              /* 非标准 DeviceName 结构时跳过，不猜测格式 */
+              /* 非法 JSON 不猜测格式，留给复验判定 PCB 未联动并回滚 */
             }
+          } else if (rawDevice === rep.from) {
+            attrs.DeviceName = rep.to;
+            log(path, markDirty(file, rec.lineNo, { attrs }, 'PCB 器件名与原理图联动'), 'pcb-component', '三端联动', { designator: rep.designator });
           }
         }
         if (rec.shell.type === 'ATTR' && rec.payload.parentId === matchedId) {
@@ -80,10 +89,10 @@ function applyPcbSide(files, rep, adjudication, changeLog, log) {
             : rec.payload.key === 'Value' ? rep.target.value
             : rec.payload.key === 'Supplier Part' ? rep.target.supplierPart : null;
           if (next !== null && String(rec.payload.value) !== String(next)) {
-            log(path, markDirty(file, rec.lineNo, { value: next }, `PCB 属性 ${rec.payload.key} 联动`), 'pcb-attr', rec.payload.key);
+            log(path, markDirty(file, rec.lineNo, { value: next }, `PCB 属性 ${rec.payload.key} 联动`), 'pcb-attr', rec.payload.key, { designator: rep.designator, field: rec.payload.key });
           }
         }
-        if (rec.shell.type === 'PAD_NET' && remaps.length && matchedId) {
+        if (rec.shell.type === 'PAD_NET' && remaps.length) {
           let parts;
           try { parts = JSON.parse(rec.shell.id); } catch { continue; }
           if (!Array.isArray(parts) || parts[0] !== 'PAD_NET') continue;
@@ -95,7 +104,9 @@ function applyPcbSide(files, rep, adjudication, changeLog, log) {
           parts[2] = String(hit.toPad);
           rec.shell = { ...rec.shell, id: JSON.stringify(parts) };
           rec.dirty = true;
-          log(path, { lineNo: rec.lineNo, before, after: rec.shell.id }, 'pcb-pad-remap', `信号 ${hit.signal} 焊盘 ${hit.fromPad} -> ${hit.toPad}`);
+          log(path, { lineNo: rec.lineNo, before, after: rec.shell.id }, 'pcb-pad-remap', `信号 ${hit.signal} 焊盘 ${hit.fromPad} -> ${hit.toPad}`, {
+            designator: rep.designator, signal: hit.signal, fromPad: String(hit.fromPad), toPad: String(hit.toPad),
+          });
         }
       }
     }

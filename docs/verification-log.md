@@ -2,6 +2,16 @@
 
 > #嘉立创EDA AI生态热身赛
 
+> **2026-12-18 硬化修订（基于 commit `23a50e9`，优先阅读）**：针对代码审查发现的复验语义问题，本次新增/修正：
+>
+> - `src/eda/verify.mjs`：新增 `padRemapCheck`（裁决要求的每处 PAD_NET 重映射必须恰好落实一次，漏改/多改即失败回滚）；网表保留升级为完整「器件—焊盘—网络」映射比对，不再只比较网络名集合；BOM 校验覆盖原理图与 PCB 双端（型号/厂商料号/立创编号/值，PCB 位号缺失或重复即失败）；残留引用检查改为与基线比较，能识别 UUID 形式的 `Symbol` / `Device` / `partId` 残留（案例 2 实测 3 项，仍不阻断）；
+> - `src/core/locks.mjs`：约束锁定增加字段级校验，授权行实际写入内容必须与 ECO 登记的 `after` 完全一致；`src/core/eco.mjs`：PCB 侧补齐 DeviceName 普通字符串联动与位号唯一性保护，重映射变更记录携带 designator/signal/fromPad/toPad 元数据；
+> - `src/core/transaction.mjs`：输出目录与输入工程相同或互相包含时直接拒绝，原工程零改动；`src/agent.mjs`：`--dry-run` 复验通过返回 `passed=true`，回滚原因进入 `reasons`；`src/cli.mjs`：修正默认输出路径并输出 `padRemapCheck`；
+> - `tools/demo-server.mjs` 与 `docs/auto-demo.html`：演示口径更新为 8 行授权改动、GD32 Pin-to-Pin 0 处重映射（重映射由合成档案 `DEMO_REMAP_MCU` 验证），并增加 Host/Origin 校验与随机访问令牌（无令牌 / 跨源 / 伪造 Host 均返回 403）；
+> - `tests/case-01/02/04`：新增完整焊盘-网络错接拦截、UUID 残留识别、`--dry-run` 一致性、输出目录防护、PCB 位号缺失回滚、PAD_NET 漏改回滚等回归断言；真实模型调用失败或异常现在会留证并使案例 4 失败。
+>
+> **本机实际执行（2026-12-18，Node v22.23.2，嘉立创EDA专业版 `4.1.126.e878aa07`，未配置模型 API Key）**：`npm test` **4 个案例全部 PASS**；官方 `format validate` 真实调用通过（改写前后均 0 error）；案例 1 输出新增 7 项回归通过；案例 2 显示「授权改动 8 行；违规 0 条」「残留旧器件库引用 3 项（partId / Symbol / Device）」；案例 4 真实模型调用按预期跳过（未配置 Key）。下方 `8de0e43` 的真实模式与三家厂商实测记录对应硬化前提交，保留作历史证据；建议在最新提交上用本人 API Key 重跑案例 4 与三家实测后更新 `docs/evidence/`。
+
 > **2026-12-18 修复说明与真实模式重跑结果（重要）**：2026-12-18 的修复提交完成了以下改动，并已在**修复后最新 commit `8de0e43`** 上以**真实模式**（本机有 `lceda-pro`，官方 `format validate` 真实调用）重跑通过：
 >
 > - `src/core/eco.mjs`：不再把 BOM 属性 `Name` 覆写成硬编码型号（`={Value}` 公式保留）；`SymbolName` 仅在原本等于旧型号时才同步改名；换型授权改动由 9 行变为 8 行；

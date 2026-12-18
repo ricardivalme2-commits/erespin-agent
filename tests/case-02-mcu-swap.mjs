@@ -3,7 +3,7 @@ import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { assert, BASELINE, SCENARIOS, OUT, hashDir, sameDir } from './harness.mjs';
 import { runReSpin } from '../src/agent.mjs';
 import { loadProject } from '../src/core/records.mjs';
-import { buildGraph } from '../src/core/graph.mjs';
+import { buildGraph, displayDevice } from '../src/core/graph.mjs';
 
 export default async function run() {
   const checks = [];
@@ -37,7 +37,11 @@ export default async function run() {
   const u1 = [...afterGraph.components.values()].find((c) => c.designator === 'U1' && c.domain === 'sch');
   assert(u1 && u1.deviceName === 'STM32F103C8T6', `U1 型号未更新：${u1?.deviceName}`);
   assert(u1.supplierPart === 'C8734', `U1 立创编号未联动：${u1?.supplierPart}`);
-  checks.push('原理图器件型号 + 立创编号 + PCB 属性三端联动');
+  const u1Pcb = [...afterGraph.components.values()].find((c) => c.designator === 'U1' && c.domain === 'pcb');
+  assert(u1Pcb && displayDevice(u1Pcb.deviceName) === 'STM32F103C8T6', `PCB 侧 U1 器件名未联动：${u1Pcb?.deviceName}`);
+  assert(u1Pcb.supplierPart === 'C8734' && u1Pcb.value === 'STM32F103C8T6', `PCB 侧 U1 料号/值未联动：${u1Pcb?.supplierPart} / ${u1Pcb?.value}`);
+  assert(v.padRemapCheck?.passed === true && v.netlistCheck?.padNetCheck?.passed === true, '焊盘重映射落实检查与完整焊盘网络映射检查必须通过');
+  checks.push('原理图器件型号 + 立创编号 + PCB 属性三端联动（测试同时断言原理图与 PCB 两端）');
 
   const nameAttr = afterFiles.get('sch/Main/P1.esch2').records.find((r) => r.shell.type === 'ATTR'
     && r.payload.parentId === '0000000000000001' && r.payload.key === 'Name');
@@ -45,9 +49,11 @@ export default async function run() {
   checks.push('回归：Name 公式 ={Value} 未被覆写');
 
   const residual = v.residualReferenceCheck;
-  assert(residual && residual.blocking === false && residual.items.some((i) => i.designator === 'U1' && i.field === 'partId'),
-    'ECO 报告必须如实列出残留的旧器件库引用（partId），作为不阻断的已知限制');
-  checks.push(`已知限制已暴露：残留旧器件库引用 ${residual.items.length} 项（partId 等），不阻断但需在编辑器中重绑目标器件库`);
+  assert(residual && residual.blocking === false && residual.items.some((i) => i.designator === 'U1' && i.field === 'partId')
+    && residual.items.some((i) => i.designator === 'U1' && i.field === 'symbol')
+    && residual.items.some((i) => i.designator === 'U1' && i.field === 'device'),
+  'ECO 报告必须如实列出残留的旧器件库引用（partId / Symbol / Device，含 UUID 形式）');
+  checks.push(`已知限制已暴露：残留旧器件库引用 ${residual.items.length} 项（partId / Symbol / Device），不阻断但需在编辑器中重绑目标器件库`);
 
   assert(sameDir(before, hashDir(BASELINE)), '原始基线工程不得被修改');
   assert(existsSync(join(outDir, 'baseline.eprj3')), '输出目录应是完整可打开的 .eprj3 工程');

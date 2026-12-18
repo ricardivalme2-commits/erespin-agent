@@ -86,8 +86,9 @@ export function renderEcoMarkdown(report) {
     const cliSummary = allOk ? '全部通过' : (okOrSkipped && skippedCount > 0 ? `通过（${skippedCount} 个 SKIPPED）` : '存在失败');
     L.push(`- 官方 \`lceda-pro format validate\`：${cli.length} 个记录流文件，${cliSummary}（mode=${v.mode ?? '-'}；该校验只验证单文档格式，不交叉验证器件库引用）`);
     L.push(`- 约束锁定断言：${v.lockCheck?.passed ? '通过' : '未通过'}（${v.lockCheck?.changedLines.length ?? 0} 行授权改动，${v.lockCheck?.violations.length ?? 0} 条违规）`);
-    L.push(`- 网表保留检查：${v.netlistCheck?.passed ? '通过' : '未通过'}（新增 ${v.netlistCheck?.addedNets.length ?? 0} / 丢失 ${v.netlistCheck?.removedNets.length ?? 0}）`);
-    L.push(`- BOM 一致性：${v.bomCheck?.passed ? '通过' : '未通过'}`);
+    L.push(`- 网表保留检查（器件-焊盘-网络完整映射）：${v.netlistCheck?.passed ? '通过' : '未通过'}（新增网络 ${v.netlistCheck?.addedNets.length ?? 0} / 丢失网络 ${v.netlistCheck?.removedNets.length ?? 0}；焊盘映射差异 ${v.netlistCheck?.padNetCheck?.changed?.length ?? 0} 处）`);
+    L.push(`- 焊盘重映射落实检查：${v.padRemapCheck?.passed ? '通过' : '未通过'}（裁决要求 ${v.padRemapCheck?.items?.length ?? 0} 处，逐条恰好执行一次）`);
+    L.push(`- BOM 双端一致性（原理图/PCB）：${v.bomCheck?.passed ? '通过' : '未通过'}`);
     if (v.lockCheck?.violations?.length) {
       for (const x of v.lockCheck.violations) L.push(`  - ❌ ${x.code}: ${x.message}`);
     }

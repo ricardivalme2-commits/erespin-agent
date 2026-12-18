@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "离线器件档案。模型不得编造档案外的器件；裁决层只信任本文件。signals 的 value 为焊盘号。2026-12-18 校订：GD32F103C8T6 的 LQFP-48 引脚定义与 STM32F103C8T6 一致（USART1 默认在 PA9/PA10=30/31 脚，PB6/PB7=42/43 脚只是重映射选项）；XC6206P332MR 为 SOT-23-3L 三引脚（GND/VOUT/VIN），与 SOT-23-5 的 ME6211C33M5G 不是同封装 pin-to-pin 替代，故移除该替代关系。",
+  "note": "离线器件档案。模型不得编造档案外的器件；裁决层只信任本文件。signals 的 value 为焊盘号，仅覆盖当前夹具用到的关键信号，不构成完整引脚定义或电气参数兼容性结论。2026-12-18 校订：GD32F103C8T6 的 LQFP-48 引脚定义与 STM32F103C8T6 一致（USART1 默认在 PA9/PA10=30/31 脚，PB6/PB7=42/43 脚只是重映射选项）；XC6206P332MR 为 SOT-23-3L 三引脚（GND/VOUT/VIN），与 SOT-23-5 的 ME6211C33M5G 不是同封装 pin-to-pin 替代，故移除该替代关系。",
   "devices": {
     "CH32V203C8T6": {
       "family": "MCU",

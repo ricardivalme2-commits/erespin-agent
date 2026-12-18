@@ -60,7 +60,7 @@ async function main() {
     const f = flags(argv.slice(1));
     const projectDir = resolve(f._[0] || 'fixtures/baseline');
     const request = f._[1] || '把主控换成国产替代型号';
-    const outDir = resolve(f.out || join(dirname(import.meta.dirname), '../out/respin'));
+    const outDir = resolve(f.out || join(import.meta.dirname, '../out/respin'));
     const result = await runReSpin({
       projectDir,
       request,
@@ -86,6 +86,7 @@ async function main() {
         cliValidation: result.report.verification.cliValidation,
         lockCheck: { passed: result.report.verification.lockCheck.passed, changedLines: result.report.verification.lockCheck.changedLines.length, violations: result.report.verification.lockCheck.violations },
         netlistCheck: result.report.verification.netlistCheck,
+        padRemapCheck: result.report.verification.padRemapCheck,
         bomCheck: result.report.verification.bomCheck,
         residualReferenceCheck: result.report.verification.residualReferenceCheck,
       } : null,

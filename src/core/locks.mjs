@@ -32,7 +32,13 @@ export function buildLocks(files, graph, extra = {}) {
  */
 export function assertLocks(beforeGraph, afterGraph, locks, afterFiles, changeLog = []) {
   const violations = [];
-  const authorized = new Set(changeLog.map((c) => `${c.path}:${c.lineNo}`));
+  const authorizedByLine = new Map();
+  for (const c of changeLog) {
+    const key = `${c.path}:${c.lineNo}`;
+    if (!authorizedByLine.has(key)) authorizedByLine.set(key, []);
+    authorizedByLine.get(key).push(c);
+  }
+  const authorized = new Set(authorizedByLine.keys());
   const changedLines = [];
 
   for (const path of Object.keys(locks.lineHashes)) {
@@ -57,6 +63,24 @@ export function assertLocks(beforeGraph, afterGraph, locks, afterFiles, changeLo
       changedLines.push(key);
       if (!authorized.has(key)) {
         violations.push({ code: 'UNAUTHORIZED_EDIT', message: `${key} 发生未登记在 ECO 中的改动` });
+        return;
+      }
+      const entries = authorizedByLine.get(key);
+      if (!entries || entries.length !== 1) {
+        violations.push({ code: 'AMBIGUOUS_ECO_ENTRY', message: `${key} 在 ECO 中登记了 ${entries?.length ?? 0} 条改动，无法唯一对应一次写入` });
+        return;
+      }
+      const entry = entries[0];
+      if (entry.kind === 'pcb-pad-remap') {
+        if (typeof entry.after !== 'string' || rec.shell.id !== entry.after) {
+          violations.push({ code: 'PAYLOAD_MISMATCH', message: `${key} 的焊盘标识实际写入值与 ECO 登记不一致` });
+        }
+      } else {
+        let afterText = null;
+        try { afterText = JSON.stringify(entry.after); } catch { /* 留给下面的不一致判定 */ }
+        if (afterText === null || JSON.stringify(rec.payload) !== afterText) {
+          violations.push({ code: 'PAYLOAD_MISMATCH', message: `${key} 的实际记录内容与 ECO 登记的授权改动不一致（字段级校验失败）` });
+        }
       }
     });
   }

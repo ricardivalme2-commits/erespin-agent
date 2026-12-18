@@ -75,14 +75,15 @@
   </section>
 
   <section>
-    <h2>改完怎么证明没问题（四维复验）</h2>
+    <h2>改完怎么证明没问题（五维复验）</h2>
     <div class="checks">
       <div class="check"><b>0 error</b><span>官方 lceda-pro format validate，两份记录流全通过</span></div>
-      <div class="check"><b>0 增减</b><span>网表集合不变，新增 0 / 丢失 0</span></div>
-      <div class="check"><b>0 违规</b><span>约束锁定断言，8 行改动全部授权</span></div>
+      <div class="check"><b>0 错接</b><span>器件—焊盘—网络完整映射一致；裁决要求的 PAD_NET 重映射逐条恰好落实一次</span></div>
+      <div class="check"><b>0 违规</b><span>约束锁定 + 字段级校验，8 行改动全部授权且内容与 ECO 一致</span></div>
+      <div class="check"><b>双端一致</b><span>原理图与 PCB 的型号 / 料号 / 值均与目标器件档案一致</span></div>
       <div class="check"><b>字节不变</b><span>原工程 SHA-256 前后一致，改的是独立新工程</span></div>
     </div>
-    <p class="note">另如实暴露残留旧器件库引用 1 项（<code>U1 partId CH32V203C8T6.1</code>，不阻断），需在嘉立创EDA中重绑目标器件库并执行 ERC/DRC。</p>
+    <p class="note">另如实暴露残留旧器件库引用 3 项（<code>U1 partId</code> / <code>symbol</code> / <code>device</code>，按基线对比识别 UUID 形式，不阻断），需在嘉立创EDA中重绑目标器件库并执行 ERC/DRC。</p>
   </section>
 
   <section>

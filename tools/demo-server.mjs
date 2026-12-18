@@ -13,6 +13,7 @@
  */
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { join, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,17 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.env.DEMO_PORT || 8787);
 const NODE = process.execPath;
 const TOPIC = '#嘉立创EDA AI生态热身赛';
+const ACCESS_TOKEN = randomBytes(16).toString('hex');
+const ALLOWED_HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
+const ALLOWED_ORIGINS = new Set([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`]);
+
+function requestAllowed(req) {
+  const host = String(req.headers.host || '').toLowerCase();
+  if (!ALLOWED_HOSTS.has(host)) return false;
+  const origin = req.headers.origin;
+  if (origin && !ALLOWED_ORIGINS.has(String(origin).toLowerCase())) return false;
+  return true;
+}
 
 /** 从 .env 读取真实 Key，仅用于脱敏，绝不输出。 */
 const SECRET = (() => {
@@ -134,16 +146,16 @@ const SCENES = [
   {
     title: '核心操作：换主控并闭环复验', range: '1:25–2:05', seconds: 40,
     visual: '真实执行 apply，展示 passed 与 verification',
-    narration: '这是真实输入、真实执行。可以看到改版成功：9 行授权改动全部登记，两份记录流都通过官方 format validate 且 0 error，约束锁定 0 违规，网络集合与几何零变化，BOM 联动到 C8734。',
+    narration: '这是真实输入、真实执行。可以看到改版成功：8 行授权改动全部登记，两份记录流都通过官方 format validate 且 0 error，约束锁定 0 违规，完整焊盘-网络映射零差异，BOM 双端联动到 C8734。',
     note: '--plan-file 传入的是改版输入，不是运行结果；裁决、写入、校验、复验全部实时执行。本镜未调用模型：输出末尾的 model 字段只是当前环境配置（describeModel），不是本次调用记录；真实模型调用在镜头 8，报告里的 llm 字段才是调用凭据。',
     steps: [
       { kind: 'exec', label: 'node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" --plan-file fixtures/scenarios/plan-mcu-swap.json --out out/respin --report out/respin-report.json', argv: [NODE, 'src/cli.mjs', 'apply', 'fixtures/baseline', '把主控 U1 换成 STM32F103C8T6', '--plan-file', 'fixtures/scenarios/plan-mcu-swap.json', '--out', 'out/respin', '--report', 'out/respin-report.json'] },
     ],
   },
   {
-    title: '可核验结果：逐行比对只动了 9 行', range: '2:05–2:30', seconds: 25,
+    title: '可核验结果：逐行比对只动了 8 行', range: '2:05–2:30', seconds: 25,
     visual: '真实 ECO 报告与 diff --stat',
-    narration: '逐行对比：2 个文件、9 行插入 9 行删除，只动了型号、厂商料号、立创编号、值和 PCB 属性。位号、坐标、板框、走线一条没动，原工程哈希不变，输出是独立完整的新工程。',
+    narration: '逐行对比：2 个文件、8 行插入 8 行删除，只动了型号、厂商料号、立创编号、值和 PCB 属性。位号、坐标、板框、走线一条没动，原工程哈希不变，输出是独立完整的新工程。',
     note: 'git diff --no-index 有差异时退出码为 1，属正常，不是报错。',
     steps: [
       { kind: 'file', label: 'out/respin-report.md（本次运行生成，前 28 行）', path: 'out/respin-report.md', lines: 28 },
@@ -153,7 +165,7 @@ const SCENES = [
   {
     title: '条件变化与异常处理', range: '2:30–2:55', seconds: 25,
     visual: '真实运行 case 3 与 case 4',
-    narration: '换一颗模型虚构的芯片，裁决层直接拒绝、零写入；改动被用户锁定的器件，复验不通过就事务回滚并保留完整失败证据。换成 USART1 引脚位置不同的 GD32 时，焊盘 30 到 42、31 到 43 由确定性引脚档案裁决，网络名集合仍不变且再次通过官方校验。',
+    narration: '换一颗模型虚构的芯片，裁决层直接拒绝、零写入；改动被用户锁定的器件，复验不通过就事务回滚并保留完整失败证据。换成与原型 Pin-to-Pin 的 GD32 时，0 处焊盘重映射；焊盘重映射机制由明确标注为测试专用的合成器件 DEMO_REMAP_MCU 验证，焊盘 30 到 42、31 到 43 由确定性档案裁决，网络名集合与完整焊盘映射仍保持一致且再次通过官方校验。',
     note: 'case 4 在 .env 存在时会发起一次真实模型调用，约 4–6 秒，属正常。',
     steps: [
       { kind: 'exec', label: 'node src/cli.mjs case 3', argv: [NODE, 'src/cli.mjs', 'case', '3'] },
@@ -258,6 +270,10 @@ function cleanOldCopies() {
 }
 
 const server = createServer((req, res) => {
+  if (!requestAllowed(req)) {
+    res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
+    return res.end('403: only local same-origin requests are allowed');
+  }
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
   if (url.pathname === '/' || url.pathname === '/index.html') {
     const html = readFileSync(inside('docs/auto-demo.html'));
@@ -266,9 +282,13 @@ const server = createServer((req, res) => {
   }
   if (url.pathname === '/api/scenes') {
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-    return res.end(JSON.stringify({ topic: TOPIC, scenes: SCENES.map(({ steps, ...s }) => s), root: ROOT, node: process.version }));
+    return res.end(JSON.stringify({ topic: TOPIC, scenes: SCENES.map(({ steps, ...s }) => s), root: ROOT, node: process.version, token: ACCESS_TOKEN }));
   }
   if (url.pathname === '/api/run') {
+    if (url.searchParams.get('token') !== ACCESS_TOKEN) {
+      res.writeHead(403, { 'content-type': 'application/json; charset=utf-8' });
+      return res.end(JSON.stringify({ error: 'invalid token' }));
+    }
     const index = Number(url.searchParams.get('scene') || 0) - 1;
     res.writeHead(200, {
       'content-type': 'text/event-stream; charset=utf-8',
