@@ -36,8 +36,18 @@ export default async function run() {
   const afterGraph = buildGraph(afterFiles);
   const u1 = [...afterGraph.components.values()].find((c) => c.designator === 'U1' && c.domain === 'sch');
   assert(u1 && u1.deviceName === 'STM32F103C8T6', `U1 型号未更新：${u1?.deviceName}`);
-  assert(u1.supplierPart === 'C8734', `U1 立创编号未联动：${u1.supplierPart}`);
+  assert(u1.supplierPart === 'C8734', `U1 立创编号未联动：${u1?.supplierPart}`);
   checks.push('原理图器件型号 + 立创编号 + PCB 属性三端联动');
+
+  const nameAttr = afterFiles.get('sch/Main/P1.esch2').records.find((r) => r.shell.type === 'ATTR'
+    && r.payload.parentId === '0000000000000001' && r.payload.key === 'Name');
+  assert(nameAttr && nameAttr.payload.value === '={Value}', 'Name 属性公式 ={Value} 必须保留，不得被改成硬编码型号');
+  checks.push('回归：Name 公式 ={Value} 未被覆写');
+
+  const residual = v.residualReferenceCheck;
+  assert(residual && residual.blocking === false && residual.items.some((i) => i.designator === 'U1' && i.field === 'partId'),
+    'ECO 报告必须如实列出残留的旧器件库引用（partId），作为不阻断的已知限制');
+  checks.push(`已知限制已暴露：残留旧器件库引用 ${residual.items.length} 项（partId 等），不阻断但需在编辑器中重绑目标器件库`);
 
   assert(sameDir(before, hashDir(BASELINE)), '原始基线工程不得被修改');
   assert(existsSync(join(outDir, 'baseline.eprj3')), '输出目录应是完整可打开的 .eprj3 工程');

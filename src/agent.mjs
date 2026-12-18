@@ -23,9 +23,10 @@ export async function runReSpin(options = {}) {
     planFile = null,
     dryRun = false,
     lockedDesignators = [],
+    profilesPath = null,
   } = options;
   const startedAt = new Date().toISOString();
-  const profiles = loadProfiles();
+  const profiles = loadProfiles(profilesPath ?? undefined);
   const baselineFiles = loadProject(projectDir);
   const beforeGraph = buildGraph(baselineFiles);
   const locks = buildLocks(baselineFiles, beforeGraph, { lockedDesignators });
@@ -72,7 +73,8 @@ export async function runReSpin(options = {}) {
         llmRecord = { ...llmRecord, repairError: err.message };
       }
       if (repair) {
-        llmRecord = { ...llmRecord, ...repair.record, repaired: true, repairReason: 'invalid-json' };
+        // 保留首次调用的耗时 / usage，修复调用单独记录到 repair 字段，避免覆盖丢失证据。
+        llmRecord = { ...llmRecord, repaired: true, repairReason: 'invalid-json', repair: repair.record };
         content = repair.content;
         try { plan = extractJson(content); parseError = null; } catch (err2) { parseError = err2; }
       }
@@ -91,7 +93,7 @@ export async function runReSpin(options = {}) {
         llmRecord = { ...llmRecord, repairError: err.message };
       }
       if (repair) {
-        llmRecord = { ...llmRecord, ...repair.record, repaired: true };
+        llmRecord = { ...llmRecord, repaired: true, repair: repair.record };
         content = repair.content;
         try { plan = extractJson(content); } catch { /* 保留原 plan，交由下面的校验给出错误 */ }
         check = validateChangePlan(plan, beforeGraph);

@@ -29,20 +29,36 @@ export default async function run() {
     if (saved.replay === undefined) delete process.env.ERESPIN_REPLAY_FILE; else process.env.ERESPIN_REPLAY_FILE = saved.replay;
   }
 
-  const remapped = await runReSpin({
+  // GD32F103C8T6 与 STM32F103C8T6 同为 LQFP-48 且引脚定义一致：换型应走 pin-to-pin，不产生焊盘重映射
+  const gd32 = await runReSpin({
     projectDir: BASELINE,
-    outDir: join(OUT, 'case04-pinremap'),
-    request: '换成 GD32F103C8T6 并同步重映射 USART1 焊盘',
+    outDir: join(OUT, 'case04-gd32-pintopin'),
+    request: '把主控 U1 换成 GD32F103C8T6（LQFP-48 引脚定义与原型一致）',
     planFile: join(SCENARIOS, 'plan-pin-remap.json'),
   });
-  assert(remapped.passed, `引脚重映射改版应通过：${JSON.stringify(remapped.reasons)} ${JSON.stringify(remapped.transaction)}`);
+  assert(gd32.passed, `GD32 Pin-to-Pin 换型应通过：${JSON.stringify(gd32.reasons)} ${JSON.stringify(gd32.transaction)}`);
+  const gd32PadChanges = gd32.report.changes.filter((c) => c.kind === 'pcb-pad-remap');
+  assert(gd32PadChanges.length === 0, `GD32 与原型引脚一致，不应改写 PAD_NET，实际 ${gd32PadChanges.length} 处`);
+  assert(gd32.report.verification.netlistCheck.passed, '网络名集合不得变化');
+  assert(gd32.report.verification.cliValidation.every((x) => x.ok || x.skipped), '改后仍须通过官方格式校验（离线 CI 模式可显式跳过）');
+  checks.push('GD32F103C8T6 换型：引脚定义一致，0 处焊盘重映射，网表不变且格式校验通过');
+
+  // 焊盘重映射机制：使用明确标注为“测试专用合成档案”的虚构器件，避免把合成数据冒充真实器件引脚
+  const remapped = await runReSpin({
+    projectDir: BASELINE,
+    outDir: join(OUT, 'case04-remap-synthetic'),
+    request: '【测试机制】换到合成测试器件 DEMO_REMAP_MCU 并重映射 USART1 焊盘',
+    planFile: join(SCENARIOS, 'plan-remap-test.json'),
+    profilesPath: join(SCENARIOS, 'profiles-remap-test.json'),
+  });
+  assert(remapped.passed, `合成档案焊盘重映射应通过：${JSON.stringify(remapped.reasons)} ${JSON.stringify(remapped.transaction)}`);
   const padChanges = remapped.report.changes.filter((c) => c.kind === 'pcb-pad-remap');
   assert(padChanges.length === 2, `应有 2 处 PAD_NET 重映射，实际 ${padChanges.length}`);
   assert(padChanges.some((c) => c.before.includes('"30"') && c.after.includes('"42"')), 'USART1_TX 焊盘 30 → 42 应被改写');
   assert(padChanges.some((c) => c.before.includes('"31"') && c.after.includes('"43"')), 'USART1_RX 焊盘 31 → 43 应被改写');
   assert(remapped.report.verification.netlistCheck.passed, '焊盘号变化不得改变网络名集合');
   assert(remapped.report.verification.cliValidation.every((x) => x.ok || x.skipped), '改 shell.id 后仍须通过官方格式校验（离线 CI 模式可显式跳过）');
-  checks.push('非 Pin-to-Pin 换型：2 处焊盘重映射，网络名集合不变，官方校验通过');
+  checks.push('合成档案换型：2 处 PAD_NET 重映射（30→42、31→43），按器件限定作用域，网络名集合不变');
 
   const model = describeModel();
   mkdirSync(OUT, { recursive: true });

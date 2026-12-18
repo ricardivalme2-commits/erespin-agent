@@ -87,6 +87,7 @@ async function main() {
         lockCheck: { passed: result.report.verification.lockCheck.passed, changedLines: result.report.verification.lockCheck.changedLines.length, violations: result.report.verification.lockCheck.violations },
         netlistCheck: result.report.verification.netlistCheck,
         bomCheck: result.report.verification.bomCheck,
+        residualReferenceCheck: result.report.verification.residualReferenceCheck,
       } : null,
       model: result.model ?? null,
     });

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "离线器件档案。模型不得编造档案外的器件；裁决层只信任本文件。signals 的 value 为焊盘号。",
+  "note": "离线器件档案。模型不得编造档案外的器件；裁决层只信任本文件。signals 的 value 为焊盘号。2026-12-18 校订：GD32F103C8T6 的 LQFP-48 引脚定义与 STM32F103C8T6 一致（USART1 默认在 PA9/PA10=30/31 脚，PB6/PB7=42/43 脚只是重映射选项）；XC6206P332MR 为 SOT-23-3L 三引脚（GND/VOUT/VIN），与 SOT-23-5 的 ME6211C33M5G 不是同封装 pin-to-pin 替代，故移除该替代关系。",
   "devices": {
     "CH32V203C8T6": {
       "family": "MCU",
@@ -40,7 +40,7 @@
       "signals": {
         "VDD": "24", "VSS": "23", "NRST": "7", "BOOT0": "44",
         "OSC_IN": "5", "OSC_OUT": "6",
-        "USART1_TX": "42", "USART1_RX": "43",
+        "USART1_TX": "30", "USART1_RX": "31",
         "SWDIO": "34", "SWCLK": "37", "USB_DM": "32", "USB_DP": "33"
       }
     },
@@ -55,17 +55,16 @@
     },
     "XC6206P332MR": {
       "family": "LDO",
-      "package": "SOT-23-5",
+      "package": "SOT-23-3L",
       "manufacturerPart": "XC6206P332MR",
       "supplierPart": "C86413",
       "value": "3.3V LDO",
-      "footprint": "SOT-23-5",
-      "signals": { "VIN": "1", "GND": "2", "EN": "3", "NC": "4", "VOUT": "5" }
+      "footprint": "SOT-23-3L",
+      "signals": { "GND": "1", "VOUT": "2", "VIN": "3" }
     }
   },
   "compatibleSubstitutions": [
     { "from": "CH32V203C8T6", "to": "STM32F103C8T6", "kind": "pin-to-pin", "note": "同封装同引脚分布，可直接换型" },
-    { "from": "CH32V203C8T6", "to": "GD32F103C8T6", "kind": "pin-remap", "note": "USART1 引脚位置不同，需同步重映射 PCB PAD_NET" },
-    { "from": "ME6211C33M5G", "to": "XC6206P332MR", "kind": "pin-to-pin", "note": "同封装 LDO 降本替代" }
+    { "from": "CH32V203C8T6", "to": "GD32F103C8T6", "kind": "pin-to-pin", "note": "LQFP-48 引脚定义与 STM32F103C8T6 一致（USART1 默认在 30/31 脚），可直接换型" }
   ]
 }

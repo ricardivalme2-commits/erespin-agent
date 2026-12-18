@@ -1,0 +1,15 @@
+{
+  "intent": "【仅测试机制，非真实器件】把 U1 换到合成测试器件 DEMO_REMAP_MCU，验证 USART1 焊盘 30→42、31→43 的 PAD_NET 重映射由确定性档案裁决",
+  "replacements": [
+    {
+      "designator": "U1",
+      "from": "CH32V203C8T6",
+      "to": "DEMO_REMAP_MCU",
+      "reason": "验证 PAD_NET 重映射机制（测试专用合成档案，不代表真实器件）"
+    }
+  ],
+  "pinRemap": [],
+  "recompute": [],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": ["DEMO_REMAP_MCU 为虚构器件，仅用于测试；真实 GD32F103C8T6 与 STM32F103C8T6 引脚一致，不需要重映射"]
+}
