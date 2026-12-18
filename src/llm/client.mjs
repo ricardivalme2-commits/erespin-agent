@@ -51,6 +51,7 @@ export function resolveConfig() {
     model: env('ERESPIN_MODEL', ''),
     timeoutMs: Number(env('ERESPIN_TIMEOUT_MS', '60000')),
     replayFile: env('ERESPIN_REPLAY_FILE', ''),
+    temperature: env('ERESPIN_TEMPERATURE', ''),
   };
 }
 
@@ -127,10 +128,16 @@ function replay(c) {
 export async function chat(messages, options = {}) {
   const c = resolveConfig();
   const started = Date.now();
+  // 少数模型要求固定 temperature（如 Kimi K2/K3 仅接受 1）。环境变量未设置时
+  // 沿用调用方默认值 0，既有厂商行为完全不变；设置后仅覆盖模型请求参数。
+  const temperature = c.temperature !== ''
+    ? Number(c.temperature)
+    : (options.temperature ?? messages.temperature ?? 0);
+  const payload = { ...messages, temperature };
   let result;
   if (c.provider === 'replay') result = await replay(c);
-  else if (c.provider === 'anthropic') result = await anthropic(messages, c);
-  else if (c.provider === 'openai' || c.provider === 'custom') result = await openaiCompat(messages, c);
+  else if (c.provider === 'anthropic') result = await anthropic(payload, c);
+  else if (c.provider === 'openai' || c.provider === 'custom') result = await openaiCompat(payload, c);
   else throw new Error(`不支持的 ERESPIN_PROVIDER: ${c.provider}`);
   return {
     content: result.content,
