@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { assert, BASELINE, SCENARIOS, OUT } from './harness.mjs';
 import { runReSpin } from '../src/agent.mjs';
-import { describeModel } from '../src/llm/client.mjs';
+import { describeModel, chat } from '../src/llm/client.mjs';
 
 export default async function run() {
   const checks = [];
@@ -10,6 +10,7 @@ export default async function run() {
   const saved = {
     provider: process.env.ERESPIN_PROVIDER,
     replay: process.env.ERESPIN_REPLAY_FILE,
+    temperature: process.env.ERESPIN_TEMPERATURE,
   };
   process.env.ERESPIN_PROVIDER = 'replay';
   process.env.ERESPIN_REPLAY_FILE = join(SCENARIOS, 'replay-plan.json');
@@ -24,9 +25,19 @@ export default async function run() {
     assert(replayed.llmRecord?.simulated === true, '录制回放必须被明确标记为 simulated');
     assert(replayed.report.llm.simulated === true, 'ECO 报告中必须标注回放来源');
     checks.push('模型接入层跑通（录制回放，报告明确标注 simulated，仅用于离线自测）');
+
+    // 回归：ERESPIN_TEMPERATURE 覆盖请求参数时，llm 记录字段必须与之一致，不能回落到默认 0
+    delete process.env.ERESPIN_TEMPERATURE;
+    const plain = await chat({ system: '（回归自测）', user: '（回归自测）' });
+    assert(plain.record.temperature === 0, `未设置 ERESPIN_TEMPERATURE 时 llm.temperature 应为 0，实际 ${plain.record.temperature}`);
+    process.env.ERESPIN_TEMPERATURE = '1';
+    const overridden = await chat({ system: '（回归自测）', user: '（回归自测）' });
+    assert(overridden.record.temperature === 1, `ERESPIN_TEMPERATURE=1 时 llm.temperature 必须记录为 1，实际 ${overridden.record.temperature}`);
+    checks.push('temperature 记录：默认 0；ERESPIN_TEMPERATURE=1 时记录 1，与实际请求参数一致');
   } finally {
     if (saved.provider === undefined) delete process.env.ERESPIN_PROVIDER; else process.env.ERESPIN_PROVIDER = saved.provider;
     if (saved.replay === undefined) delete process.env.ERESPIN_REPLAY_FILE; else process.env.ERESPIN_REPLAY_FILE = saved.replay;
+    if (saved.temperature === undefined) delete process.env.ERESPIN_TEMPERATURE; else process.env.ERESPIN_TEMPERATURE = saved.temperature;
   }
 
   // GD32F103C8T6 与 STM32F103C8T6 同为 LQFP-48 且引脚定义一致：换型应走 pin-to-pin，不产生焊盘重映射

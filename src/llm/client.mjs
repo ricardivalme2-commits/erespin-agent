@@ -148,7 +148,7 @@ export async function chat(messages, options = {}) {
       latencyMs: Date.now() - started,
       usage: result.usage,
       simulated: Boolean(result.simulated),
-      temperature: options.temperature ?? messages.temperature ?? 0,
+      temperature,
     },
   };
 }
