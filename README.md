@@ -10,9 +10,9 @@
 
 ### 30 秒看懂（不想读全文，看这里就够了）
 
-![改版前后对比：U1 换型，9 行授权改动，四维复验全通过](docs/assets/before-after.svg)
+![改版前后对比：U1 换型，授权改动逐行登记，四维复验全通过](docs/assets/before-after.svg)
 
-**它解决什么**：硬件改版时（换主控、断供替代、降本换型），已经验证过的板框、叠层、网络、布线、BOM 都不能丢。ReSpin 只改该改的几行，其他一个字节不动，并逐文件调用嘉立创官方校验器证明没问题。
+**它解决什么**：硬件改版时（换主控、断供替代、降本换型），已经验证过的板框、叠层、网络、布线、BOM 都不能丢。ReSpin 只改该改的几行，其他一个字节不动，并逐文件调用嘉立创官方格式校验器（只校验单文档格式；器件库引用一致性仍需人工复核，见第 10 节）。
 
 **谁适合用**：需要小范围精准换料、又不想让 AI 重画整板的硬件工程师。
 
@@ -20,6 +20,8 @@
 - 🎬 **看真实运行**：[B 站 3 分钟演示](https://www.bilibili.com/video/BV1g1CxzSER7/)
 - ▶️ **本地自动演示**：`node tools/demo-server.mjs` 后打开 `http://127.0.0.1:8787/docs/auto-demo.html`（逐条真实执行命令，约 3:50）
 - 🧪 **动手复现**：本文第 4 节，`npm test` 零配置跑通 4 个案例
+
+> **2026-12-18 修订说明（请先读）**：本次提交修复了代码审查发现的问题，包括：换型时不再覆写 BOM 的 `Name` 公式（`={Value}` 保留，授权改动由 9 行变为 8 行）、`PAD_NET` 重映射同时校验归属器件、CRLF/无末行换行保持原始字节、空提议与重复位号的处理统一、纠错重试保留首次调用记录、离线复验报告不再把 SKIPPED 写成失败、更正器件档案（GD32F103C8T6 与 STM32F103C8T6 引脚一致；XC6206P332MR 为 SOT-23-3L 且移除不成立的替代关系），并在复验报告中新增**不阻断**的旧器件库引用残留检查。`docs/evidence/` 下的 JSON 证据、第 5 节的 12-09/12-18 实测记录、视频与演示页面均产生于**修复前**版本；按赛事「代码变更须按新版本重跑」的要求，修复后需在具备 `lceda-pro` 的机器上重新执行真实模式验证并更新证据。修复后的离线回归（`ERESPIN_OFFLINE=1 npm test`）已在本机通过 4 个案例。详见 `docs/verification-log.md` 顶部修复记录。
 
 ---
 
@@ -58,12 +60,12 @@ ReSpin 的做法是把职责切开：
 
 | 接入点 | 具体实现 |
 | --- | --- |
-| `.eprj3` 文件夹工程 | 解析 `sch/**/*.esch2`、`pcb/**/*.epcb2` 的官方记录流：`{shell}\|\|{payload}\|` + LF；保留原始行，未改动行字节级不变 |
+| `.eprj3` 文件夹工程 | 解析 `sch/**/*.esch2`、`pcb/**/*.epcb2` 的官方记录流：`{shell}\|\|{payload}\|` + LF；保留原始行，未改动行字节级不变（含 CRLF 与末行换行状态） |
 | 官方 CLI | `lceda-pro doc format`（读取 199 个格式类型定义）、`lceda-pro format validate`（**每次改版后逐文件真实调用**）、`lceda-pro doctor`、`invoke` 封装 |
 | 官方格式规范 | 基线工程与改版结果都依据 `TDocHead` / `TMSchComponent` / `TSchAttr` / `TNet` / `TPadNetWire` / `TPcbAttr` 等字段构造，实测 `value.ok = true` |
 | 工程语义 | 器件语义图、网络集合、PAD_NET 焊盘映射、板框 POLY、几何记录指纹 |
 
-`format validate` 的顶层 `ok` 只表示命令执行成功，本项目按官方说明以 **`value.ok`** 作为格式校验结论，并单独统计 error / warning / info。
+`format validate` 的顶层 `ok` 只表示命令执行成功，本项目按官方说明以 **`value.ok`** 作为格式校验结论，并单独统计 error / warning / info。注意：单文档校验对库引用返回 `REF_UNVERIFIABLE`（info），**不能**证明器件库引用语义正确。
 
 ## 3. 安装（零第三方依赖）
 
@@ -112,7 +114,7 @@ node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" \
   --out out/live --report out/live-report.json
 
 # 只预览不落盘
-node src/cli.mjs apply fixtures/baseline "换料" --plan-file fixtures/scenarios/plan-ldo-costdown.json --dry-run
+node src/cli.mjs apply fixtures/baseline "换料" --plan-file fixtures/scenarios/plan-mcu-swap.json --dry-run
 
 # 运行单个案例 / 全部案例
 node src/cli.mjs case 2
@@ -125,19 +127,19 @@ npm test
 
 | 案例 | 运行命令 | 预期结果 |
 | --- | --- | --- |
-| 1 · 解析 + 官方校验 + 越权拦截 | `node src/cli.mjs case 1` | 解析 97 条记录 / 6 个器件 / 15 个网络；两份记录流 `format validate` 均 0 error；含 `regenerateProject` 的计划被拒绝 |
-| 2 · Pin-to-Pin 换主控 | `node src/cli.mjs case 2` | 输出独立完整工程；9 行授权改动全部登记在 ECO；违规 0；网表集合与几何零变化；BOM 型号与立创编号联动；原工程 SHA-256 不变；产出 `out/case02-ECO.md` |
+| 1 · 解析 + 官方校验 + 越权拦截 | `node src/cli.mjs case 1` | 解析 97 条记录 / 6 个器件 / 15 个网络；两份记录流 `format validate` 均 0 error；含 `regenerateProject` 的计划被拒绝；回归断言覆盖 CRLF/无末行换行字节保持、空提议由裁决层拒绝、重复位号在 Schema 层拦截、`PAD_NET` 重映射按器件限定作用域、`Name` 公式保留 |
+| 2 · Pin-to-Pin 换主控 | `node src/cli.mjs case 2` | 输出独立完整工程；8 行授权改动全部登记在 ECO；违规 0；网表集合与几何零变化；BOM 型号与立创编号联动；`Name` 公式 `={Value}` 保留；ECO 如实列出残留的旧器件库引用（`partId`，不阻断）；原工程 SHA-256 不变；产出 `out/case02-ECO.md` |
 | 3 · 幻觉拦截与事务回滚 | `node src/cli.mjs case 3` | 虚构型号在裁决层被拒、零写入；改动被锁定器件时复验失败并回滚，保留完整失败证据；两种失败下原工程字节不变 |
-| 4 · 引脚重映射与模型接入 | `node src/cli.mjs case 4` | 录制回放跑通模型提议路径并在报告中标注 `simulated`；GD32 换型产生 2 处 PAD_NET 重映射（30→42、31→43），网络名集合不变且官方校验通过；配置真实 API 后自动执行真实调用并写 `out/model-run.json` |
+| 4 · 引脚重映射与模型接入 | `node src/cli.mjs case 4` | 录制回放跑通模型提议路径并在报告中标注 `simulated`；GD32F103C8T6 与原型 LQFP-48 引脚定义一致，换型为 Pin-to-Pin、0 处焊盘重映射；焊盘重映射机制由**明确标注为测试专用的合成档案** `DEMO_REMAP_MCU` 验证（2 处 PAD_NET 改写 30→42、31→43，按器件限定作用域，网络名集合不变且官方校验通过）；配置真实 API 后自动执行真实调用并写 `out/model-run.json` |
 
-本机实测（2026-12-09，嘉立创EDA专业版 4.1.126.e878aa07）：**4 个案例全部 PASS**；DeepSeek `deepseek-flash` 真实模型调用（`simulated=false`）亦通过，产出 `out/compat-deepseek/` 与 ECO 报告。详见 `docs/verification-log.md` 与 `docs/model-compat.md` 第 3 节。
+本机实测（2026-12-09，嘉立创EDA专业版 4.1.126.e878aa07）：**4 个案例全部 PASS**；DeepSeek `deepseek-flash` 真实模型调用（`simulated=false`）亦通过，产出 `out/compat-deepseek/` 与 ECO 报告。详见 `docs/verification-log.md` 与 `docs/model-compat.md` 第 3 节。上述实测对应**修复前**版本；修复后的离线回归已通过 4 个案例，真实模式结果待在具备 `lceda-pro` 的机器上重跑更新。
 
 ## 6. 模型接入与兼容性
 
 - 支持 **OpenAI Chat Completions 兼容协议**（覆盖多数国内外厂商，只需改 `ERESPIN_BASE_URL` / `ERESPIN_MODEL`）、**Anthropic 原生协议**，以及自研框架可走的 `custom`。
 - 凭据只从环境变量读取，不写进提示词、源码或 git 提交。
 - `replay` 提供者与 `fixtures/scenarios/replay-plan.json` **仅用于离线单元自测与 CI**，报告里强制标注 `simulated`，不作为参赛演示的实际运行结果。
-- 赛事要求「至少实测一家厂商，注明模型名称及版本，附测试样例、预期结果及运行命令」。**已完成 3 家实测通过**：DeepSeek `deepseek-flash`（V4.1-Flash-1017）、月之暗面 Kimi `kimi-k3`、阿里云通义千问 `qwen3.8-max`，全部在**同一 commit `c15f495` + 同一组测试样例**上跑通（`simulated=false`、`changeCount=9`、复验全通过），记录表见 `docs/model-compat.md` 第 3 节，原始证据见 `docs/evidence/multi-model/`。少数模型强制固定采样温度时可设置 `ERESPIN_TEMPERATURE`（默认 0，不影响既有厂商）。
+- 赛事要求「至少实测一家厂商，注明模型名称及版本，附测试样例、预期结果及运行命令」。**已完成 3 家实测通过**：DeepSeek `deepseek-flash`（V4.1-Flash-1017）、月之暗面 Kimi `kimi-k3`、阿里云通义千问 `qwen3.8-max`，全部在**同一 commit `c15f495` + 同一组测试样例**上跑通（`simulated=false`、`changeCount=9`、复验全通过；该证据产生于修复前版本，修复后不再覆写 `Name` 公式，预期 `changeCount=8`，需按最新 commit 重跑），记录表见 `docs/model-compat.md` 第 3 节，原始证据见 `docs/evidence/multi-model/`。少数模型强制固定采样温度时可设置 `ERESPIN_TEMPERATURE`（默认 0，不影响既有厂商）。
 
 ## 7. 提交物自查（对照赛事要求）
 
@@ -146,7 +148,7 @@ npm test
 | 赛事期间新立项、原创开发 | 本仓库为本次赛事新建；核心代码原创，仅引用官方公开格式规范 |
 | 两赛道均须实质接入 CLI 或 `.eprj3` | 解析真实记录流 + 逐文件调用 `lceda-pro format validate` |
 | AI Agent 赛道须接入模型（主运行模式依赖大模型） | `src/llm/client.mjs` 真实 fetch 调用，多厂商可插拔；`apply` 不带 `--plan-file` 时由模型实时提议，已在 DeepSeek、Kimi、通义千问三家真实跑通（`simulated=false`）。`--plan-file` 仅为无 Key 的评委提供可复现入口，属输入源替换而非默认模式；完整论证见 `docs/submission-checklist.md` 第 2.3 节 |
-| 实际可用、可复现 | 4 个案例零配置可跑；`tools/make-fixture.mjs` 可重建基线工程 |
+| 实际可用、可复现 | 4 个案例零配置可跑；`tools/make-fixture.mjs` 可重建基线工程（合成夹具，不是真实板导出工程，见第 10 节） |
 | GitHub 公开仓库 + 中文 README + 目标验收表 | `README.md` / `ACCEPTANCE.md` |
 | 至少 3 个可运行测试案例 + 复现说明 | 提供 4 个，命令与预期结果见第 5 节 |
 | 真实、连续 commit / PR 记录 | 本人公开仓库 [ricardivalme2-commits/erespin-agent](https://github.com/ricardivalme2-commits/erespin-agent)，已按模块分批提交并持续迭代（见第 9 节） |
@@ -154,16 +156,16 @@ npm test
 | 统一参赛话题 | `#嘉立创EDA AI生态热身赛` 已保留在本 README 与 ECO 报告中，视频简介亦须保留 |
 | **赛事活动页「提交作品」正式提交** | 官方 FAQ 明确「公开展示不替代赛事页面的正式提交」；推仓库、发视频之后仍须按活动页指引填写仓库地址与视频链接，见 `docs/submission-checklist.md` |
 | 完整规则对照与待办 | `docs/submission-checklist.md`（据 2026-12-08 官方 FAQ 更新） |
-| 提交表单填写稿 | `docs/submission-form.md`（立项已通过，三项材料已齐，可直接复制） |
+| 提交表单填写稿 | `docs/submission-form.md`（立项已通过，三项材料已齐，可直接复制；修复后的口径请以 README 最新修订为准） |
 
 ## 8. 输出物
 
 - `out/<名称>/`：改版后的完整 `.eprj3` 文件夹工程（原件不被修改）。
-- `out/*-report.json`：结构化 ECO 报告（模型记录、裁决、逐行变更、四维复验结论）。
+- `out/*-report.json`：结构化 ECO 报告（模型记录、裁决、逐行变更、四维复验结论、残留旧器件引用提示）。
 - `out/*-ECO.md`：人可读变更报告，含变更清单与复验结果。
 - 记录级改写入保证 `git diff` 只显示真实改动行，便于评审逐行核对。
 
-## 9. 参赛者本人必须完成的事
+## 9. 参赛提交事项（由参赛者本人确认）
 
 1. 在赛事页用**本人嘉立创账号**完成「报名立项」（AI Agent 赛道）：**2026-12-11 已收到立项审核通过通知**（赛道与项目名不可再改）。作品提交截止 2027-02-12；提交表单可直接参考 `docs/submission-form.md`。
 2. GitHub 公开仓库：[ricardivalme2-commits/erespin-agent](https://github.com/ricardivalme2-commits/erespin-agent)。本地仓库已用参赛者本人身份按模块分批提交，不代填提交者、不伪造日期；首次推送后按真实开发节奏持续提交，不要临近截止一次性上传成品：
@@ -174,12 +176,16 @@ npm test
    git push
    ```
 
-3. 模型 API Key 已填入本地 `.env`；DeepSeek、Kimi、通义千问三家真实实测已通过（3 家，同一 commit）。若取得其他厂商凭据，可按 `docs/model-compat.md` 第 2 节在同版本上继续扩充。
-4. 演示视频已公开发布：[B 站视频](https://www.bilibili.com/video/BV1g1CxzSER7/)（2026-12-11，时长 3:01）；README 与视频简介/话题均保留 `#嘉立创EDA AI生态热身赛`，评审期请保持公开可访问。分镜与复现方法见 `docs/demo-script.md`。
+3. 模型 API Key 已填入本地 `.env`；DeepSeek、Kimi、通义千问三家真实实测记录见 `docs/model-compat.md`（对应修复前 commit `c15f495`，代码修复后须按最新 commit 重跑）。若取得其他厂商凭据，可按 `docs/model-compat.md` 第 2 节在同版本上继续扩充。
+4. 演示视频已公开发布：[B 站视频](https://www.bilibili.com/video/BV1g1CxzSER7/)（2026-12-11，时长 3:01）；README 与视频简介/话题均保留 `#嘉立创EDA AI生态热身赛`，评审期请保持公开可访问。分镜与复现方法见 `docs/demo-script.md`。视频录制于修复前版本，修复后的改动见顶部修订说明。
 5. **在赛事活动页完成「提交作品」正式提交**——公开发布不等于提交（官方 FAQ 五·09）。按页面指引填写仓库地址、视频链接与项目说明，并确认评审期间仓库与视频持续可访问。逐项核对见 `docs/submission-checklist.md` 第 4 节。
+6. 以上提交状态声明（立项通过、视频发布、活动页提交等）无法由本仓库代码自证，请参赛者本人按赛事页面实际状态自行核对后再对外表述。
 
 ## 10. 现有限制（如实说明）
 
+- **器件库引用未随换型更新（最重要的一条）**：当前只做记录级元数据改写（`DeviceName`、型号相关 BOM 属性、`Value`、PCB 属性与 `PAD_NET` 焊盘号），不改器件库文档。`partId` 以及 `Symbol` / `Device` 等库引用 UUID 仍指向旧器件，复验会在 `residualReferenceCheck`（不阻断）中如实列出这些残留。真正换型仍须在嘉立创EDA中重新绑定目标器件库并执行 ERC/DRC；`format validate` 对单文档返回 `REF_UNVERIFIABLE`，不能替代这一步。
+- **基线工程是合成夹具**：随仓库提供的 `fixtures/baseline` 由 `tools/make-fixture.mjs` 按官方 `doc format` 字段构造并通过 `format validate`，不是从真实板导出的工程；真实工程上的解析兼容性仍需补充样例验证（此前的真实工程回归样例已移除）。
+- **PAD_NET 重映射只改写记录**：只改焊盘号，不移动铜箔走线，也不执行 DRC；是否可以接受必须由人工在编辑器中复核。
 - 只处理**离线器件档案内、已验证替代关系、同封装**的换型；跨封装换型需要同步更新 SYMBOL / FOOTPRINT 库文档，会被裁决层直接拒绝而不是冒险生成半成品。
 - 精确改版的范围是型号、厂商料号、立创编号、值、PCB 属性与 PAD_NET 焊盘号；**不重新布局、不重新布线、不生成 Gerber**。
 - 复验使用官方 `format validate` + 工程语义断言；ERC/DRC、导出制造文件需要 GUI 会话，`src/eda/cli.mjs` 已封装 `invoke` 接口但默认不依赖，以保证 CI 可复现。
@@ -193,7 +199,7 @@ src/llm/         多厂商模型客户端、ChangePlan Schema、提示词
 src/eda/         lceda-pro 封装、闭环复验
 src/agent.mjs    主编排      src/cli.mjs  命令行入口
 profiles/        离线器件档案（模型不得编造档案外型号）
-fixtures/        合法基线工程 + 5 个改版场景 + 录制回放
+fixtures/        合法基线工程 + 5 个改版场景 + 2 个测试专用合成档案文件 + 录制回放
 tools/           基线工程生成器（可一键重建）
 tests/           4 个可运行测试案例
 docs/            验收表、演示脚本、模型兼容记录、本机验证记录
