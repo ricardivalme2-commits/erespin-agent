@@ -124,7 +124,7 @@ npm test
 - 支持 **OpenAI Chat Completions 兼容协议**（覆盖多数国内外厂商，只需改 `ERESPIN_BASE_URL` / `ERESPIN_MODEL`）、**Anthropic 原生协议**，以及自研框架可走的 `custom`。
 - 凭据只从环境变量读取，不写进提示词、源码或 git 提交。
 - `replay` 提供者与 `fixtures/scenarios/replay-plan.json` **仅用于离线单元自测与 CI**，报告里强制标注 `simulated`，不作为参赛演示的实际运行结果。
-- 赛事要求「至少实测一家厂商，注明模型名称及版本，附测试样例、预期结果及运行命令」。**已完成 1 家实测通过**：DeepSeek `deepseek-flash`（DeepSeek-V4.1-Flash-1017），记录表与运行证据见 `docs/model-compat.md` 第 3 节。后续扩充其他厂商时，须基于**同一 commit + 同一组测试样例**重跑；实测通过厂商越多，兼容性加分越多。
+- 赛事要求「至少实测一家厂商，注明模型名称及版本，附测试样例、预期结果及运行命令」。**已完成 3 家实测通过**：DeepSeek `deepseek-flash`（V4.1-Flash-1017）、月之暗面 Kimi `kimi-k3`、阿里云通义千问 `qwen3.8-max`，全部在**同一 commit `c15f495` + 同一组测试样例**上跑通（`simulated=false`、`changeCount=9`、复验全通过），记录表见 `docs/model-compat.md` 第 3 节，原始证据见 `docs/evidence/multi-model/`。少数模型强制固定采样温度时可设置 `ERESPIN_TEMPERATURE`（默认 0，不影响既有厂商）。
 
 ## 7. 提交物自查（对照赛事要求）
 
@@ -132,7 +132,7 @@ npm test
 | --- | --- |
 | 赛事期间新立项、原创开发 | 本仓库为本次赛事新建；核心代码原创，仅引用官方公开格式规范 |
 | 两赛道均须实质接入 CLI 或 `.eprj3` | 解析真实记录流 + 逐文件调用 `lceda-pro format validate` |
-| AI Agent 赛道须接入模型（主运行模式依赖大模型） | `src/llm/client.mjs` 真实 fetch 调用，多厂商可插拔；`apply` 不带 `--plan-file` 时由模型实时提议，已用 DeepSeek 真实跑通（`simulated=false`）。`--plan-file` 仅为无 Key 的评委提供可复现入口，属输入源替换而非默认模式；完整论证见 `docs/submission-checklist.md` 第 2.3 节 |
+| AI Agent 赛道须接入模型（主运行模式依赖大模型） | `src/llm/client.mjs` 真实 fetch 调用，多厂商可插拔；`apply` 不带 `--plan-file` 时由模型实时提议，已在 DeepSeek、Kimi、通义千问三家真实跑通（`simulated=false`）。`--plan-file` 仅为无 Key 的评委提供可复现入口，属输入源替换而非默认模式；完整论证见 `docs/submission-checklist.md` 第 2.3 节 |
 | 实际可用、可复现 | 4 个案例零配置可跑；`tools/make-fixture.mjs` 可重建基线工程 |
 | GitHub 公开仓库 + 中文 README + 目标验收表 | `README.md` / `ACCEPTANCE.md` |
 | 至少 3 个可运行测试案例 + 复现说明 | 提供 4 个，命令与预期结果见第 5 节 |
@@ -161,7 +161,7 @@ npm test
    git push
    ```
 
-3. 模型 API Key 已填入本地 `.env`，DeepSeek 真实实测已通过（1 家）；若取得其他厂商凭据，可按 `docs/model-compat.md` 第 2 节扩充兼容性记录以争取加分。
+3. 模型 API Key 已填入本地 `.env`；DeepSeek、Kimi、通义千问三家真实实测已通过（3 家，同一 commit）。若取得其他厂商凭据，可按 `docs/model-compat.md` 第 2 节在同版本上继续扩充。
 4. 演示视频已公开发布：[B 站视频](https://www.bilibili.com/video/BV1g1CxzSER7/)（2026-12-11，时长 3:01）；README 与视频简介/话题均保留 `#嘉立创EDA AI生态热身赛`，评审期请保持公开可访问。分镜与复现方法见 `docs/demo-script.md`。
 5. **在赛事活动页完成「提交作品」正式提交**——公开发布不等于提交（官方 FAQ 五·09）。按页面指引填写仓库地址、视频链接与项目说明，并确认评审期间仓库与视频持续可访问。逐项核对见 `docs/submission-checklist.md` 第 4 节。
 

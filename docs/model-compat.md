@@ -79,10 +79,16 @@ node src/cli.mjs case 4        # 配置后会自动执行真实调用并写入 o
 
 | 厂商 | 模型名称与版本 | 协议 / baseURL | 测试样例 | 预期结果 | 实际结果 | 通过 | 耗时 | 运行命令 | 日期 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 深度求索 DeepSeek | `deepseek-flash` / DeepSeek-V4.1-Flash-1017 | OpenAI 兼容 `https://api.deepseek.com` | 基线工程 + 换主控诉求（第 2 节） | 见第 2 节 | **通过**：`passed=true`、`stage=apply`、`changeCount=9`；两份记录流 `format validate` 均 `ok=true` / `errorCount=0`；约束锁定 9 行授权改动、0 违规；网表集合与几何零变化；BOM 联动 `C8734`；输出独立完整工程 `out/compat-deepseek/` | **是** | 4256 ms（`out/compat-deepseek.json → llm.latencyMs`） | 见第 2 节 | 2026-12-09 |
+| 深度求索 DeepSeek | `deepseek-flash` / DeepSeek-V4.1-Flash-1017 | OpenAI 兼容 `https://api.deepseek.com` | 基线工程 + 换主控诉求（第 2 节） | 见第 2 节 | **通过**：`passed=true`、`changeCount=9`；两份记录流 `format validate` 均 `ok=true` / `errorCount=0`；约束锁定 9 行授权改动、0 违规；网表集合与几何零变化；BOM 联动 `C8734` | **是** | 3062 ms | 见第 2 节 | 2026-12-18（同一 commit `c15f495` 重跑） |
+| 月之暗面 Kimi | `kimi-k3` | OpenAI 兼容 `https://api.moonshot.cn/v1` | 同上（同一组样例） | 见第 2 节 | **通过**：`passed=true`、`changeCount=9`；`format validate` 0 error；锁定 0 违规、网表零变化、BOM 联动 `C8734` | **是** | 20134 ms | 同上，另设 `ERESPIN_TEMPERATURE=1`（该模型强制要求） | 2026-12-18（commit `c15f495`） |
+| 阿里云通义千问 | `qwen3.8-max` | OpenAI 兼容 `https://dashscope.aliyuncs.com/compatible-mode/v1` | 同上（同一组样例） | 见第 2 节 | **通过**：`passed=true`、`changeCount=9`；`format validate` 0 error；锁定 0 违规、网表零变化、BOM 联动 `C8734` | **是** | 17949 ms | 同上 | 2026-12-18（commit `c15f495`） |
 |  |  |  |  |  |  |  |  |  |  |
 
-> 真实 API 调用，`llm.simulated=false`，`llm` 字段记录 provider / model / version / latencyMs / usage。运行证据：`out/compat-deepseek.json`、`out/compat-deepseek.md`、`out/compat-deepseek/`、`out/model-run.json`（`case 4` 真实调用 `passed=true`、`changeCount=9`、`verificationPassed=true`）。**已达成「至少一家厂商实测通过」的硬性门槛，当前实测通过厂商数 = 1。**
+> 三家通过厂商均为真实 API 调用，`llm.simulated=false`，`llm` 字段记录 provider / model / version / latencyMs / usage；全部基于**同一 commit `c15f495`、同一组测试样例（第 2 节）**。运行证据归档于 `docs/evidence/multi-model/`：`compat-deepseek.json`、`compat-kimi.json`、`compat-qwen.json`（各含 `passed=true`、`changeCount=9`、verification 全通过）与对应 `.md` ECO 报告。`case 4` 真实调用另见 `out/model-run.json`。
+>
+> 为兼容 Kimi 强制 `temperature=1`，本 commit 新增可选环境变量 `ERESPIN_TEMPERATURE`（默认仍为 0，DeepSeek 等既有厂商行为不变）。这是**模型请求参数适配**，不是测试样例或验收标准变更——三家的输入工程、改版诉求、预期结果、裁决严格性完全一致。
+>
+> **当前实测通过厂商数 = 3**（DeepSeek、Kimi、通义千问）。
 
 ### 3.1 达成通过前的真实迭代（测试样例与预期结果全程未改）
 
@@ -109,7 +115,7 @@ node src/cli.mjs case 4        # 配置后会自动执行真实调用并写入 o
 ## 5. 当前状态
 
 - 代码层：多厂商接入、Schema 校验、输出规范化、JSON 解析纠错、模型侧异常留证均已实现；录制回放路径（`case 4`）与本地 mock 协议自检均通过。
-- **真实厂商实测：已通过 1 家（深度求索 DeepSeek / `deepseek-flash`）**——2026-12-09 使用参赛者凭据、`simulated=false`，按第 2 节同一命令与同一测试样例跑通完整闭环，详见第 3 节。**「至少一家厂商实测通过」的硬性门槛已达成**；当前实测通过厂商数为 1，其余计划厂商取得凭据后可继续按同一版本扩充。
+- **真实厂商实测：已通过 3 家**——DeepSeek `deepseek-flash`、月之暗面 Kimi `kimi-k3`、阿里云通义千问 `qwen3.8-max`，均使用参赛者凭据、`simulated=false`，在**同一 commit `c15f495`、同一组测试样例**上跑通完整闭环，详见第 3 节与 `docs/evidence/multi-model/`。**「至少一家厂商实测通过」的硬性门槛已达成**，实测通过厂商数为 3。其余计划厂商取得可用网络与凭据后可继续按同一版本扩充。
 - 报名立项表已按第 1.1 节填报「计划接入的全球模型厂商」计划清单；该清单仅为计划，提交作品时以本文件第 3 节的实测通过数为准，未通过或未取得凭据的厂商不计入。
 - 协议链路自检（2026-12-09，本地 mock 端点，**不是真实厂商实测、不计入厂商数**）：`ERESPIN_BASE_URL` 不带 `/v1` 时正确请求 `/chat/completions`，Bearer 认证头正确，带 ` ```json ` 围栏的响应能被 `extractJson` 解析且 ChangePlan 校验通过，`llm.simulated=false`。此项仅排除协议层问题，不能替代 DeepSeek 真实 API 实测。
 - 凭据安全：参赛者曾把 Key 误填进 `.env.example`（该文件未被忽略）。已搬入 `.env` 并清空模板，复核 42 个暂存文件与全仓文本均不含该密钥；建议该 Key 若曾外发过则在 DeepSeek 后台轮换。
