@@ -3,7 +3,7 @@
 > #嘉立创EDA AI生态热身赛
 
 - 改版诉求：把主控 U1 换成 STM32F103C8T6，保留全部已验证约束
-- 执行时间：2026-12-18T14:33:42.623Z → 2026-12-18T14:34:05.677Z（23054 ms）
+- 执行时间：2026-12-18T14:50:06.015Z → 2026-12-18T14:50:29.442Z（23427 ms）
 - 模型：openai / qwen3.8-max
 - 结论：**通过**
 
@@ -11,13 +11,13 @@
 
 ```json
 {
-  "intent": "将主控 U1 精准替换为 STM32F103C8T6，保留现有板框、网络、布局和已布线约束",
+  "intent": "将主控 U1 由 CH32V203C8T6 精准替换为 STM32F103C8T6，保留既有网络、布局布线与约束",
   "replacements": [
     {
       "designator": "U1",
       "from": "CH32V203C8T6",
       "to": "STM32F103C8T6",
-      "reason": "用户指定更换主控；档案内 STM32F103C8T6 与原 CH32V203C8T6 同为 LQFP-48，且关键信号一致，符合已验证 pin-to-pin 换型条件"
+      "reason": "用户指定换用 STM32F103C8T6；该型号在可用器件档案内，且已验证为 pin-to-pin 同封装同引脚分布，可保留现有网络与布线约束"
     }
   ],
   "pinRemap": [],
@@ -31,8 +31,9 @@
     "designators"
   ],
   "risks": [
-    "需人工复核固件启动、时钟、外设寄存器从 CH32V203 迁移到 STM32F103 的差异",
-    "需人工复核 BOOT0、NRST、USB、SWD 调试信号在换型后的电气及时序兼容性"
+    "需人工确认 STM32F103C8T6 与 CH32V203C8T6 的固件、外设寄存器及启动配置差异",
+    "需人工确认 BOOT0、NRST、晶振、SWD 和 USB 相关网络在新主控上仍满足设计约束",
+    "需人工确认 LQFP-48 封装库与目标供应商物料 C8734 的焊盘、丝印及装配兼容性"
   ]
 }
 ```
@@ -45,7 +46,7 @@
 
 | 文件 | 行 | 类型 | 变更 | 原因 |
 | --- | --- | --- | --- | --- |
-| `sch/Main/P1.esch2` | 4 | schematic-component | `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` → `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` | 用户指定更换主控；档案内 STM32F103C8T6 与原 CH32V203C8T6 同为 LQFP-48，且关键信号一致，符合已验证 pin-to-pin 换型条件 |
+| `sch/Main/P1.esch2` | 4 | schematic-component | `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` → `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` | 用户指定换用 STM32F103C8T6；该型号在可用器件档案内，且已验证为 pin-to-pin 同封装同引脚分布，可保留现有网络与布线约束 |
 | `sch/Main/P1.esch2` | 9 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Manufacturer Part","value":"C...` → `{"parentId":"0000000000000001","key":"Manufacturer Part","value":"S...` | Manufacturer Part |
 | `sch/Main/P1.esch2` | 11 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Supplier Part","value":"C2977...` → `{"parentId":"0000000000000001","key":"Supplier Part","value":"C8734...` | Supplier Part |
 | `sch/Main/P1.esch2` | 12 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Value","value":"CH32V203C8T6"...` → `{"parentId":"0000000000000001","key":"Value","value":"STM32F103C8T6...` | Value |

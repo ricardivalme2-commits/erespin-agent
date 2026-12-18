@@ -6,7 +6,7 @@
 
 **评审对照方式**：逐项运行下表中的验证命令，核对控制台输出与 `out/` 下的产物。
 
-> **2026-12-18 修订说明**：本表已按 2026-12-18 代码修复更新验收口径（换型授权改动 8 行、GD32 为 Pin-to-Pin 无焊盘重映射、焊盘重映射由测试专用合成档案验证、新增残留旧器件引用检查）。**修复后已在最新 commit `ba36a41` 上重跑真实模式并更新证据**：`npm test` 4 个案例全部 PASS，DeepSeek、Kimi、通义千问三家真实调用全部通过（`simulated=false`、`changeCount=8`），`docs/evidence/` 已更新为修复后版本。2026-12-11 发布的演示视频录制于修复前版本，画面中为旧口径，已在 README 与 `docs/verification-log.md` 顶部如实标注。详见 `docs/verification-log.md` 顶部。
+> **2026-12-18 修订说明**：本表已按 2026-12-18 代码修复更新验收口径（换型授权改动 8 行、GD32 为 Pin-to-Pin 无焊盘重映射、焊盘重映射由测试专用合成档案验证、新增残留旧器件引用检查）。**修复后已在最新 commit `8de0e43` 上重跑真实模式并更新证据**：`npm test` 4 个案例全部 PASS，DeepSeek、Kimi、通义千问三家真实调用全部通过（`simulated=false`、`changeCount=8`），`docs/evidence/` 已更新为修复后版本。2026-12-11 发布的演示视频录制于修复前版本，画面中为旧口径，已在 README 与 `docs/verification-log.md` 顶部如实标注。其中 `8de0e43` 在 `ba36a41` 之上仅额外修正 `llm.temperature` 记录字段（实际请求 `temperature=1`、旧记录误写为 0），不改变请求与写入结果；三家已在 `8de0e43` 上按同一版本重跑并更新证据。详见 `docs/verification-log.md` 顶部。
 
 ---
 
@@ -15,9 +15,9 @@
 | # | 立项目标 | 验收标准（可核验） | 验证命令 / 证据 | 状态 |
 | --- | --- | --- | --- | --- |
 | F1 | 解析真实 `.eprj3` 记录流 | 识别 ≥2 份记录流、97 条记录、6 个器件、15 个网络；未改动行字节级不变（含 CRLF 与末行换行） | `node src/cli.mjs analyze fixtures/baseline`、`node src/cli.mjs case 1` | 已达成（基线为按官方格式构造的合成夹具，非真实板导出） |
-| F2 | 实质接入嘉立创EDA官方 CLI | 改版前后逐文件调用 `lceda-pro format validate`，`value.ok=true`、error=0；注意该校验只验单文档格式，库引用为 `REF_UNVERIFIABLE` | `node src/cli.mjs case 1`、`out/case02-report.json → verification.cliValidation` | 已达成（最新 commit `ba36a41` 真实模式已跑通） |
-| F3 | 接入大模型（AI Agent 赛道硬性要求） | 模型输出经 Schema 校验后进入裁决；记录 provider / model / version / latency；纠错重试保留首次调用记录 | `node src/cli.mjs case 4`、`docs/model-compat.md` 第 3 节 | **已达成**：DeepSeek `deepseek-flash`、Kimi `kimi-k3`、通义千问 `qwen3.8-max` 均真实调用 `simulated=false`（最新 commit `ba36a41` 重跑通过） |
-| F4 | 精准增量改版，不重建工程 | 换主控仅产生 8 行授权改动（修复前为 9 行：不再覆写 `Name` 公式）；器件坐标/角度、板框、布线几何零变化；网络名集合不增不减 | `node src/cli.mjs case 2`、`out/case02-ECO.md` | 已达成（最新 commit `ba36a41` 真实模式重跑通过） |
+| F2 | 实质接入嘉立创EDA官方 CLI | 改版前后逐文件调用 `lceda-pro format validate`，`value.ok=true`、error=0；注意该校验只验单文档格式，库引用为 `REF_UNVERIFIABLE` | `node src/cli.mjs case 1`、`out/case02-report.json → verification.cliValidation` | 已达成（最新 commit `8de0e43` 真实模式已跑通） |
+| F3 | 接入大模型（AI Agent 赛道硬性要求） | 模型输出经 Schema 校验后进入裁决；记录 provider / model / version / latency；纠错重试保留首次调用记录 | `node src/cli.mjs case 4`、`docs/model-compat.md` 第 3 节 | **已达成**：DeepSeek `deepseek-flash`、Kimi `kimi-k3`、通义千问 `qwen3.8-max` 均真实调用 `simulated=false`（最新 commit `8de0e43` 重跑通过） |
+| F4 | 精准增量改版，不重建工程 | 换主控仅产生 8 行授权改动（修复前为 9 行：不再覆写 `Name` 公式）；器件坐标/角度、板框、布线几何零变化；网络名集合不增不减 | `node src/cli.mjs case 2`、`out/case02-ECO.md` | 已达成（最新 commit `8de0e43` 真实模式重跑通过） |
 | F5 | 原理图 / PCB / BOM 三端联动 | U1 型号 → `STM32F103C8T6`、立创编号 → `C8734`，PCB 属性同步；`Name` 公式 `={Value}` 保留 | `node src/cli.mjs case 2` | 已达成 |
 | F6 | 引脚重映射 | 测试专用合成档案 `DEMO_REMAP_MCU` 换型产生 2 处 PAD_NET 改写（30→42、31→43），按器件限定作用域，网络名集合不变且仍通过官方校验；真实 GD32F103C8T6 与原型 LQFP-48 引脚一致，换型为 Pin-to-Pin（0 处重映射） | `node src/cli.mjs case 4` | 已达成 |
 | F7 | 输出完整工程变更记录 ECO | 逐行列出文件/行号/变更前后/原因，含模型记录与四维复验结论 | `out/case02-ECO.md`、`out/case02-report.json` | 已达成 |
@@ -46,16 +46,16 @@
 | E6 | 统一参赛话题 | README 与 ECO 报告均完整保留 `#嘉立创EDA AI生态热身赛` | 全仓检索 | 已达成 |
 | E7 | 项目演示视频 | 展示使用场景、真实操作与结果、异常处理、完成情况与复现方法 | [B 站公开演示](https://www.bilibili.com/video/BV1g1CxzSER7/)、`docs/demo-script.md` | **已达成**：2026-12-11 公开发布，时长 3:01，简介保留统一话题与复现方法（录制于修复前版本） |
 | E8 | 真实、连续 commit 记录 | 从立项起的真实提交，不得临近截止一次性上传 | 参赛者本人 GitHub 仓库 | 本地已按模块分批提交；首次推送与后续持续迭代由参赛者本人完成 |
-| E9 | 多厂商实测记录 | 至少一家厂商**实测通过**，注明模型名称与版本，附测试样例/预期结果/运行命令 | `docs/model-compat.md` 第 3 节 | **已达成（3 家）**：DeepSeek `deepseek-flash`、Kimi `kimi-k3`、通义千问 `qwen3.8-max`，均 `simulated=false`，已在最新 commit `ba36a41` 重跑通过 |
+| E9 | 多厂商实测记录 | 至少一家厂商**实测通过**，注明模型名称与版本，附测试样例/预期结果/运行命令 | `docs/model-compat.md` 第 3 节 | **已达成（3 家）**：DeepSeek `deepseek-flash`、Kimi `kimi-k3`、通义千问 `qwen3.8-max`，均 `simulated=false`，已在最新 commit `8de0e43` 重跑通过 |
 
 ---
 
-## 四、本机验收结果（2026-12-18，最新 commit `ba36a41`）
+## 四、本机验收结果（2026-12-18，最新 commit `8de0e43`）
 
 - 环境：Windows / Node v22.23.4 / 嘉立创EDA专业版 `4.1.126.e878aa07`；`lceda-pro format validate` 直接可用（`doctor` 的编辑器桥接显示未连接，不影响格式校验）
 - `npm test`（真实模式）→ **4 个案例全部 PASS**；`out/case02-ECO.md` 显示 8 行授权改动、0 违规、残留旧器件库引用 1 项（`U1 partId`，如实暴露、不阻断）
 - DeepSeek `deepseek-flash` 真实模型调用（`simulated=false`）→ **通过**：`passed=true`、`changeCount=8`、`format validate` 0 error、约束锁定 0 违规、网表零变化、BOM 联动 `C8734`；`out/model-run.json`
-- 三家厂商在**同一 commit `ba36a41`、同一组样例**上重跑：DeepSeek `deepseek-flash`（3694 ms）、Kimi `kimi-k3`（8765 ms，`ERESPIN_TEMPERATURE=1`）、通义千问 `qwen3.8-max`（20695 ms）全部 `passed=true`、`simulated=false`、`changeCount=8`；证据已归档 `docs/evidence/multi-model/`
+- 三家厂商在**同一 commit `8de0e43`、同一组样例**上重跑：DeepSeek `deepseek-flash`（4161 ms）、Kimi `kimi-k3`（8039 ms，`ERESPIN_TEMPERATURE=1`）、通义千问 `qwen3.8-max`（21046 ms）全部 `passed=true`、`simulated=false`、`changeCount=8`；证据已归档 `docs/evidence/multi-model/`
 - 官方校验：两份记录流 `value.ok=true`、error 0；`format validate` 只验单文档格式，库引用为 `REF_UNVERIFIABLE`
 - 完整输出见 `docs/verification-log.md`
 

@@ -1,17 +1,17 @@
 {
   "provider": "openai",
   "modelVersion": "deepseek-flash",
-  "latencyMs": 5658,
+  "latencyMs": 5015,
   "passed": true,
   "stage": "apply",
   "plan": {
-    "intent": "将主控 U1 由 CH32V203C8T6 原位替换为 STM32F103C8T6（同为 LQFP-48 引脚兼容），不改动任何布局、叠层与已布走线。",
+    "intent": "将主控 U1 由 CH32V203C8T6 增量换型为同封装、引脚兼容的 STM32F103C8T6，其余器件与版图保持不变。",
     "replacements": [
       {
         "designator": "U1",
         "from": "CH32V203C8T6",
         "to": "STM32F103C8T6",
-        "reason": "需求指定主控换为 STM32F103C8T6；该型号在可用器件档案内，且被已验证券商的 pin-to-pin 结论覆盖（同 LQFP-48 封装、同引脚分布，信号集 VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP 完全一致），可原位换型而无需改动布局布线。"
+        "reason": "两者同为 LQFP-48 封装，引脚分布一致（VDD/VSS、NRST、BOOT0、OSC_IN/OSC_OUT、USART1_TX/RX、SWDIO/SWCLK、USB_DM/USB_DP 定义一致），属于已验证的 pin-to-pin 替换；只直接替换器件记录，即可保留原理图与 PCB 上已有的连接、位置与走线。"
       }
     ],
     "pinRemap": [],
@@ -25,30 +25,30 @@
       "designators"
     ],
     "risks": [
-      "换型后供料信息变化：CH32V203C8T6（C2977777）替换为 STM32F103C8T6（C8734），需同步更新 BOM 与采购料号，原理图 U1 位号保持不动。",
-      "虽为 LQFP-48 pin-to-pin，仍需人工复核 PCB 上 U1 各焊盘与网络（3V3、GND、NRST、BOOT0、OSC_IN、OSC_OUT、SWDIO、SWCLK、USART1_RX/TX、USB_DM/USB_DP）的对应关系与去耦电容、BOOT0 下拉、NRST 上拉等已验证约束在 STM32 上同样成立。",
-      "STM32F103C8T6 与 CH32V203C8T6 的时钟（HSE 频率）、BOOT0 时序、USB 时钟配置等固件差异需在软件侧重新适配并回归验证。",
-      "原理图 U1 记录的封装字段需与 PCB 侧封装一致（LQFP-48_7x7mm_P0.5mm），替换后需确认符号引脚编号与焊盘映射由确定性档案裁决，勿手工改焊盘号。",
-      "本计划不含任何重布线/重布局动作，替换后如出现需改动走线或位置的约束冲突，须回到人工评审，不得整板重构。"
+      "U1 的供应商料号由 C2977777 变为 C8734，需同步更新采购清单与 BOM 版本记录。",
+      "原理图与 PCB 两个文档域中的 U1 器件记录都需同步替换，避免两个文档中的 U1 型号不一致。",
+      "PCB 文档中 U1 的 footprint 字段为空，替换后需人工确认与原理图 LQFP-48_7x7mm_P0.5mm 封装保持一致。",
+      "芯片固件、时钟树与启动配置（BOOT0 上下拉、SWD 调试配置）需按 STM32F103 重新验证，属于既有约束外的软件验证事项。",
+      "建议人工复核 U1 各电源/地引脚与 3V3、GND 网络的连通、NRST 附近去耦电容 C1 的有效性以及 OSC_IN/OSC_OUT 外部晶振匹配。"
     ]
   },
   "llm": {
     "provider": "openai",
     "model": "deepseek-flash",
     "version": "deepseek-flash",
-    "latencyMs": 3234,
+    "latencyMs": 2644,
     "usage": {
       "prompt_tokens": 2079,
-      "completion_tokens": 757,
-      "total_tokens": 2836,
+      "completion_tokens": 634,
+      "total_tokens": 2713,
       "prompt_tokens_details": {
-        "cached_tokens": 128
+        "cached_tokens": 1920
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 162
+        "reasoning_tokens": 171
       },
-      "prompt_cache_hit_tokens": 128,
-      "prompt_cache_miss_tokens": 1951
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 159
     },
     "simulated": false,
     "temperature": 0

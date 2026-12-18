@@ -2,38 +2,37 @@
   "schema": "erespin-eco-report/1",
   "topic": "#嘉立创EDA AI生态热身赛",
   "request": "把主控 U1 换成 STM32F103C8T6，保留全部已验证约束",
-  "startedAt": "2026-12-18T14:33:27.155Z",
-  "finishedAt": "2026-12-18T14:33:38.254Z",
-  "durationMs": 11099,
+  "startedAt": "2026-12-18T14:49:50.246Z",
+  "finishedAt": "2026-12-18T14:50:00.658Z",
+  "durationMs": 10412,
   "outputDir": "D:\\2026-12-09-10-17-28\\erespin-agent\\out\\compat-kimi",
   "llm": {
     "provider": "openai",
     "model": "kimi-k3",
     "version": "kimi-k3",
-    "latencyMs": 8765,
+    "latencyMs": 8039,
     "usage": {
       "prompt_tokens": 2062,
-      "completion_tokens": 531,
-      "total_tokens": 2593,
+      "completion_tokens": 463,
+      "total_tokens": 2525,
       "completion_tokens_details": {
-        "reasoning_tokens": 152
+        "reasoning_tokens": 83
       },
       "prompt_tokens_details": {
         "cache_write_tokens": 2048
       }
     },
     "simulated": false,
-    "temperature": 0
+    "temperature": 1
   },
   "plan": {
-    "intent": "将主控 U1 由 CH32V203C8T6 记录级换型为 STM32F103C8T6，保留全部已验证约束",
+    "intent": "将主控 U1 由 CH32V203C8T6 换型为档案内引脚兼容的 STM32F103C8T6，保留全部已验证约束与既有布局布线",
     "replacements": [
       {
         "designator": "U1",
         "from": "CH32V203C8T6",
         "to": "STM32F103C8T6",
-        "reason": "STM32F103C8T6 与原型号同为 LQFP-48 封装，且已验证为 pin-to-pin 直接换型（同封装同引脚分布），信号集 VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP 完全覆盖现有网络，无需改动布局布线",
-        "reason_detail": null
+        "reason": "同为 LQFP-48 封装且信号集完全一致（VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP），已验证为 pin-to-pin 可直接换型，无需改动位置、角度与已布线"
       }
     ],
     "pinRemap": [],
@@ -47,12 +46,10 @@
       "designators"
     ],
     "risks": [
-      "STM32F103C8T6 为 ARM Cortex-M3 内核，原 CH32V203 为 RISC-V 内核，固件需重新编译并适配外设库（标准库/HAL），需人工复核软件层面",
-      "两者 Flash/RAM 容量均为 64KB/20KB 量级但启动文件与链接脚本不同，需人工确认固件工程配置",
-      "BOOT0 启动方式与系统存储器 Bootloader 协议存在差异，量产烧录流程需复核",
-      "USB 外设寄存器不兼容，若使用 USB 功能需更换对应驱动栈",
-      "换型后需由确定性档案裁决焊盘映射，人工复核封装焊盘与原理图符号引脚对应关系",
-      "供货与 LCSC 料号由 C2977777 变更为 C8734，BOM 需同步更新"
+      "STM32F103C8T6 为 ARM Cortex-M3 内核，原 CH32V203 的 RISC-V 固件不可直接烧录，需人工重新移植/编译固件",
+      "请人工复核原理图与 PCB 两侧 U1 的器件属性（MPN/LCSC 由 C2977777 更新为 C8734）已同步",
+      "USB 与 8MHz 晶振（OSC_IN/OSC_OUT）匹配参数按 STM32F103 数据手册人工复核一次",
+      "BOOT0 上下拉与 NRST 复位外围虽引脚一致，仍建议人工确认电平与时序满足 STM32F103 要求"
     ]
   },
   "adjudication": {
@@ -108,7 +105,7 @@
         "zIndex": 1,
         "yAxisDirection": "up"
       },
-      "reason": "STM32F103C8T6 与原型号同为 LQFP-48 封装，且已验证为 pin-to-pin 直接换型（同封装同引脚分布），信号集 VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP 完全覆盖现有网络，无需改动布局布线"
+      "reason": "同为 LQFP-48 封装且信号集完全一致（VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP），已验证为 pin-to-pin 可直接换型，无需改动位置、角度与已布线"
     },
     {
       "path": "sch/Main/P1.esch2",
@@ -531,7 +528,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 19,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-23256-1797604415932\\pcb\\Board1.epcb2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-24088-1797605398297\\pcb\\Board1.epcb2",
         "errors": []
       },
       {
@@ -541,7 +538,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 12,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-23256-1797604415932\\sch\\Main\\P1.esch2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-24088-1797605398297\\sch\\Main\\P1.esch2",
         "errors": []
       }
     ],

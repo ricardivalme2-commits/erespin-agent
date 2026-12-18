@@ -2,7 +2,7 @@
 
 > #嘉立创EDA AI生态热身赛
 
-> **2026-12-18 修订说明（重要）**：本文件第 2/3 节的实测记录已于 **2026-12-18 在修复后最新 commit `ba36a41` 上重新实测**并更新：三家厂商均 `passed=true`、`simulated=false`、`changeCount=8`（不再覆写 `Name` 公式 `={Value}`，授权改动由 9 行变为 8 行），`docs/evidence/multi-model/*.json` 与 `*.md` 已替换为本次重跑的原始记录。修复前 commit `c15f495` 的旧记录（`changeCount=9`）仅在第 3.1 节迭代记录中保留为历史，不作为当前版本结果。旧证据此前未被篡改，现已被同 commit 重跑结果取代。
+> **2026-12-18 修订说明（重要）**：本文件第 2/3 节的实测记录已于 **2026-12-18 在修复后最新 commit `8de0e43` 上重新实测**并更新（`8de0e43` 在 `ba36a41` 之上仅修正 `llm.temperature` 记录字段：Kimi 实际请求 `temperature=1`、旧记录误写为回退值 0；请求参数、裁决与写入逻辑均未变）：三家厂商均 `passed=true`、`simulated=false`、`changeCount=8`（不再覆写 `Name` 公式 `={Value}`，授权改动由 9 行变为 8 行），`docs/evidence/multi-model/*.json` 与 `*.md` 已替换为本次重跑的原始记录。修复前 commit `c15f495` 的旧记录（`changeCount=9`）仅在第 3.1 节迭代记录中保留为历史，不作为当前版本结果。旧证据此前未被篡改，现已被同 commit 重跑结果取代。
 
 ## 1. 接入方式
 
@@ -58,7 +58,7 @@
 
 ## 2. 标准测试样例（所有厂商必须用同一组）
 
-- **作品版本**：`erespin-agent v0.1.0`，代码基准 **commit `ba36a41`**（2026-12-18 修复后）；所有厂商必须使用同一 commit、同一组样例，见第 3.1 节
+- **作品版本**：`erespin-agent v0.1.0`，代码基准 **commit `8de0e43`**（2026-12-18 修复后）；所有厂商必须使用同一 commit、同一组样例，见第 3.1 节
 - **测试样例**：`fixtures/baseline` + 改版诉求「把主控 U1 换成 STM32F103C8T6，保留全部已验证约束」
 - **预期结果**：模型输出合法 ChangePlan（U1 / CH32V203C8T6 → STM32F103C8T6），裁决接受，写入 8 行授权改动（修复前版本为 9 行，因会覆写 `Name` 公式；修复后 `Name` 保持 `={Value}`），两份记录流通过 `lceda-pro format validate`，网表集合与几何零变化，BOM 联动为 `C8734`，`passed=true`，ECO 报告另列出 1 项不阻断的残留旧器件库引用（`partId`）
 - **运行命令**：
@@ -77,20 +77,20 @@ node src/cli.mjs case 4        # 配置后会自动执行真实调用并写入 o
 
 `out/*-report.json` 中的 `llm` 字段会记录 `provider / model / version / latencyMs / usage / simulated`，可直接作为运行记录附件。
 
-## 3. 实测记录表（2026-12-18 在修复后 commit `ba36a41` 上重跑）
+## 3. 实测记录表（2026-12-18 在修复后 commit `8de0e43` 上重跑）
 
 | 厂商 | 模型名称与版本 | 协议 / baseURL | 测试样例 | 预期结果 | 实际结果 | 通过 | 耗时 | 运行命令 | 日期 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 深度求索 DeepSeek | `deepseek-flash` / DeepSeek-V4.1-Flash-1017 | OpenAI 兼容 `https://api.deepseek.com` | 基线工程 + 换主控诉求（第 2 节） | 见第 2 节 | **通过**：`passed=true`、`changeCount=8`；两份记录流 `format validate` 均 `ok=true` / `errorCount=0`；约束锁定 8 行授权改动、0 违规；网表集合与几何零变化；BOM 联动 `C8734`；残留引用 1 项如实暴露 | **是** | 3694 ms | 见第 2 节 | 2026-12-18（commit `ba36a41`） |
-| 月之暗面 Kimi | `kimi-k3` | OpenAI 兼容 `https://api.moonshot.cn/v1` | 同上（同一组样例） | 见第 2 节 | **通过**：`passed=true`、`changeCount=8`；`format validate` 0 error；锁定 0 违规、网表零变化、BOM 联动 `C8734`；残留引用 1 项如实暴露 | **是** | 8765 ms | 同上，另设 `ERESPIN_TEMPERATURE=1`（该模型强制要求） | 2026-12-18（commit `ba36a41`） |
-| 阿里云通义千问 | `qwen3.8-max` | OpenAI 兼容 `https://dashscope.aliyuncs.com/compatible-mode/v1` | 同上（同一组样例） | 见第 2 节 | **通过**：`passed=true`、`changeCount=8`；`format validate` 0 error；锁定 0 违规、网表零变化、BOM 联动 `C8734`；残留引用 1 项如实暴露 | **是** | 20695 ms | 同上 | 2026-12-18（commit `ba36a41`） |
+| 深度求索 DeepSeek | `deepseek-flash` / DeepSeek-V4.1-Flash-1017 | OpenAI 兼容 `https://api.deepseek.com` | 基线工程 + 换主控诉求（第 2 节） | 见第 2 节 | **通过**：`passed=true`、`changeCount=8`；两份记录流 `format validate` 均 `ok=true` / `errorCount=0`；约束锁定 8 行授权改动、0 违规；网表集合与几何零变化；BOM 联动 `C8734`；残留引用 1 项如实暴露 | **是** | 4161 ms | 见第 2 节 | 2026-12-18（commit `8de0e43`） |
+| 月之暗面 Kimi | `kimi-k3` | OpenAI 兼容 `https://api.moonshot.cn/v1` | 同上（同一组样例） | 见第 2 节 | **通过**：`passed=true`、`changeCount=8`；`format validate` 0 error；锁定 0 违规、网表零变化、BOM 联动 `C8734`；残留引用 1 项如实暴露 | **是** | 8039 ms | 同上，另设 `ERESPIN_TEMPERATURE=1`（该模型强制要求） | 2026-12-18（commit `8de0e43`） |
+| 阿里云通义千问 | `qwen3.8-max` | OpenAI 兼容 `https://dashscope.aliyuncs.com/compatible-mode/v1` | 同上（同一组样例） | 见第 2 节 | **通过**：`passed=true`、`changeCount=8`；`format validate` 0 error；锁定 0 违规、网表零变化、BOM 联动 `C8734`；残留引用 1 项如实暴露 | **是** | 21046 ms | 同上 | 2026-12-18（commit `8de0e43`） |
 |  |  |  |  |  |  |  |  |  |  |
 
-> 三家通过厂商均为真实 API 调用，`llm.simulated=false`，`llm` 字段记录 provider / model / version / latencyMs / usage；全部基于**同一 commit `ba36a41`、同一组测试样例（第 2 节）**。运行证据归档于 `docs/evidence/multi-model/`：`compat-deepseek.json`、`compat-kimi.json`、`compat-qwen.json`（各含 `passed=true`、`changeCount=8`、verification 全通过）与对应 `.md` ECO 报告，已全部替换为 2026-12-18 重跑结果。`case 4` 真实调用另见 `out/model-run.json`。
+> 三家通过厂商均为真实 API 调用，`llm.simulated=false`，`llm` 字段记录 provider / model / version / latencyMs / usage；全部基于**同一 commit `8de0e43`、同一组测试样例（第 2 节）**。运行证据归档于 `docs/evidence/multi-model/`：`compat-deepseek.json`、`compat-kimi.json`、`compat-qwen.json`（各含 `passed=true`、`changeCount=8`、verification 全通过）与对应 `.md` ECO 报告，已全部替换为 2026-12-18 重跑结果。`case 4` 真实调用另见 `out/model-run.json`。
 >
-> 为兼容 Kimi 强制 `temperature=1`，本 commit 新增可选环境变量 `ERESPIN_TEMPERATURE`（默认仍为 0，DeepSeek 等既有厂商行为不变）。这是**模型请求参数适配**，不是测试样例或验收标准变更——三家的输入工程、改版诉求、预期结果、裁决严格性完全一致。
+> 为兼容 Kimi 强制 `temperature=1`，接入层提供可选环境变量 `ERESPIN_TEMPERATURE`（默认仍为 0，DeepSeek 等既有厂商行为不变）。这是**模型请求参数适配**，不是测试样例或验收标准变更——三家的输入工程、改版诉求、预期结果、裁决严格性完全一致。提交 `8de0e43` 修正了 `llm.temperature` 记录字段，使其与实际请求参数一致（此前 Kimi 记录误显示为 0），每家 `compat-*.json` 的 `llm.temperature` 现在分别为 DeepSeek 0 / Kimi 1 / 通义千问 0。
 >
-> **当前实测通过厂商数 = 3**（DeepSeek、Kimi、通义千问），全部基于修复后最新 commit `ba36a41` 重跑；此前修复前 `c15f495` 的旧记录（`changeCount=9`）已由本次重跑取代，仅在第 3.1 节迭代史中体现。
+> **当前实测通过厂商数 = 3**（DeepSeek、Kimi、通义千问），全部基于修复后最新 commit `8de0e43` 重跑；此前修复前 `c15f495` 的旧记录（`changeCount=9`）已由本次重跑取代，仅在第 3.1 节迭代史中体现。
 
 ### 3.1 达成通过前的真实迭代（测试样例与预期结果全程未改）
 
@@ -118,8 +118,8 @@ node src/cli.mjs case 4        # 配置后会自动执行真实调用并写入 o
 
 ## 5. 当前状态
 
-- 代码层：多厂商接入、Schema 校验、输出规范化、JSON 解析纠错、模型侧异常留证均已实现；录制回放路径（`case 4`）与本地 mock 协议自检均通过。2026-12-18 修复提交后，在最新 commit `ba36a41` 上以真实模式重跑 `npm test`，4 个案例全部通过（`lceda-pro format validate` 真实调用）。
-- **真实厂商实测：已通过 3 家**——DeepSeek `deepseek-flash`、月之暗面 Kimi `kimi-k3`、阿里云通义千问 `qwen3.8-max`，均使用参赛者凭据、`simulated=false`，在**同一 commit `ba36a41`、同一组测试样例**上跑通完整闭环（2026-12-18 修复后重跑，`changeCount=8`），详见第 3 节与 `docs/evidence/multi-model/`。**「至少一家厂商实测通过」的硬性门槛已达成**，实测通过厂商数为 3。其余计划厂商取得可用网络与凭据后可继续按同一版本扩充。
+- 代码层：多厂商接入、Schema 校验、输出规范化、JSON 解析纠错、模型侧异常留证均已实现；录制回放路径（`case 4`）与本地 mock 协议自检均通过。2026-12-18 修复提交后，在最新 commit `8de0e43` 上以真实模式重跑 `npm test`，4 个案例全部通过（`lceda-pro format validate` 真实调用）。
+- **真实厂商实测：已通过 3 家**——DeepSeek `deepseek-flash`、月之暗面 Kimi `kimi-k3`、阿里云通义千问 `qwen3.8-max`，均使用参赛者凭据、`simulated=false`，在**同一 commit `8de0e43`、同一组测试样例**上跑通完整闭环（2026-12-18 修复后重跑，`changeCount=8`），详见第 3 节与 `docs/evidence/multi-model/`。**「至少一家厂商实测通过」的硬性门槛已达成**，实测通过厂商数为 3。其余计划厂商取得可用网络与凭据后可继续按同一版本扩充。
 - 报名立项表已按第 1.1 节填报「计划接入的全球模型厂商」计划清单；该清单仅为计划，提交作品时以本文件第 3 节的实测通过数为准，未通过或未取得凭据的厂商不计入。
 - 协议链路自检（2026-12-09，本地 mock 端点，**不是真实厂商实测、不计入厂商数**）：`ERESPIN_BASE_URL` 不带 `/v1` 时正确请求 `/chat/completions`，Bearer 认证头正确，带 ` ```json ` 围栏的响应能被 `extractJson` 解析且 ChangePlan 校验通过，`llm.simulated=false`。此项仅排除协议层问题，不能替代 DeepSeek 真实 API 实测。
 - 凭据安全：参赛者曾把 Key 误填进 `.env.example`（该文件未被忽略）。已搬入 `.env` 并清空模板，复核暂存文件与该文件历史（`model-compat.md` 自述）均不含密钥；建议该 Key 若曾外发过则在 DeepSeek 后台轮换。
