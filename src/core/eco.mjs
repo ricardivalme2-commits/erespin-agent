@@ -18,16 +18,19 @@ export function applyAdjudicated(files, adjudication) {
     if (!compRec || compRec.shell.type !== 'COMPONENT') throw new Error(`${rep.path}:${rep.lineNo} 不是 COMPONENT`);
     const attrs = { ...(compRec.payload.attrs ?? {}) };
     attrs.DeviceName = rep.to;
-    if (attrs.SymbolName) attrs.SymbolName = rep.to;
-    if (attrs.FootprintName && rep.target.footprint) attrs.FootprintName = rep.target.footprint;
+    // SymbolName 在真实工程里通常是符号库引用名，不等于器件型号；只有它原本就等于旧型号时才同步改名，避免误改符号库引用。
+    if (attrs.SymbolName === rep.from) attrs.SymbolName = rep.to;
+    if (attrs.FootprintName && rep.target.footprint && attrs.FootprintName !== rep.target.footprint) {
+      attrs.FootprintName = rep.target.footprint;
+    }
     log(rep.path, markDirty(file, rep.lineNo, { attrs }, `换型 ${rep.from} -> ${rep.to}`), 'schematic-component', rep.reason || '主控/器件换型');
 
+    // 只同步确定性的 BOM 属性；Name 往往是 "={Value}" 这类动态公式，不能覆写成硬编码型号。
     const attrValues = {
       'Manufacturer Part': rep.target.manufacturerPart,
       'Supplier Part': rep.target.supplierPart,
       Value: rep.target.value,
       DeviceName: rep.to,
-      Name: rep.to,
     };
     for (const lineNo of rep.attrLineNos) {
       const rec = file.records.find((r) => r.lineNo === lineNo);
@@ -65,10 +68,8 @@ function applyPcbSide(files, rep, adjudication, changeLog, log) {
             try {
               const obj = JSON.parse(attrs.DeviceName);
               obj.name = rep.to;
-              const before = attrs.DeviceName;
               attrs.DeviceName = JSON.stringify(obj);
               log(path, markDirty(file, rec.lineNo, { attrs }, 'PCB 器件名与原理图联动'), 'pcb-component', '三端联动');
-              void before;
             } catch {
               /* 非标准 DeviceName 结构时跳过，不猜测格式 */
             }
@@ -82,21 +83,19 @@ function applyPcbSide(files, rep, adjudication, changeLog, log) {
             log(path, markDirty(file, rec.lineNo, { value: next }, `PCB 属性 ${rec.payload.key} 联动`), 'pcb-attr', rec.payload.key);
           }
         }
-        if (rec.shell.type === 'PAD_NET' && remaps.length) {
+        if (rec.shell.type === 'PAD_NET' && remaps.length && matchedId) {
           let parts;
           try { parts = JSON.parse(rec.shell.id); } catch { continue; }
           if (!Array.isArray(parts) || parts[0] !== 'PAD_NET') continue;
+          // PAD_NET 的 shell.id 结构为 ["PAD_NET", componentId, padNo, ...]：必须同时校验归属器件，避免误改同编号焊盘的其他器件。
+          if (String(parts[1]) !== String(matchedId)) continue;
           const hit = remaps.find((m) => String(m.fromPad) === String(parts[2]));
           if (!hit) continue;
           const before = rec.shell.id;
           parts[2] = String(hit.toPad);
           rec.shell = { ...rec.shell, id: JSON.stringify(parts) };
           rec.dirty = true;
-          changeLog.push({
-            path, lineNo: rec.lineNo, kind: 'pcb-pad-remap',
-            before, after: rec.shell.id,
-            reason: `信号 ${hit.signal} 焊盘 ${hit.fromPad} -> ${hit.toPad}`,
-          });
+          log(path, { lineNo: rec.lineNo, before, after: rec.shell.id }, 'pcb-pad-remap', `信号 ${hit.signal} 焊盘 ${hit.fromPad} -> ${hit.toPad}`);
         }
       }
     }

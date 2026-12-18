@@ -50,14 +50,19 @@ export function parseRecordStream(text, path = '<memory>') {
   return records;
 }
 
-/** 只重新序列化被修改过的行；未改动的行原样保留，保证 git diff 只显示真实改动。 */
+/**
+ * 只重新序列化被修改过的行；未改动的行原样返回（含原始行尾 \r），
+ * 保证 git diff 只显示真实改动、CRLF 文件不会被整份改写为 LF。
+ */
 export function serializeRecord(rec) {
-  if (!rec.dirty) return (rec.raw.endsWith('\r') ? rec.raw.slice(0, -1) : rec.raw);
-  return `${JSON.stringify(rec.shell)}||${JSON.stringify(rec.payload)}|`;
+  if (!rec.dirty) return rec.raw;
+  const eol = rec.raw.endsWith('\r') ? '\r' : '';
+  return `${JSON.stringify(rec.shell)}||${JSON.stringify(rec.payload)}|${eol}`;
 }
 
-export function serializeRecordStream(records) {
-  return `${records.map(serializeRecord).join('\n')}\n`;
+export function serializeRecordStream(records, options = {}) {
+  const trailingNewline = options.trailingNewline !== false;
+  return `${records.map(serializeRecord).join('\n')}${trailingNewline ? '\n' : ''}`;
 }
 
 /** 一个 .esch2 文件内可含多份文档，每份以 DOCHEAD 开头。 */
@@ -96,12 +101,12 @@ export function scanProject(root) {
   return walk(root, root, []).sort();
 }
 
-/** 返回 Map<relativePath, { text, records }>；调用方直接当 Map 使用。 */
+/** 返回 Map<relativePath, { text, records, trailingNewline }>；调用方直接当 Map 使用。 */
 export function loadProject(root) {
   const files = new Map();
   for (const rel of scanProject(root)) {
     const text = readFileSync(join(root, rel), 'utf8');
-    files.set(rel, { text, records: parseRecordStream(text, rel) });
+    files.set(rel, { text, records: parseRecordStream(text, rel), trailingNewline: text.endsWith('\n') });
   }
   if (files.size === 0) throw new Error(`${root} 下没有找到 .esch2 / .epcb2 / .epan2 记录流`);
   return files;
@@ -111,7 +116,7 @@ export function writeProject(targetRoot, files) {
   for (const [rel, file] of files) {
     const dest = join(targetRoot, rel);
     mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, serializeRecordStream(file.records), 'utf8');
+    writeFileSync(dest, serializeRecordStream(file.records, { trailingNewline: file.trailingNewline }), 'utf8');
   }
 }
 
