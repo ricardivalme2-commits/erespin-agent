@@ -34,13 +34,22 @@ export function adjudicate(plan, graph, profiles) {
   const adjudicated = { replacements: [], pinRemap: [], recompute: [], preserve: plan.preserve ?? [] };
 
   if (!plan || !Array.isArray(plan.replacements) || plan.replacements.length === 0) {
-    return { accepted: false, reasons: ['ChangePlan 缺少 replacements'], adjudicated, pinMap: [], warnings };
+    return { accepted: false, reasons: ['ChangePlan 未包含任何可执行的 replacements（模型未给出档案内可行方案），已拒绝'], adjudicated, pinMap: [], warnings };
   }
   if (plan.regenerateProject === true || plan.strategy === 'full-regenerate' || plan.rewriteAll === true) {
     reasons.push('ChangePlan 要求整板重新生成；本工具只允许记录级精准增量改版');
   }
+  if (Array.isArray(plan.pinRemap) && plan.pinRemap.length) {
+    warnings.push('模型给出的 pinRemap 已忽略：焊盘重映射只信任离线器件档案的确定性裁决');
+  }
+  const seenDesignators = new Set();
 
   for (const r of plan.replacements) {
+    if (seenDesignators.has(r.designator)) {
+      reasons.push(`位号 ${r.designator} 在 replacements 中重复出现，拒绝相互冲突的多条改版`);
+      continue;
+    }
+    seenDesignators.add(r.designator);
     const matches = [...graph.components.values()].filter((c) => c.designator === r.designator && c.domain === 'sch');
     if (matches.length !== 1) {
       reasons.push(`位号 ${r.designator} 在原理图中匹配到 ${matches.length} 个器件，拒绝模糊改版`);

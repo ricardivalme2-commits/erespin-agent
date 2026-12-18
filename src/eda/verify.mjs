@@ -20,6 +20,32 @@ function checkBom(afterGraph, adjudication) {
 }
 
 /**
+ * 残留旧器件引用检查（不阻断，仅如实提示）：
+ * 工具目前只改记录级元数据，不改器件库文档（partId / Symbol / Device 引用 UUID）。
+ * 这类残留无法被 format validate 发现（官方校验对单文档返回 REF_UNVERIFIABLE），必须在报告中显式暴露。
+ */
+function checkResidualReferences(afterGraph, adjudication) {
+  const items = [];
+  for (const rep of adjudication?.replacements ?? []) {
+    for (const comp of afterGraph.components.values()) {
+      if (comp.designator !== rep.designator) continue;
+      for (const field of ['partId', 'symbol', 'device']) {
+        const val = comp[field];
+        if (typeof val === 'string' && val.includes(rep.from)) {
+          items.push({ designator: rep.designator, domain: comp.domain, field, value: val, targetDevice: rep.to });
+        }
+      }
+    }
+  }
+  return {
+    passed: items.length === 0,
+    blocking: false,
+    items,
+    note: '仅元数据改名：器件库引用（partId / Symbol / Device UUID）未随换型更新，需在嘉立创EDA中重新绑定目标器件库并执行 ERC/DRC；本检查不阻断写入。',
+  };
+}
+
+/**
  * 闭环复验四件事，任何一件不过都不算完成改版：
  *  1. 官方 format validate 校验改版后的每一份记录流；
  *  2. 约束锁定：所有改动都必须在 ECO 授权清单里；
@@ -52,7 +78,8 @@ export function verifyProject({ root, beforeGraph, locks, changeLog, adjudicatio
     removedNets: diff.removedNets,
   };
   const bomCheck = checkBom(afterGraph, adjudication);
+  const residualReferenceCheck = checkResidualReferences(afterGraph, adjudication);
   const cliOk = cliValidation.every((x) => x.ok || x.skipped);
   const passed = cliOk && lockCheck.passed && netlistCheck.passed && bomCheck.passed;
-  return { passed, mode: offline ? 'offline' : 'live', cliValidation, lockCheck, netlistCheck, bomCheck, semanticDiff: diff, afterGraph };
+  return { passed, mode: offline ? 'offline' : 'live', cliValidation, lockCheck, netlistCheck, bomCheck, residualReferenceCheck, semanticDiff: diff, afterGraph };
 }

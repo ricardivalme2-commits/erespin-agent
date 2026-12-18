@@ -23,10 +23,14 @@ export function validateChangePlan(plan, graph) {
   }
   if (plan.strategy && String(plan.strategy).includes('regenerat')) errors.push('strategy 含整板重新生成语义');
   if (typeof plan.intent !== 'string' || !plan.intent.trim()) errors.push('缺少 intent（改版意图）');
-  if (!Array.isArray(plan.replacements) || plan.replacements.length === 0) {
-    errors.push('replacements 必须是非空数组');
+  if (!Array.isArray(plan.replacements)) {
+    errors.push('replacements 必须是数组');
+  } else if (plan.replacements.length === 0) {
+    // 与提示词一致：模型找不到可行方案时允许输出空数组，由裁决层给出「未提出可执行方案」的明确拒绝，而不是判 Schema 失败。
+    warnings.push('replacements 为空：视为模型主动放弃改版，交由裁决层拒绝');
   } else {
     const known = new Set([...graph.components.values()].filter((c) => c.domain === 'sch').map((c) => c.designator));
+    const seen = new Set();
     plan.replacements.forEach((r, i) => {
       if (!r || typeof r !== 'object') { errors.push(`replacements[${i}] 不是对象`); return; }
       for (const k of ['from', 'to']) {
@@ -40,6 +44,10 @@ export function validateChangePlan(plan, graph) {
         if (typeof r[k] !== 'string' || !r[k].trim()) errors.push(`replacements[${i}].${k} 必须是非空字符串`);
       }
       if (r.designator && !known.has(r.designator)) errors.push(`replacements[${i}].designator=${r.designator} 不在工程位号集合中`);
+      if (r.designator) {
+        if (seen.has(r.designator)) errors.push(`replacements[${i}].designator=${r.designator} 重复出现，拒绝相互冲突的多条改版`);
+        seen.add(r.designator);
+      }
       if (r.coordinates || r.route || r.placement) warnings.push(`replacements[${i}] 含布局/布线建议，将被内核忽略`);
     });
   }

@@ -79,12 +79,23 @@ export function renderEcoMarkdown(report) {
   const v = report.verification;
   if (!v) L.push('_未执行_');
   else {
-    L.push(`- 官方 \`lceda-pro format validate\`：${v.cliValidation?.length ?? 0} 个记录流文件，${v.cliValidation?.every((x) => x.ok) ? '全部通过' : '存在失败'}`);
+    const cli = v.cliValidation ?? [];
+    const allOk = cli.length > 0 && cli.every((x) => x.ok);
+    const skippedCount = cli.filter((x) => x.skipped).length;
+    const okOrSkipped = cli.every((x) => x.ok || x.skipped);
+    const cliSummary = allOk ? '全部通过' : (okOrSkipped && skippedCount > 0 ? `通过（${skippedCount} 个 SKIPPED）` : '存在失败');
+    L.push(`- 官方 \`lceda-pro format validate\`：${cli.length} 个记录流文件，${cliSummary}（mode=${v.mode ?? '-'}；该校验只验证单文档格式，不交叉验证器件库引用）`);
     L.push(`- 约束锁定断言：${v.lockCheck?.passed ? '通过' : '未通过'}（${v.lockCheck?.changedLines.length ?? 0} 行授权改动，${v.lockCheck?.violations.length ?? 0} 条违规）`);
     L.push(`- 网表保留检查：${v.netlistCheck?.passed ? '通过' : '未通过'}（新增 ${v.netlistCheck?.addedNets.length ?? 0} / 丢失 ${v.netlistCheck?.removedNets.length ?? 0}）`);
     L.push(`- BOM 一致性：${v.bomCheck?.passed ? '通过' : '未通过'}`);
     if (v.lockCheck?.violations?.length) {
       for (const x of v.lockCheck.violations) L.push(`  - ❌ ${x.code}: ${x.message}`);
+    }
+    if (v.residualReferenceCheck) {
+      L.push(`- 残留旧器件引用检查（不阻断）：${v.residualReferenceCheck.passed ? '无残留' : `${v.residualReferenceCheck.items.length} 项残留`}——${v.residualReferenceCheck.note}`);
+      for (const it of v.residualReferenceCheck.items.slice(0, 5)) {
+        L.push(`  - ${it.designator}（${it.domain}）的 ${it.field} 仍指向旧器件：\`${it.value}\``);
+      }
     }
   }
   L.push('');

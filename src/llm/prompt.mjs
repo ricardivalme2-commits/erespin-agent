@@ -9,6 +9,7 @@ export const SYSTEM_PROMPT = `你是嘉立创EDA专业版工程的「改版规�
 6. 每个 replacement 的 from 必须与工程摘要中该器件的 device 完全一致，否则输出空 replacements。
 7. from / to 必须是纯型号字符串（例如 "CH32V203C8T6"），不得填对象、JSON 字符串、位号、坐标或带引号的器件描述；工程摘要中的 device 已统一为纯型号。
 8. recompute 只能输出空数组 []，或含 designator / key / formula 的完整对象条目；不得填自然语言说明，内核不会执行文字建议。
+9. 同一 designator 只能出现一次；pinRemap 保留为空数组 []，焊盘重映射由确定性档案裁决，不采纳模型给出的焊盘号。
 
 输出结构（字段不得增减）：
 {
@@ -34,7 +35,7 @@ export function buildUserPrompt(request, projectSummary, profiles) {
     project: projectSummary,
     availableDevices: catalog,
     verifiedSubstitutions: substitutions,
-    reminder: '只输出 JSON；禁止整板重新生成；档案外型号不得使用。',
+    reminder: '只输出 JSON；禁止整板重新生成；档案外型号不得使用；同一 designator 只能出现一次；pinRemap 留空数组。',
   }, null, 2);
 }
 

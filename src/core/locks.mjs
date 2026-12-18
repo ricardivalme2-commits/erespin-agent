@@ -35,6 +35,12 @@ export function assertLocks(beforeGraph, afterGraph, locks, afterFiles, changeLo
   const authorized = new Set(changeLog.map((c) => `${c.path}:${c.lineNo}`));
   const changedLines = [];
 
+  for (const path of Object.keys(locks.lineHashes)) {
+    if (!afterFiles.has(path)) {
+      violations.push({ code: 'FILE_MISSING', message: `基线中的记录流文件 ${path} 在改版结果中缺失` });
+    }
+  }
+
   for (const [path, file] of afterFiles) {
     const baseline = locks.lineHashes[path];
     if (!baseline) {

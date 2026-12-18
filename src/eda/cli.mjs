@@ -21,7 +21,7 @@ export function runCliRaw(args, options = {}) {
 /** CLI 的所有命令都返回统一 JSON 信封；stdout 里可能夹带 Electron 日志，需挑出 JSON 行。 */
 export function runCli(args, options = {}) {
   const raw = runCliRaw(args, options);
-  const line = raw.stdout.split(/\r?\n/).find((l) => l.trim().startsWith('{"ok"'));
+  const line = raw.stdout.split(/\r?\n/).find((l) => /^\s*\{\s*"ok"\s*:/.test(l));
   if (!line) {
     return { ok: false, error: { code: raw.code ?? 'NO_JSON_ENVELOPE', message: `${raw.stdout.slice(0, 300)} ${raw.stderr.slice(0, 300)}`.trim() } };
   }
@@ -44,6 +44,7 @@ export function cliVersion() {
 /**
  * 官方格式校验器：写盘前/改版后的强制门禁。
  * 注意顶层 ok 只代表命令执行成功，value.ok 才是格式校验结论。
+ * 该校验只验证单文档格式；缺少 SYMBOL/FOOTPRINT/DEVICE 库文档时对库引用返回 REF_UNVERIFIABLE（info），不校验库引用语义一致性。
  */
 export function formatValidate(filePath, options = {}) {
   const abs = resolve(filePath);
