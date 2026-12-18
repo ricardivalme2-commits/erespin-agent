@@ -10,7 +10,7 @@
 
 ### 30 秒看懂（不想读全文，看这里就够了）
 
-![改版前后对比：U1 换型，授权改动逐行登记，四维复验全通过](docs/assets/before-after.svg)
+![改版前后对比：U1 换型，授权改动逐行登记，五维复验全通过](docs/assets/before-after.svg)
 
 **它解决什么**：硬件改版时（换主控、断供替代、降本换型），已经验证过的板框、叠层、网络、布线、BOM 都不能丢。ReSpin 只改该改的几行，其他一个字节不动，并逐文件调用嘉立创官方格式校验器（只校验单文档格式；器件库引用一致性仍需人工复核，见第 10 节）。
 
@@ -21,9 +21,9 @@
 - ▶️ **本地自动演示**：`node tools/demo-server.mjs` 后打开 `http://127.0.0.1:8787/docs/auto-demo.html`（逐条真实执行命令，约 3:50）
 - 🧪 **动手复现**：本文第 4 节，`npm test` 零配置跑通 4 个案例
 
-> **2026-12-18 硬化修订（请先读）**：针对代码审查发现的“复验语义偏弱”问题，本次已补齐：① 闭环复验新增 `padRemapCheck`，裁决要求的每处 PAD_NET 重映射必须恰好落实一次；② 网表保留升级为完整「器件—焊盘—网络」映射比对，不再只比较网络名集合；③ BOM 校验覆盖原理图与 PCB 双端（型号 / 厂商料号 / 立创编号 / 值），PCB 位号缺失或重复即复验失败回滚；④ 残留引用检查改为与基线对比，能识别 UUID 形式的 `Symbol` / `Device` 残留（案例 2 实测列出 3 项：`partId` / `symbol` / `device`，仍不阻断）；⑤ 约束锁定增加字段级校验，实际写入必须与 ECO 登记的 `after` 完全一致；⑥ 事务拒绝输出目录与输入工程相同或互相包含；`--dry-run` 复验通过返回 `passed=true` 且退出码 0；修正默认输出路径；⑦ 演示服务端 / 提词器 / 分镜脚本同步为 8 行与 GD32 零重映射口径，并为本地演示服务增加 Host/Origin 校验与随机访问令牌；⑧ 真实模型调用失败现在会留证并使案例 4 失败。本机已执行 `npm test`：4 个案例全部 PASS（官方 `format validate` 真实调用；未配置模型 Key，真实模型调用跳过），并新增完整网表错接、UUID 残留、dry-run、目录防护、PCB 位号缺失、PAD_NET 漏改等回归断言。此前 `8de0e43` 上的真实模型与真实模式证据保留在 `docs/evidence/`，对应提交早于本次硬化修订；取得 API Key 与本机 EDA 客户端后建议在最新提交上重跑并更新证据。
+> **2026-12-18 硬化修订（请先读）**：针对代码审查发现的“复验语义偏弱”问题，本次已补齐：① 闭环复验新增 `padRemapCheck`，裁决要求的每处 PAD_NET 重映射必须恰好落实一次；② 网表保留升级为完整「器件—焊盘—网络」映射比对，不再只比较网络名集合；③ BOM 校验覆盖原理图与 PCB 双端（型号 / 厂商料号 / 立创编号 / 值），PCB 位号缺失或重复即复验失败回滚；④ 残留引用检查改为与基线对比，能识别 UUID 形式的 `Symbol` / `Device` 残留（案例 2 实测列出 3 项：`partId` / `symbol` / `device`，仍不阻断）；⑤ 约束锁定增加字段级校验，实际写入必须与 ECO 登记的 `after` 完全一致；⑥ 事务拒绝输出目录与输入工程相同或互相包含；`--dry-run` 复验通过返回 `passed=true` 且退出码 0；修正默认输出路径；⑦ 演示服务端 / 提词器 / 分镜脚本同步为 8 行与 GD32 零重映射口径，并为本地演示服务增加 Host/Origin 校验与随机访问令牌；⑧ 真实模型调用失败现在会留证并使案例 4 失败。硬化后在最新 commit `5f7d3a4` 上本机以真实模式执行 `npm test`：4 个案例全部 PASS（官方 `format validate` 真实调用，案例 4 真实模型调用通过），并新增完整网表错接、UUID 残留、dry-run、目录防护、PCB 位号缺失、PAD_NET 漏改等回归断言；DeepSeek、Kimi、通义千问三家也在同一 commit `5f7d3a4` 上重跑通过（`simulated=false`、`changeCount=8`、残留引用 3 项如实暴露），`docs/evidence/` 已替换为最新证据。
 
-> **2026-12-18 前次修订记录**：本次提交修复了代码审查发现的问题，包括：换型时不再覆写 BOM 的 `Name` 公式（`={Value}` 保留，授权改动由 9 行变为 8 行）、`PAD_NET` 重映射同时校验归属器件、CRLF/无末行换行保持原始字节、空提议与重复位号的处理统一、纠错重试保留首次调用记录、离线复验报告不再把 SKIPPED 写成失败、更正器件档案（GD32F103C8T6 与 STM32F103C8T6 引脚一致；XC6206P332MR 为 SOT-23-3L 且移除不成立的替代关系），并在复验报告中新增**不阻断**的旧器件库引用残留检查。**修复后已在 commit `8de0e43` 上重新执行真实模式验证并更新证据**：`npm test` 4 个案例全部 PASS（`out/case02-ECO.md` 当时显示 8 行授权改动、0 违规、残留旧器件库引用 1 项如实暴露；硬化后残留检查口径为 3 项）；DeepSeek、Kimi、通义千问三家在同一 commit、同一组样例上真实调用全部通过（`simulated=false`、`changeCount=8`），证据已更新至 `docs/evidence/`。2026-12-11 发布的演示视频录制于修复前版本（画面中为 9 行、GD32 重映射旧口径），脚本与已发布视频保留原样并在 `docs/verification-log.md` 顶部如实标注；静态速览页与对比图已按修复后口径更新。其中 `8de0e43` 在 `ba36a41` 之上仅额外修正 `llm.temperature` 记录字段（Kimi 实际请求参数为 1、旧记录误写为回退值 0），不改变请求参数与任何写入结果；三家已在 `8de0e43` 上按同一版本重跑并更新证据。详见 `docs/verification-log.md` 顶部修复记录。
+> **2026-12-18 前次修订记录**：本次提交修复了代码审查发现的问题，包括：换型时不再覆写 BOM 的 `Name` 公式（`={Value}` 保留，授权改动由 9 行变为 8 行）、`PAD_NET` 重映射同时校验归属器件、CRLF/无末行换行保持原始字节、空提议与重复位号的处理统一、纠错重试保留首次调用记录、离线复验报告不再把 SKIPPED 写成失败、更正器件档案（GD32F103C8T6 与 STM32F103C8T6 引脚一致；XC6206P332MR 为 SOT-23-3L 且移除不成立的替代关系），并在复验报告中新增**不阻断**的旧器件库引用残留检查。**修复后曾在 commit `8de0e43` 上重新执行真实模式验证并更新证据（历史记录，该版本证据已被 `5f7d3a4` 重跑结果取代）**：`npm test` 4 个案例全部 PASS（`out/case02-ECO.md` 当时显示 8 行授权改动、0 违规、残留旧器件库引用 1 项如实暴露；硬化后残留检查口径为 3 项）；DeepSeek、Kimi、通义千问三家在同一 commit、同一组样例上真实调用全部通过（`simulated=false`、`changeCount=8`），该版本证据已由 `5f7d3a4` 重跑结果取代。2026-12-11 发布的演示视频录制于修复前版本（画面中为 9 行、GD32 重映射旧口径），脚本与已发布视频保留原样并在 `docs/verification-log.md` 顶部如实标注；静态速览页与对比图已按修复后口径更新。其中 `8de0e43` 在 `ba36a41` 之上仅额外修正 `llm.temperature` 记录字段（Kimi 实际请求参数为 1、旧记录误写为回退值 0），不改变请求参数与任何写入结果；三家已在 `8de0e43` 上按同一版本重跑并更新证据。详见 `docs/verification-log.md` 顶部修复记录。
 
 ---
 
@@ -93,7 +93,7 @@ npm test                     # 运行 4 个测试案例
 
 - **复现门槛最低**：评委只需 Node 20+，不用 `npm install`、不用 Python/pip、不用虚拟环境。`dependencies` 为空意味着没有版本漂移与供应链风险，克隆后可直接运行。
 - **核心逻辑本身就是确定性的**：记录流解析、语义图构建、约束裁决、事务写入、官方 CLI 调用都只用 Node 标准库（`fs` / `child_process` / `fetch`）。模型只负责提议 `ChangePlan`，经 OpenAI Chat Completions 或 Anthropic 协议接入，协议与实现语言无关——换厂商只需改 `ERESPIN_BASE_URL` 与 `ERESPIN_MODEL`。
-- **不变量更容易保证**：未改动行字节级不变、事务回滚、四维复验都在同一套代码路径完成，没有跨语言边界与序列化损耗，边界条件更可控。
+- **不变量更容易保证**：未改动行字节级不变、事务回滚、五维复验都在同一套代码路径完成，没有跨语言边界与序列化损耗，边界条件更可控。
 - **与赛事评分口径一致**：赛事考察真实 EDA 接入、可运行案例、模型实测与验证证据，不以代码语言数量计分。
 
 ## 4. 运行命令
@@ -134,14 +134,14 @@ npm test
 | 3 · 幻觉拦截与事务回滚 | `node src/cli.mjs case 3` | 虚构型号在裁决层被拒、零写入；改动被锁定器件时复验失败并回滚，保留完整失败证据；两种失败下原工程字节不变 |
 | 4 · 引脚重映射与模型接入 | `node src/cli.mjs case 4` | 录制回放跑通模型提议路径并在报告中标注 `simulated`；GD32F103C8T6 与原型 LQFP-48 引脚定义一致，换型为 Pin-to-Pin、0 处焊盘重映射；焊盘重映射机制由**明确标注为测试专用的合成档案** `DEMO_REMAP_MCU` 验证（2 处 PAD_NET 改写 30→42、31→43，按器件限定作用域，完整焊盘映射一致且官方校验通过）；配置真实 API 后自动执行真实调用并写 `out/model-run.json`，**真实调用失败或异常会留证并使案例 4 失败** |
 
-本机实测：本次硬化修订后 `npm test` **4 个案例全部 PASS**（官方 `format validate` 真实调用；未配置模型 Key，真实模型调用跳过）。此前在 commit `8de0e43` 上的真实模式结果（嘉立创EDA专业版 4.1.126.e878aa07、DeepSeek `deepseek-flash` 真实模型调用通过、`changeCount=8`）保留在 `docs/verification-log.md` 与 `docs/evidence/` 作为历史证据；取得 API Key 后建议在最新提交上重跑并更新证据。详见 `docs/verification-log.md` 与 `docs/model-compat.md` 第 3 节。
+本机实测（2026-12-18，最新 commit `5f7d3a4`，嘉立创EDA专业版 4.1.126.e878aa07，真实模式）：**4 个案例全部 PASS**（官方 `format validate` 真实调用；案例 4 真实模型调用通过）；DeepSeek `deepseek-flash` 真实模型调用（`simulated=false`）通过，`changeCount=8`，产出 `out/case04-real-model/` 与 ECO 报告。三家厂商也在同一 commit `5f7d3a4` 上实测全部通过（`passed=true`、`simulated=false`、`changeCount=8`、残留引用 3 项如实暴露）。详见 `docs/verification-log.md` 与 `docs/model-compat.md` 第 3 节。
 
 ## 6. 模型接入与兼容性
 
 - 支持 **OpenAI Chat Completions 兼容协议**（覆盖多数国内外厂商，只需改 `ERESPIN_BASE_URL` / `ERESPIN_MODEL`）、**Anthropic 原生协议**，以及自研框架可走的 `custom`。
 - 凭据只从环境变量读取，不写进提示词、源码或 git 提交。
 - `replay` 提供者与 `fixtures/scenarios/replay-plan.json` **仅用于离线单元自测与 CI**，报告里强制标注 `simulated`，不作为参赛演示的实际运行结果。
-- 赛事要求「至少实测一家厂商，注明模型名称及版本，附测试样例、预期结果及运行命令」。**已完成 3 家实测通过**：DeepSeek `deepseek-flash`（V4.1-Flash-1017）、月之暗面 Kimi `kimi-k3`、阿里云通义千问 `qwen3.8-max`，全部在**同一 commit `8de0e43` + 同一组测试样例**上跑通（`simulated=false`、`changeCount=8`、当时四维复验全通过、残留引用 1 项如实暴露；硬化修订后残留检查口径为 `partId` / `symbol` / `device` 共 3 项），记录表见 `docs/model-compat.md` 第 3 节，原始证据见 `docs/evidence/multi-model/`。少数模型强制固定采样温度时可设置 `ERESPIN_TEMPERATURE`（默认 0，不影响既有厂商）。
+- 赛事要求「至少实测一家厂商，注明模型名称及版本，附测试样例、预期结果及运行命令」。**已完成 3 家实测通过**：DeepSeek `deepseek-flash`（V4.1-Flash-1017）、月之暗面 Kimi `kimi-k3`、阿里云通义千问 `qwen3.8-max`，全部在**同一 commit `5f7d3a4` + 同一组测试样例**上跑通（`simulated=false`、`changeCount=8`、五维复验全通过、残留引用 `partId` / `symbol` / `device` 共 3 项如实暴露），记录表见 `docs/model-compat.md` 第 3 节，原始证据见 `docs/evidence/multi-model/`。少数模型强制固定采样温度时可设置 `ERESPIN_TEMPERATURE`（默认 0，不影响既有厂商）。
 
 ## 7. 提交物自查（对照赛事要求）
 
@@ -163,7 +163,7 @@ npm test
 ## 8. 输出物
 
 - `out/<名称>/`：改版后的完整 `.eprj3` 文件夹工程（原件不被修改）。
-- `out/*-report.json`：结构化 ECO 报告（模型记录、裁决、逐行变更、四维复验结论、残留旧器件引用提示）。
+- `out/*-report.json`：结构化 ECO 报告（模型记录、裁决、逐行变更、五维复验结论、残留旧器件引用提示）。
 - `out/*-ECO.md`：人可读变更报告，含变更清单与复验结果。
 - 记录级改写入保证 `git diff` 只显示真实改动行，便于评审逐行核对。
 
@@ -178,7 +178,7 @@ npm test
    git push
    ```
 
-3. 模型 API Key 已填入本地 `.env`；DeepSeek、Kimi、通义千问三家真实实测记录见 `docs/model-compat.md`（已在最新 commit `8de0e43` 上重跑更新）。若取得其他厂商凭据，可按 `docs/model-compat.md` 第 2 节在同版本上继续扩充。
+3. 模型 API Key 已填入本地 `.env`；DeepSeek、Kimi、通义千问三家真实实测记录见 `docs/model-compat.md`（已在最新 commit `5f7d3a4` 上重跑更新）。若取得其他厂商凭据，可按 `docs/model-compat.md` 第 2 节在同版本上继续扩充。
 4. 演示视频已公开发布：[B 站视频](https://www.bilibili.com/video/BV1g1CxzSER7/)（2026-12-11，时长 3:01）；README 与视频简介/话题均保留 `#嘉立创EDA AI生态热身赛`，评审期请保持公开可访问。分镜与复现方法见 `docs/demo-script.md`。视频录制于修复前版本（画面中为 9 行改动与 GD32 重映射旧口径），修复后的改动与最新实测见顶部修订说明。
 5. **在赛事活动页完成「提交作品」正式提交**——公开发布不等于提交（官方 FAQ 五·09）。按页面指引填写仓库地址、视频链接与项目说明，并确认评审期间仓库与视频持续可访问。逐项核对见 `docs/submission-checklist.md` 第 4 节。
 6. 以上提交状态声明（立项通过、视频发布、活动页提交等）无法由本仓库代码自证，请参赛者本人按赛事页面实际状态自行核对后再对外表述。
