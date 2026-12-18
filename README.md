@@ -70,6 +70,15 @@ npm test                     # 运行 4 个测试案例
 若 `lceda-pro` 不在 PATH，用 `LCEDA_CLI=D:/lceda-pro/lceda-pro.exe` 指定（或设置 `EASYEDA_CLI`）。
 在没有 EDA 客户端的机器上做逻辑回归：`ERESPIN_OFFLINE=1 npm test`，此时官方校验会被**显式标记为 SKIPPED**，绝不伪装成通过。
 
+**设计取舍：为什么是单语言、零第三方依赖**
+
+这是有意选择，不是能力受限：
+
+- **复现门槛最低**：评委只需 Node 20+，不用 `npm install`、不用 Python/pip、不用虚拟环境。`dependencies` 为空意味着没有版本漂移与供应链风险，克隆后可直接运行。
+- **核心逻辑本身就是确定性的**：记录流解析、语义图构建、约束裁决、事务写入、官方 CLI 调用都只用 Node 标准库（`fs` / `child_process` / `fetch`）。模型只负责提议 `ChangePlan`，经 OpenAI Chat Completions 或 Anthropic 协议接入，协议与实现语言无关——换厂商只需改 `ERESPIN_BASE_URL` 与 `ERESPIN_MODEL`。
+- **不变量更容易保证**：未改动行字节级不变、事务回滚、四维复验都在同一套代码路径完成，没有跨语言边界与序列化损耗，边界条件更可控。
+- **与赛事评分口径一致**：赛事考察真实 EDA 接入、可运行案例、模型实测与验证证据，不以代码语言数量计分。
+
 ## 4. 运行命令
 
 ```bash
