@@ -80,18 +80,18 @@
       <div class="check"><b>0 error</b><span>官方 lceda-pro format validate，两份记录流全通过</span></div>
       <div class="check"><b>0 错接</b><span>器件—焊盘—网络完整映射一致；裁决要求的 PAD_NET 重映射逐条恰好落实一次</span></div>
       <div class="check"><b>0 违规</b><span>约束锁定 + 字段级校验，8 行改动全部授权且内容与 ECO 一致</span></div>
-      <div class="check"><b>双端一致</b><span>原理图与 PCB 的型号 / 料号 / 值均与目标器件档案一致</span></div>
+      <div class="check"><b>双端一致</b><span>原理图校验型号 / 厂商料号 / 立创编号 / 值；PCB 端校验型号 / 立创编号 / 值（厂商料号存在时一并校验）</span></div>
       <div class="check"><b>字节不变</b><span>原工程 SHA-256 前后一致，改的是独立新工程</span></div>
     </div>
-    <p class="note">另如实暴露残留旧器件库引用 3 项（<code>U1 partId</code> / <code>symbol</code> / <code>device</code>，按基线对比识别 UUID 形式，不阻断），需在嘉立创EDA中重绑目标器件库并执行 ERC/DRC。</p>
+    <p class="note">另如实暴露残留旧器件库引用 3 项（<code>U1 partId</code> / <code>symbol</code> / <code>device</code>，按基线对比识别 UUID 形式，不阻断），需在嘉立创EDA中重绑目标器件库并执行 ERC/DRC；因此 <code>passed=true</code> 仅代表记录级元数据改版复验通过，非完整换型完成（ECO 标注 <code>scope=metadata-only</code>、<code>libraryRebindRequired=true</code>）。</p>
   </section>
 
   <section>
     <h2>模型真实调用</h2>
     <ul>
       <li>厂商 / 模型：深度求索 DeepSeek <code>deepseek-flash</code></li>
-      <li>真实 API 调用，<code>simulated = false</code>，请求耗时约 2796 ms</li>
-      <li>三家厂商（DeepSeek / Kimi / 通义千问）在同一 commit <code>5f7d3a4</code>、同一组样例上实测通过</li>
+      <li>真实 API 调用，<code>simulated = false</code>，请求耗时约 5151 ms</li>
+      <li>三家厂商（DeepSeek / Kimi / 通义千问）在同一 commit <code>2c9eaae</code>、同一组样例上实测通过</li>
     </ul>
   </section>
 

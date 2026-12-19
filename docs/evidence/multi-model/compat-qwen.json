@@ -2,39 +2,39 @@
   "schema": "erespin-eco-report/1",
   "topic": "#嘉立创EDA AI生态热身赛",
   "request": "把主控 U1 换成 STM32F103C8T6，保留全部已验证约束",
-  "startedAt": "2026-12-18T16:08:10.035Z",
-  "finishedAt": "2026-12-18T16:08:39.588Z",
-  "durationMs": 29553,
+  "startedAt": "2026-12-19T07:27:08.028Z",
+  "finishedAt": "2026-12-19T07:27:24.606Z",
+  "durationMs": 16578,
   "outputDir": "D:\\2026-12-09-10-17-28\\erespin-agent\\out\\compat-qwen",
   "llm": {
     "provider": "openai",
     "model": "qwen3.8-max",
     "version": "qwen3.8-max",
-    "latencyMs": 27145,
+    "latencyMs": 14165,
     "usage": {
-      "prompt_tokens": 2404,
-      "total_tokens": 3426,
-      "completion_tokens": 1022,
+      "prompt_tokens": 2397,
+      "total_tokens": 3079,
+      "completion_tokens": 682,
       "prompt_tokens_details": {
         "cached_tokens": 0,
-        "text_tokens": 2404
+        "text_tokens": 2397
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 640,
-        "text_tokens": 1022
+        "reasoning_tokens": 376,
+        "text_tokens": 682
       }
     },
     "simulated": false,
     "temperature": 0
   },
   "plan": {
-    "intent": "将主控 U1 从 CH32V203C8T6 精准替换为 STM32F103C8T6，保留现有板框、网络、布局和布线约束。",
+    "intent": "将主控 U1 从 CH32V203C8T6 精准替换为 STM32F103C8T6，并保留全部已验证约束",
     "replacements": [
       {
         "designator": "U1",
         "from": "CH32V203C8T6",
         "to": "STM32F103C8T6",
-        "reason": "用户指定更换主控；目标型号在可用器件档案中，且已验证为同封装同引脚分布，可直接换型并保留已验证约束。"
+        "reason": "用户指定更换主控；档案内 STM32F103C8T6 与原 CH32V203C8T6 同为 LQFP-48，且已验证为 pin-to-pin 可直接换型"
       }
     ],
     "pinRemap": [],
@@ -48,10 +48,8 @@
       "designators"
     ],
     "risks": [
-      "需人工复核 STM32F103C8T6 的 LQFP-48 封装、焊盘与现有 LQFP-48_7x7mm_P0.5mm 是否完全一致。",
-      "需人工复核供应商物料编码 C8734 与 BOM、采购型号一致。",
-      "需人工复核 BOOT0、NRST、OSC_IN、OSC_OUT、USB_DM、USB_DP 等外围配置是否满足 STM32F103C8T6 的推荐电路。",
-      "需人工复核电源去耦、上电时序与 3.3V LDO 输出能力是否满足替换后主控需求。"
+      "需人工复核 STM32F103C8T6 的电源、复位、BOOT0、时钟与调试接口网络是否与原设计完全兼容",
+      "需人工确认固件工程、外设配置和启动设置已同步适配 STM32F103C8T6"
     ]
   },
   "adjudication": {
@@ -107,7 +105,7 @@
         "zIndex": 1,
         "yAxisDirection": "up"
       },
-      "reason": "用户指定更换主控；目标型号在可用器件档案中，且已验证为同封装同引脚分布，可直接换型并保留已验证约束。",
+      "reason": "用户指定更换主控；档案内 STM32F103C8T6 与原 CH32V203C8T6 同为 LQFP-48，且已验证为 pin-to-pin 可直接换型",
       "designator": "U1"
     },
     {
@@ -474,7 +472,7 @@
     "changes": [
       {
         "kind": "component-changed",
-        "key": "pcb/Board1.epcb2::U1",
+        "key": "pcb/Board1.epcb2::U1::0000000000000001",
         "designator": "U1",
         "field": "deviceName",
         "from": "{\"name\":\"CH32V203C8T6\",\"source\":\"\",\"uuid\":\"000000000000001e\"}",
@@ -482,7 +480,7 @@
       },
       {
         "kind": "component-changed",
-        "key": "pcb/Board1.epcb2::U1",
+        "key": "pcb/Board1.epcb2::U1::0000000000000001",
         "designator": "U1",
         "field": "value",
         "from": "CH32V203C8T6",
@@ -490,7 +488,7 @@
       },
       {
         "kind": "component-changed",
-        "key": "pcb/Board1.epcb2::U1",
+        "key": "pcb/Board1.epcb2::U1::0000000000000001",
         "designator": "U1",
         "field": "supplierPart",
         "from": "C2977777",
@@ -498,7 +496,7 @@
       },
       {
         "kind": "component-changed",
-        "key": "sch/Main/P1.esch2::U1",
+        "key": "sch/Main/P1.esch2::U1::0000000000000001",
         "designator": "U1",
         "field": "deviceName",
         "from": "CH32V203C8T6",
@@ -506,7 +504,7 @@
       },
       {
         "kind": "component-changed",
-        "key": "sch/Main/P1.esch2::U1",
+        "key": "sch/Main/P1.esch2::U1::0000000000000001",
         "designator": "U1",
         "field": "value",
         "from": "CH32V203C8T6",
@@ -514,7 +512,7 @@
       },
       {
         "kind": "component-changed",
-        "key": "sch/Main/P1.esch2::U1",
+        "key": "sch/Main/P1.esch2::U1::0000000000000001",
         "designator": "U1",
         "field": "manufacturerPart",
         "from": "CH32V203C8T6",
@@ -522,7 +520,7 @@
       },
       {
         "kind": "component-changed",
-        "key": "sch/Main/P1.esch2::U1",
+        "key": "sch/Main/P1.esch2::U1::0000000000000001",
         "designator": "U1",
         "field": "supplierPart",
         "from": "C2977777",
@@ -535,6 +533,9 @@
   },
   "verification": {
     "passed": true,
+    "scope": "metadata-only",
+    "libraryRebindRequired": true,
+    "completionNote": "passed=true 仅表示记录级元数据改版（型号 / 料号 / 值 / 焊盘号）与闭环复验通过；残留旧器件库引用（partId / Symbol / Device）需在嘉立创EDA中人工重绑并执行 ERC/DRC，不代表完整换型已完成。",
     "mode": "live",
     "cliValidation": [
       {
@@ -544,7 +545,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 19,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-5180-1797610117191\\pcb\\Board1.epcb2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-23120-1797665242203\\pcb\\Board1.epcb2",
         "errors": []
       },
       {
@@ -554,7 +555,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 12,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-5180-1797610117191\\sch\\Main\\P1.esch2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-23120-1797665242203\\sch\\Main\\P1.esch2",
         "errors": []
       }
     ],
@@ -601,6 +602,7 @@
     },
     "bomCheck": {
       "passed": true,
+      "scope": "原理图端校验型号/厂商料号/立创编号/值；PCB 端必检型号/立创编号/值，PCB 端存在厂商料号时一并校验（不存在时不伪造或声称已校验该字段）",
       "items": [
         {
           "designator": "U1",
@@ -618,7 +620,13 @@
               "supplierPart": "C8734",
               "value": "STM32F103C8T6"
             },
-            "ok": true
+            "ok": true,
+            "fieldsChecked": [
+              "device",
+              "manufacturerPart",
+              "supplierPart",
+              "value"
+            ]
           },
           "pcb": {
             "count": 1,
@@ -628,7 +636,13 @@
               "supplierPart": "C8734",
               "value": "STM32F103C8T6"
             },
-            "ok": true
+            "ok": true,
+            "fieldsChecked": [
+              "device",
+              "supplierPart",
+              "value"
+            ],
+            "manufacturerPartPresent": false
           },
           "ok": true
         }
@@ -669,7 +683,7 @@
       "changes": [
         {
           "kind": "component-changed",
-          "key": "pcb/Board1.epcb2::U1",
+          "key": "pcb/Board1.epcb2::U1::0000000000000001",
           "designator": "U1",
           "field": "deviceName",
           "from": "{\"name\":\"CH32V203C8T6\",\"source\":\"\",\"uuid\":\"000000000000001e\"}",
@@ -677,7 +691,7 @@
         },
         {
           "kind": "component-changed",
-          "key": "pcb/Board1.epcb2::U1",
+          "key": "pcb/Board1.epcb2::U1::0000000000000001",
           "designator": "U1",
           "field": "value",
           "from": "CH32V203C8T6",
@@ -685,7 +699,7 @@
         },
         {
           "kind": "component-changed",
-          "key": "pcb/Board1.epcb2::U1",
+          "key": "pcb/Board1.epcb2::U1::0000000000000001",
           "designator": "U1",
           "field": "supplierPart",
           "from": "C2977777",
@@ -693,7 +707,7 @@
         },
         {
           "kind": "component-changed",
-          "key": "sch/Main/P1.esch2::U1",
+          "key": "sch/Main/P1.esch2::U1::0000000000000001",
           "designator": "U1",
           "field": "deviceName",
           "from": "CH32V203C8T6",
@@ -701,7 +715,7 @@
         },
         {
           "kind": "component-changed",
-          "key": "sch/Main/P1.esch2::U1",
+          "key": "sch/Main/P1.esch2::U1::0000000000000001",
           "designator": "U1",
           "field": "value",
           "from": "CH32V203C8T6",
@@ -709,7 +723,7 @@
         },
         {
           "kind": "component-changed",
-          "key": "sch/Main/P1.esch2::U1",
+          "key": "sch/Main/P1.esch2::U1::0000000000000001",
           "designator": "U1",
           "field": "manufacturerPart",
           "from": "CH32V203C8T6",
@@ -717,7 +731,7 @@
         },
         {
           "kind": "component-changed",
-          "key": "sch/Main/P1.esch2::U1",
+          "key": "sch/Main/P1.esch2::U1::0000000000000001",
           "designator": "U1",
           "field": "supplierPart",
           "from": "C2977777",
@@ -907,5 +921,7 @@
       ]
     }
   },
+  "scope": "metadata-only",
+  "libraryRebindRequired": true,
   "passed": true
 }
