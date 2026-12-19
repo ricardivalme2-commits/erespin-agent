@@ -2,9 +2,9 @@
   "schema": "erespin-eco-report/1",
   "topic": "#嘉立创EDA AI生态热身赛",
   "request": "把主控 U1 换成 STM32F103C8T6",
-  "startedAt": "2026-12-19T07:25:03.912Z",
-  "finishedAt": "2026-12-19T07:25:06.306Z",
-  "durationMs": 2394,
+  "startedAt": "2026-12-19T08:00:05.181Z",
+  "finishedAt": "2026-12-19T08:00:07.532Z",
+  "durationMs": 2351,
   "outputDir": "D:\\2026-12-09-10-17-28\\erespin-agent\\out\\case02-respin",
   "llm": null,
   "plan": {
@@ -524,7 +524,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 19,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-25704-1797665103916\\pcb\\Board1.epcb2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-24556-1797667205186\\pcb\\Board1.epcb2",
         "errors": []
       },
       {
@@ -534,7 +534,7 @@
         "unavailable": false,
         "errorCount": 0,
         "infoCount": 12,
-        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-25704-1797665103916\\sch\\Main\\P1.esch2",
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\2026-12-09-10-17-28\\erespin-agent\\out\\.erespin-tmp-24556-1797667205186\\sch\\Main\\P1.esch2",
         "errors": []
       }
     ],

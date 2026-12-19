@@ -1,17 +1,17 @@
 {
   "provider": "openai",
   "modelVersion": "deepseek-flash",
-  "latencyMs": 6850,
+  "latencyMs": 6900,
   "passed": true,
   "stage": "apply",
   "plan": {
-    "intent": "将主控 MCU U1 由 CH32V203C8T6 按 pin-to-pin 档案替换为 STM32F103C8T6，其余器件、网络、布局与走线全部保持不变。",
+    "intent": "将主控 MCU U1 由 CH32V203C8T6 精准替换为同封装 pin-to-pin 的 STM32F103C8T6，保持其余器件与已布好的线不变。",
     "replacements": [
       {
         "designator": "U1",
         "from": "CH32V203C8T6",
         "to": "STM32F103C8T6",
-        "reason": "满足主控换型诉求：可用器件档案中存在 STM32F103C8T6，且已验证替换记录标明 CH32V203C8T6 -> STM32F103C8T6 为同封装 LQFP-48、同引脚分布（VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP 信号名一致）的 pin-to-pin 替换，可在不新增网络、不改动现有走线与器件位置的前提下直接换料（LCSC 由 C2977777 变更为 C8734）。"
+        "reason": "工程摘要中 U1 的 device 为 CH32V203C8T6，可用器件档案内存在 STM32F103C8T6（LQFP-48，供应商料号 C8734），并且已验证替换关系标注为 pin-to-pin：两者同封装、同引脚分布，可原位换料而不改动布局布线；其信号集合（VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP）与工程现有网络名集合一致，因此保留 3V3/GND/NRST/BOOT0/OSC_IN/OSC_OUT/SWDIO/SWCLK/USART1_TX/USART1_RX/USB_DM/USB_DP 全部现连线即可。"
       }
     ],
     "pinRemap": [],
@@ -25,29 +25,28 @@
       "designators"
     ],
     "risks": [
-      "U1 同时存在于 pcb/Board1.epcb2 与 sch/Main/P1.esch2 两个文档，需确保原理图符号与 PCB 器件实例同步换型到同一型号，避免网表/封装不同步。",
-      "CH32V203C8T6 与 STM32F103C8T6 虽为 pin-to-pin，但内部外设与内核不同（RISC-V 与 Cortex-M3），现有固件与工具链需重新编译与验证，本计划不涉及软件改动。",
-      "STM32F103 的 USB_DP 通常需要外部 1.5k 上拉电阻到 3V3（部分批次/内核 PHY 无内部上拉），当前网络表中未见该上拉器件，需人工确认板级是否已具备或改用软连接方式。",
-      "BOOT0 下拉（现有 R1 10k）与 NRST 复位电容、OSC_IN/OSC_OUT 负载电容需按 STM32F103 数据手册复核取值与焊接电阻档位是否兼容。",
-      "3V3 由 U2 ME6211C33M5G 提供，需确认其输出电流与纹波满足 STM32F103C8T6 开关电流与 USB 供电需求，本次不替换 LDO。",
-      "SWCLK/SWDIO 与 USART1 引脚定义在两款芯片上默认位置一致，但调试器下载算法与芯片 ID 需按 STM32F103 重新选择。",
-      "换型后 U1 的 LCSC 料号（C8734）与 BOM 需人工核对，避免采购与贴片料单不一致。"
+      "换料后需人工复核 U1 电源引脚与去耦电容 C1(100nF) 的对应关系：STM32F103C8T6 有多组 VDD/VSS，若 CH32V203 的电源脚分组不同，需确认与 3V3/GND 网络的实际连接仍满足全部电源脚供电。",
+      "USB 全速接口：STM32F103C8T6 通常需要在 USB_DP 上外接 1.5kΩ 上拉至 3.3V，而 CH32V203 内部可能有上拉；现工程仅见 R1(10k，一般作 BOOT0/NRST 用)与 C1，若确认无 USB_DP 上拉电阻，需人工评估是否追加器件（本次计划未新增料号）。",
+      "固件不兼容：CH32V203 与 STM32F103 外设寄存器/时钟树与启动文件不同，须重新编译并在 STM32 平台验证 USART1、SWD、USB 功能。",
+      "BOOT0/NRST 上拉配置与 STM32F103 要求一致，但需确认 R1(10k) 的实际归属网络，避免 BOOT0 悬空导致启动模式不确定。",
+      "需在原理图与 PCB 两份文档中同步更新物料信息（供应商料号由 C2977777 改为 C8734），并确认 PCB 中 U1 记录的 footprint 字段为空、需人工确认封装映射仍为 LQFP-48_7x7mm_P0.5mm。",
+      "ME6211C33M5G 的 3.3V 输出电流（约 300mA 级）能否满足 STM32F103C8T6 负载，需按实际功耗人工复核。"
     ]
   },
   "llm": {
     "provider": "openai",
     "model": "deepseek-flash",
     "version": "deepseek-flash",
-    "latencyMs": 4461,
+    "latencyMs": 4559,
     "usage": {
       "prompt_tokens": 2072,
-      "completion_tokens": 894,
-      "total_tokens": 2966,
+      "completion_tokens": 981,
+      "total_tokens": 3053,
       "prompt_tokens_details": {
         "cached_tokens": 1920
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 207
+        "reasoning_tokens": 221
       },
       "prompt_cache_hit_tokens": 1920,
       "prompt_cache_miss_tokens": 152

@@ -3,7 +3,7 @@
 > #嘉立创EDA AI生态热身赛
 
 - 改版诉求：把主控 U1 换成 STM32F103C8T6，保留全部已验证约束
-- 执行时间：2026-12-19T07:26:53.871Z → 2026-12-19T07:27:05.884Z（12013 ms）
+- 执行时间：2026-12-19T08:01:51.000Z → 2026-12-19T08:02:03.535Z（12535 ms）
 - 模型：openai / kimi-k3
 - 结论：**记录级元数据改版复验通过（非完整换型完成）**
 - 改版范围：记录级元数据（型号 / 料号 / 值 / 焊盘号）；不自动重绑器件库引用，需在嘉立创EDA中人工重绑目标器件库并执行 ERC/DRC
@@ -12,13 +12,13 @@
 
 ```json
 {
-  "intent": "将主控 U1 由 CH32V203C8T6 原位换型为 STM32F103C8T6，封装与引脚分布一致，保留全部已验证约束",
+  "intent": "将主控 U1 由 CH32V203C8T6 原位换型为档案内已验证的引脚兼容型号 STM32F103C8T6，保留全部已验证约束",
   "replacements": [
     {
       "designator": "U1",
       "from": "CH32V203C8T6",
       "to": "STM32F103C8T6",
-      "reason": "用户指定换型；档案内已验证 CH32V203C8T6 -> STM32F103C8T6 为 pin-to-pin 直接替换（同为 LQFP-48，信号集 VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP 完全一致），无需改动板框、布局与已布线"
+      "reason": "二者同属 LQFP-48 封装且引脚分布完全一致（已验证 pin-to-pin 替代），VDD/VSS、NRST、BOOT0、OSC_IN/OSC_OUT、USART1_TX/RX、SWDIO/SWCLK、USB_DM/DP 信号集合一一对应，无需改动任何走线、位号、位置与网络名即可直接替换"
     }
   ],
   "pinRemap": [],
@@ -32,10 +32,11 @@
     "designators"
   ],
   "risks": [
-    "换型后内核由 RISC-V 变为 ARM Cortex-M3，固件需重新移植编译并确认 Flash/SRAM 配置与启动文件，此计划不含固件变更",
-    "STM32F103C8T6 的 USART1 默认引脚映射需与现有 USART1_TX/USART1_RX 网络连接人工复核一致",
-    "USB_DP 上拉及 BOOT0 配置在两颗料上的电气要求建议人工复核一遍",
-    "时钟树与 HSE/LSE 起振参数差异需在软件侧确认后再投产"
+    "内核架构由 RISC-V 变为 Cortex-M3，原固件不可直接烧录，需用 STM32F103 工程重新编译并确认时钟树与启动文件",
+    "采购料号由 C2977777 变更为 C8734，需人工更新 BOM 与贴片资料",
+    "BOOT0 电平与启动模式约定需在 STM32F103 上复核确认",
+    "去耦电容（C1）与复位电路参数虽沿用原设计，建议人工复核是否满足 STM32F103C8T6 数据手册要求",
+    "替换后建议重新执行 DRC 与连通性检查，确认全部 17 个焊盘网络与原有走线完好"
   ]
 }
 ```
@@ -48,7 +49,7 @@
 
 | 文件 | 行 | 类型 | 变更 | 原因 |
 | --- | --- | --- | --- | --- |
-| `sch/Main/P1.esch2` | 4 | schematic-component | `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` → `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` | 用户指定换型；档案内已验证 CH32V203C8T6 -> STM32F103C8T6 为 pin-to-pin 直接替换（同为 LQFP-48，信号集 VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP 完全一致），无需改动板框、布局与已布线 |
+| `sch/Main/P1.esch2` | 4 | schematic-component | `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` → `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` | 二者同属 LQFP-48 封装且引脚分布完全一致（已验证 pin-to-pin 替代），VDD/VSS、NRST、BOOT0、OSC_IN/OSC_OUT、USART1_TX/RX、SWDIO/SWCLK、USB_DM/DP 信号集合一一对应，无需改动任何走线、位号、位置与网络名即可直接替换 |
 | `sch/Main/P1.esch2` | 9 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Manufacturer Part","value":"C...` → `{"parentId":"0000000000000001","key":"Manufacturer Part","value":"S...` | Manufacturer Part |
 | `sch/Main/P1.esch2` | 11 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Supplier Part","value":"C2977...` → `{"parentId":"0000000000000001","key":"Supplier Part","value":"C8734...` | Supplier Part |
 | `sch/Main/P1.esch2` | 12 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Value","value":"CH32V203C8T6"...` → `{"parentId":"0000000000000001","key":"Value","value":"STM32F103C8T6...` | Value |

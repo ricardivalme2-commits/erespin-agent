@@ -109,7 +109,7 @@
 3. [x] 演示视频已发布并核验公开可访问：<https://www.bilibili.com/video/BV1bDUVzxEFX/>（2026-12-19 重录版，2:56）；2026-12-11 旧版 BV1g1CxzSER7（3:01）已由新版替代。
 4. [x] 视频链接已写回 `README.md` 第 7 节与 `docs/submission-form.md` 第 4 节，并形成新的真实 commit 推送（2026-12-19 重录版已同步）。
 5. [x] 按 `docs/submission-form.md` 复制三项材料，**已在赛事活动页完成「提交作品」正式提交**（2026-12-11 确认）；提交表单中的视频链接如仍为旧版，请在活动页可编辑范围内替换为重录版 `BV1bDUVzxEFX`。
-6. [x] 可选加分（非官方硬性要求）已部分完成：实测厂商由 1 家增至 3 家（DeepSeek / Kimi / 通义），并已于 2026-12-19 在边界修复后最新 commit `2c9eaae` 上按同一组样例重跑通过（`changeCount=8`、`simulated=false`），证据同步更新。仍可选：填仓库 description / topics、自主推广积累 Star。
+6. [x] 可选加分（非官方硬性要求）已部分完成：实测厂商由 1 家增至 3 家（DeepSeek / Kimi / 通义），并已于 2026-12-19 在边界修复后最新 commit `189f1c4` 上按同一组样例重跑通过（`changeCount=8`、`simulated=false`），证据同步更新。仍可选：填仓库 description / topics、自主推广积累 Star。
 
 ---
 

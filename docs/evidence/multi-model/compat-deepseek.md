@@ -3,7 +3,7 @@
 > #嘉立创EDA AI生态热身赛
 
 - 改版诉求：把主控 U1 换成 STM32F103C8T6，保留全部已验证约束
-- 执行时间：2026-12-19T07:26:44.207Z → 2026-12-19T07:26:51.750Z（7543 ms）
+- 执行时间：2026-12-19T08:01:42.983Z → 2026-12-19T08:01:50.469Z（7486 ms）
 - 模型：openai / deepseek-flash
 - 结论：**记录级元数据改版复验通过（非完整换型完成）**
 - 改版范围：记录级元数据（型号 / 料号 / 值 / 焊盘号）；不自动重绑器件库引用，需在嘉立创EDA中人工重绑目标器件库并执行 ERC/DRC
@@ -12,13 +12,13 @@
 
 ```json
 {
-  "intent": "将主控 MCU U1 由 CH32V203C8T6 精准换型为 STM32F103C8T6，LQFP-48 引脚兼容，其余器件与布线保持不变。",
+  "intent": "将主控 MCU U1 由 CH32V203C8T6 原位替换为引脚兼容的 STM32F103C8T6，其余器件、板框、叠层、网络、位号、器件位置与已布线保持不变。",
   "replacements": [
     {
       "designator": "U1",
       "from": "CH32V203C8T6",
       "to": "STM32F103C8T6",
-      "reason": "两者同为 LQFP-48 封装，引脚定义一致，且信号集合完全匹配（VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP），已在 verifiedSubstitutions 中确认可直接 pin-to-pin 替换；换型后仍满足现有网络集合与已布线的连接关系，无需改动板框、叠层、器件位置角度及任何走线。LCSC 料号由 C2977777 更新为 C8734。"
+      "reason": "按用户诉求更换主控型号；档案中 STM32F103C8T6 与 CH32V203C8T6 同为 LQFP-48、引脚与信号定义一致（VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP），且列入已验证替换清单（pin-to-pin）；工程网络名集合中已包含上述全部信号，因此无需改动网络、器件位置或已布线，可在同一 designator U1 上同步更新 PCB 与原理图两个条目。"
     }
   ],
   "pinRemap": [],
@@ -32,14 +32,12 @@
     "designators"
   ],
   "risks": [
-    "工程摘要中 U1 同时存在 pcb 域与 sch 域两条记录，换型需同步更新两处的 device/mpn/lcsc/value 字段，请人工确认两域一致性，且本位号不可重复提交。",
-    "本改版变更了主控指令集架构，固件必须改用 STM32F103C8T6 对应的 STD/HAL 库与时钟配置（最高 72MHz，原 CH32V203 可至 144MHz）重新编译后才能运行，属于本计划之外的软件验证项。",
-    "STM32F103 的 USB 为全速 device，USB_DP 需 1.5k 上拉至 3V3（可内部使能）；原 CH32V203 的 USB 枚举方式不同，请复核 USB_DM/USB_DP 路径上的上下拉与串联电阻是否兼容。",
-    "请复核 BOOT0 的上下拉（当前仅见 R1 10k 电阻在册），确保 STM32F103 上电时 BOOT0 被确定为低电平以从主 Flash 启动。",
-    "STM32F103 与 CH32V203 在部分引脚的 5V 容忍度、ADC/PWM 复用功能上存在差异，请对照既有外围电路复核与本板 6 颗器件的连接是否仍满足电气约束。",
-    "OSC_IN/OSC_OUT 上的外部晶振及负载电容值需按 STM32F103 的起振裕量重新核算，实际器件表未列出晶振位号，建议人工确认。",
-    "NRST 复位网络上拉电阻与对地电容（若存在）需满足 STM32F103 复位时序要求，请人工复核。",
-    "换型后需重新核对 3V3 电源去耦（100nF 等）在 LQFP-48 各 VDD/VSS 引脚上的就近布置，虽不改动走线，仍建议检查去耦是否充分。"
+    "原理图符号库与 PCB 封装（LQFP-48_7x7mm_P0.5mm）需与 STM32F103C8T6 的引脚编号/焊盘映射逐脚核对，引脚兼容性结论依赖档案中的已验证替换清单，仍需人工确认一次。",
+    "CH32V203C8T6 与 STM32F103C8T6 的指令集与工具链不同，既有固件不可直接烧录运行，必须重新编译适配；SWD 调试通过 SWDIO/SWCLK 的网络名保持不变，但调试固件与下载配置需同步更新。",
+    "BOOT0 下拉电阻 R1（10k）以及 NRST、OSC_IN、OSC_OUT 的既有网络连接需确认在 STM32F103 上仍满足启动模式与时钟配置要求；USB_DM、USB_DP 的网络对应关系也需确认。",
+    "U2（ME6211C33M5G，3.3V LDO）的供电能力以及 C1（100nF）的去耦配置需按 STM32F103 的电流与去耦需求复核，必要时另行提出器件变更；本次不改动该部分。",
+    "换型后物料清单与丝印文字（U1 的 value/MPN/LCSC，STM32F103C8T6 对应 LCSC C8734）需要更新，并保持 PCB 与原理图两个域上的 U1 型号一致。",
+    "同一 designator U1 在 pcb 与 sch 两个域各有一条记录，本计划仅一条 replacement，要求执行层对两个域同步应用，避免出现型号不一致。"
   ]
 }
 ```
@@ -52,7 +50,7 @@
 
 | 文件 | 行 | 类型 | 变更 | 原因 |
 | --- | --- | --- | --- | --- |
-| `sch/Main/P1.esch2` | 4 | schematic-component | `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` → `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` | 两者同为 LQFP-48 封装，引脚定义一致，且信号集合完全匹配（VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP），已在 verifiedSubstitutions 中确认可直接 pin-to-pin 替换；换型后仍满足现有网络集合与已布线的连接关系，无需改动板框、叠层、器件位置角度及任何走线。LCSC 料号由 C2977777 更新为 C8734。 |
+| `sch/Main/P1.esch2` | 4 | schematic-component | `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` → `{"partId":"CH32V203C8T6.1","x":400,"y":600,"rotation":0,"isMirror":...` | 按用户诉求更换主控型号；档案中 STM32F103C8T6 与 CH32V203C8T6 同为 LQFP-48、引脚与信号定义一致（VDD/VSS/NRST/BOOT0/OSC_IN/OSC_OUT/USART1_TX/USART1_RX/SWDIO/SWCLK/USB_DM/USB_DP），且列入已验证替换清单（pin-to-pin）；工程网络名集合中已包含上述全部信号，因此无需改动网络、器件位置或已布线，可在同一 designator U1 上同步更新 PCB 与原理图两个条目。 |
 | `sch/Main/P1.esch2` | 9 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Manufacturer Part","value":"C...` → `{"parentId":"0000000000000001","key":"Manufacturer Part","value":"S...` | Manufacturer Part |
 | `sch/Main/P1.esch2` | 11 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Supplier Part","value":"C2977...` → `{"parentId":"0000000000000001","key":"Supplier Part","value":"C8734...` | Supplier Part |
 | `sch/Main/P1.esch2` | 12 | schematic-bom-attr | `{"parentId":"0000000000000001","key":"Value","value":"CH32V203C8T6"...` → `{"parentId":"0000000000000001","key":"Value","value":"STM32F103C8T6...` | Value |
