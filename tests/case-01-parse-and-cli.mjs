@@ -96,7 +96,28 @@ export default async function run() {
     const dec = adjudicate(withRecompute, graph, loadProfiles());
     assert(!dec.accepted && dec.reasons.some((r) => r.includes('recompute')), `非空 recompute 必须被裁决层拒绝：${JSON.stringify(dec.reasons)}`);
     assert(dec.adjudicated.recompute.length === 0, '被拒绝的 recompute 不得进入执行清单');
-    checks.push('回归：非空 recompute 请求被裁决层明确拒绝，不再静默假通过');
+
+    // 不完整条目（缺 formula）不得被 Schema 过滤成空数组后绕过拒绝
+    const incomplete = { ...plan, recompute: [{ designator: 'R1', key: 'Value' }] };
+    const sch = validateChangePlan(incomplete, graph);
+    assert(sch.valid, '不完整 recompute 应放行到裁决层拒绝，Schema 不判失败也不得过滤条目');
+    assert(Array.isArray(incomplete.recompute) && incomplete.recompute.length === 1, `Schema 不得过滤 recompute 条目，实际 ${JSON.stringify(incomplete.recompute)}`);
+    assert(sch.warnings.some((w) => w.includes('recompute')), `Schema 应对不完整 recompute 给出提示：${JSON.stringify(sch.warnings)}`);
+    const incompleteDec = adjudicate(incomplete, graph, loadProfiles());
+    assert(!incompleteDec.accepted && incompleteDec.reasons.some((r) => r.includes('recompute')), `不完整非空 recompute 必须被裁决层拒绝：${JSON.stringify(incompleteDec.reasons)}`);
+
+    // plan-file 路径也必须回传 Schema 提示，且拒绝后零写入
+    const planDir = join(OUT, 'case01-incomplete-recompute');
+    const outDir = join(planDir, 'out');
+    mkdirSync(planDir, { recursive: true });
+    rmSync(outDir, { recursive: true, force: true });
+    const planPath = join(planDir, 'plan.json');
+    writeFileSync(planPath, JSON.stringify(incomplete), 'utf8');
+    const res = await runReSpin({ projectDir: BASELINE, outDir, request: '把主控 U1 换成 STM32F103C8T6', planFile: planPath });
+    assert(!res.passed && res.stage === 'adjudicate', `不完整 recompute 的 plan-file 必须被拒绝，实际 stage=${res.stage} passed=${res.passed}`);
+    assert(res.warnings.some((w) => w.includes('recompute')), `plan-file 路径必须返回 Schema 提示：${JSON.stringify(res.warnings)}`);
+    assert(!existsSync(outDir), '被拒绝的不完整 recompute 不得产生输出工程');
+    checks.push('回归：非空 recompute（含不完整条目）均由裁决层明确拒绝，plan-file 同样回传 Schema 提示，不再过滤成空数组假通过');
   }
 
   // 回归：PAD_NET 重映射必须校验 componentId，不得误改其他器件的同编号焊盘；Name 属性公式不得被覆写
@@ -279,6 +300,27 @@ export default async function run() {
     assert(!existsSync(out), '被拒绝时不应产生输出工程');
     try { rmSync(src, { recursive: true, force: true }); } catch { /* 忽略清理失败 */ }
     checks.push('回归：--report 指向输入工程目录内时拒绝执行，原工程字节不变');
+  }
+
+  // 回归：--report 与输出工程文件（.eprj3 索引 / 记录流 / 派生 .md）冲突时必须拒绝，不得覆盖输出工程
+  {
+    const src = join(OUT, 'case01-report-out-guard-src');
+    const out = join(OUT, 'case01-report-out-guard-out');
+    mkdirSync(OUT, { recursive: true });
+    rmSync(src, { recursive: true, force: true });
+    rmSync(out, { recursive: true, force: true });
+    cloneProject(BASELINE, src);
+    const beforeSrc = hashDir(src);
+    const r = runCli(['apply', src, '把主控 U1 换成 STM32F103C8T6', '--plan-file', join(SCENARIOS, 'plan-mcu-swap.json'), '--out', out, '--report', join(out, 'baseline.eprj3')]);
+    assert(r.status !== 0, `--report 指向输出工程索引时必须非零退出，实际 status=${r.status}`);
+    assert(/拒绝写入报告/.test(r.stderr) && r.stderr.includes('baseline.eprj3'), `应输出明确冲突理由，实际 stderr=${(r.stderr || '').slice(0, 200)}`);
+    assert(!existsSync(out), '被拒绝时不得创建输出工程');
+    const r2 = runCli(['apply', src, '把主控 U1 换成 STM32F103C8T6', '--plan-file', join(SCENARIOS, 'plan-mcu-swap.json'), '--out', out, '--report', join(out, 'sch', 'Main', 'P1.esch2')]);
+    assert(r2.status !== 0 && /拒绝写入报告/.test(r2.stderr) && r2.stderr.includes('P1.esch2'), `--report 指向输出记录流时也必须拒绝，实际 status=${r2.status} stderr=${(r2.stderr || '').slice(0, 200)}`);
+    assert(!existsSync(out), '冲突被拒绝后不得留下输出工程');
+    assert(sameDir(beforeSrc, hashDir(src)), '报告冲突被拒绝时输入工程必须字节不变');
+    try { rmSync(src, { recursive: true, force: true }); } catch { /* 忽略清理失败 */ }
+    checks.push('回归：--report 与输出工程文件（索引/记录流）冲突时拒绝，不覆盖输出工程且输入不变');
   }
 
   // 回归：--report 无 .json 后缀时，JSON 与 Markdown 必须分别落盘，不得自覆盖

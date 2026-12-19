@@ -105,8 +105,10 @@ export async function runReSpin(options = {}) {
   }
 
   const planCheck = validateChangePlan(plan, beforeGraph);
+  // Schema 提示对所有入口（含 --plan-file）都必须在返回结果中可见，不能只写入 llmRecord。
+  const schemaWarnings = [...planCheck.warnings];
   if (!planCheck.valid) {
-    return fail('plan', `ChangePlan 校验失败：${planCheck.errors.join('；')}`, startedAt, request, { llmRecord, beforeGraph, plan });
+    return fail('plan', `ChangePlan 校验失败：${planCheck.errors.join('；')}`, startedAt, request, { llmRecord, beforeGraph, plan, warnings: schemaWarnings });
   }
 
   const decision = adjudicate(plan, beforeGraph, profiles);
@@ -116,7 +118,7 @@ export async function runReSpin(options = {}) {
       llmRecord, beforeGraph, afterGraph: null, startedAt, finishedAt: new Date().toISOString(), outputDir: null,
     });
     return {
-      passed: false, stage: 'adjudicate', reasons: decision.reasons, warnings: decision.warnings,
+      passed: false, stage: 'adjudicate', reasons: decision.reasons, warnings: [...schemaWarnings, ...decision.warnings],
       report, markdown: renderEcoMarkdown(report), llmRecord, planStage, model: describeModel(),
     };
   }
@@ -147,7 +149,7 @@ export async function runReSpin(options = {}) {
     stage: tx.rolledBack ? 'rollback' : tx.dryRun ? 'dry-run' : 'apply',
     transaction: { committed: tx.committed, rolledBack: Boolean(tx.rolledBack), dryRun: Boolean(tx.dryRun), reason: tx.reason ?? null, outputDir: tx.outputDir ?? null },
     reasons: decision.reasons.length ? decision.reasons : (tx.rolledBack && tx.reason ? [tx.reason] : []),
-    warnings: decision.warnings,
+    warnings: [...schemaWarnings, ...decision.warnings],
     signalChecks: decision.signalChecks,
     report,
     markdown: renderEcoMarkdown(report),
@@ -164,5 +166,5 @@ function fail(stage, reason, startedAt, request, extra = {}) {
     llmRecord: extra.llmRecord ?? null, beforeGraph: extra.beforeGraph ?? null, afterGraph: null,
     startedAt, finishedAt: new Date().toISOString(), outputDir: null,
   });
-  return { passed: false, stage, reasons: [reason], warnings: [], report, markdown: renderEcoMarkdown(report), llmRecord: extra.llmRecord ?? null, model: describeModel() };
+  return { passed: false, stage, reasons: [reason], warnings: extra.warnings ?? [], report, markdown: renderEcoMarkdown(report), llmRecord: extra.llmRecord ?? null, model: describeModel() };
 }

@@ -61,14 +61,14 @@ export function validateChangePlan(plan, graph) {
   }
   if (plan.recompute !== undefined && !Array.isArray(plan.recompute)) {
     errors.push('recompute 必须是数组');
-  } else if (Array.isArray(plan.recompute)) {
-    // recompute 不在内核实现范围内：非结构化条目在 Schema 层过滤并留 warning；
-    // 结构化非空请求交由裁决层明确拒绝，避免“接受但未执行”的假通过。
-    const kept = plan.recompute.filter((rc) => rc && typeof rc === 'object' && !Array.isArray(rc)
-      && rc.designator && rc.key && rc.formula !== undefined);
-    if (kept.length !== plan.recompute.length) {
-      warnings.push(`recompute 中 ${plan.recompute.length - kept.length} 条非结构化建议已忽略（内核不执行公式重算，结构化非空请求将被裁决层拒绝）`);
-      plan.recompute = kept;
+  } else if (Array.isArray(plan.recompute) && plan.recompute.length > 0) {
+    // recompute 不在内核实现范围内：只允许空数组 []。不得在 Schema 层过滤条目后再放行——
+    // 缺字段的不完整条目（如只有 designator/key）一旦被过滤成空数组就会绕过裁决拒绝。
+    // 这里保留原始数组原样交给裁决层，任何非空 recompute 请求（无论是否完整）都明确拒绝。
+    const incomplete = plan.recompute.filter((rc) => !(rc && typeof rc === 'object' && !Array.isArray(rc)
+      && rc.designator && rc.key && rc.formula !== undefined)).length;
+    if (incomplete > 0) {
+      warnings.push(`recompute 含 ${incomplete} 条字段不完整的条目：内核不执行公式重算，将继续交给裁决层明确拒绝，不会静默忽略或过滤为通过`);
     }
   }
   if (plan.preserve !== undefined && !Array.isArray(plan.preserve)) errors.push('preserve 必须是数组');

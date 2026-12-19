@@ -2,7 +2,7 @@
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname, join, relative, isAbsolute } from 'node:path';
 import { runReSpin } from './agent.mjs';
-import { loadProject } from './core/records.mjs';
+import { loadProject, listProjectFiles } from './core/records.mjs';
 import { buildGraph, projectSummary } from './core/graph.mjs';
 import { doctor, cliVersion, formatValidate } from './eda/cli.mjs';
 import { describeModel } from './llm/client.mjs';
@@ -31,6 +31,12 @@ function printJson(value) {
 function isInside(parent, child) {
   const rel = relative(parent, child);
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}
+
+/** 路径比较键：Windows 下大小写不敏感，避免同路径不同大小写绕过冲突检查。 */
+function compareKey(p) {
+  const abs = resolve(p);
+  return process.platform === 'win32' ? abs.toLowerCase() : abs;
 }
 
 /** 报告路径派生：X.json → X.md；无 .json 后缀时写 X（JSON）与 X.md（Markdown），避免 JSON 被 Markdown 自覆盖。 */
@@ -86,6 +92,18 @@ async function main() {
       for (const p of [reportPaths.jsonPath, reportPaths.mdPath]) {
         if (isInside(projectDir, p)) {
           process.stderr.write(`拒绝写入报告：${p} 位于输入工程目录内，可能覆盖原工程文件；请改用工程目录之外的 --report 路径\n`);
+          process.exitCode = 1;
+          return;
+        }
+      }
+      // 输出工程由输入工程完整克隆而来：报告路径（含派生的 .md）不得与输出工程内任何文件冲突，
+      // 否则会把工程索引（.eprj3）或记录流覆盖成 ECO 报告。
+      const outputFiles = new Map();
+      for (const rel of listProjectFiles(projectDir)) outputFiles.set(compareKey(resolve(outDir, rel)), rel);
+      for (const p of [reportPaths.jsonPath, reportPaths.mdPath]) {
+        const hit = outputFiles.get(compareKey(p));
+        if (hit) {
+          process.stderr.write(`拒绝写入报告：${p} 与输出工程文件 ${hit} 冲突（位于 --out ${outDir} 内），会覆盖输出工程内容；请改用输出工程目录之外的 --report 路径\n`);
           process.exitCode = 1;
           return;
         }

@@ -119,6 +119,22 @@ export function scanProject(root) {
   return walk(root, root, []).sort();
 }
 
+/** 列出工程目录内所有文件（相对路径，含 .eprj3 索引与 .ecfg 等非记录流文件），用于输出冲突检查。 */
+export function listProjectFiles(root) {
+  const out = [];
+  const visit = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (name.startsWith('.erespin-') || name === 'node_modules' || name === '.git') continue;
+      const full = join(dir, name);
+      const st = statSync(full);
+      if (st.isDirectory()) visit(full);
+      else out.push(relative(root, full).split(sep).join('/'));
+    }
+  };
+  visit(root);
+  return out.sort();
+}
+
 /** 返回 Map<relativePath, { text, records, trailingNewline }>；调用方直接当 Map 使用。 */
 export function loadProject(root) {
   const files = new Map();
