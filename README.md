@@ -17,13 +17,15 @@
 **谁适合用**：需要小范围精准换料、又不想让 AI 重画整板的硬件工程师。
 
 - 🖼️ **一眼看懂**：[静态速览页](docs/quick-view.html)（双击即可打开，离线可读，含逐行改动与复验结果）
-- 🎬 **看真实运行**：[B 站 3 分钟演示](https://www.bilibili.com/video/BV1g1CxzSER7/)
+- 🎬 **看真实运行**：[B 站 3 分钟演示](https://www.bilibili.com/video/BV1bDUVzxEFX/)（2026-12-19 重录版，2:56）
 - ▶️ **本地自动演示**：`node tools/demo-server.mjs` 后打开 `http://127.0.0.1:8787/docs/auto-demo.html`（逐条真实执行命令，约 3:50）
 - 🧪 **动手复现**：本文第 4 节，`npm test` 零配置跑通 4 个案例
 
+> **2026-12-19 演示视频更新**：已重新录制并发布演示视频 [BV1bDUVzxEFX](https://www.bilibili.com/video/BV1bDUVzxEFX/)（标题「如果给 AI 一块已经设计完成的电路板，让它随意修改——你敢吗？」，2026-12-19 发布，时长 2:56）；2026-12-11 发布的旧版 `BV1g1CxzSER7` 录制于修复前版本，已由新版替代。代码基准与 `docs/evidence/` 证据仍对应 `5f7d3a4`。
+
 > **2026-12-18 硬化修订（请先读）**：针对代码审查发现的“复验语义偏弱”问题，本次已补齐：① 闭环复验新增 `padRemapCheck`，裁决要求的每处 PAD_NET 重映射必须恰好落实一次；② 网表保留升级为完整「器件—焊盘—网络」映射比对，不再只比较网络名集合；③ BOM 校验覆盖原理图与 PCB 双端（型号 / 厂商料号 / 立创编号 / 值），PCB 位号缺失或重复即复验失败回滚；④ 残留引用检查改为与基线对比，能识别 UUID 形式的 `Symbol` / `Device` 残留（案例 2 实测列出 3 项：`partId` / `symbol` / `device`，仍不阻断）；⑤ 约束锁定增加字段级校验，实际写入必须与 ECO 登记的 `after` 完全一致；⑥ 事务拒绝输出目录与输入工程相同或互相包含；`--dry-run` 复验通过返回 `passed=true` 且退出码 0；修正默认输出路径；⑦ 演示服务端 / 提词器 / 分镜脚本同步为 8 行与 GD32 零重映射口径，并为本地演示服务增加 Host/Origin 校验与随机访问令牌；⑧ 真实模型调用失败现在会留证并使案例 4 失败。硬化后在最新 commit `5f7d3a4` 上本机以真实模式执行 `npm test`：4 个案例全部 PASS（官方 `format validate` 真实调用，案例 4 真实模型调用通过），并新增完整网表错接、UUID 残留、dry-run、目录防护、PCB 位号缺失、PAD_NET 漏改等回归断言；DeepSeek、Kimi、通义千问三家也在同一 commit `5f7d3a4` 上重跑通过（`simulated=false`、`changeCount=8`、残留引用 3 项如实暴露），`docs/evidence/` 已替换为最新证据。
 
-> **2026-12-18 前次修订记录**：本次提交修复了代码审查发现的问题，包括：换型时不再覆写 BOM 的 `Name` 公式（`={Value}` 保留，授权改动由 9 行变为 8 行）、`PAD_NET` 重映射同时校验归属器件、CRLF/无末行换行保持原始字节、空提议与重复位号的处理统一、纠错重试保留首次调用记录、离线复验报告不再把 SKIPPED 写成失败、更正器件档案（GD32F103C8T6 与 STM32F103C8T6 引脚一致；XC6206P332MR 为 SOT-23-3L 且移除不成立的替代关系），并在复验报告中新增**不阻断**的旧器件库引用残留检查。**修复后曾在 commit `8de0e43` 上重新执行真实模式验证并更新证据（历史记录，该版本证据已被 `5f7d3a4` 重跑结果取代）**：`npm test` 4 个案例全部 PASS（`out/case02-ECO.md` 当时显示 8 行授权改动、0 违规、残留旧器件库引用 1 项如实暴露；硬化后残留检查口径为 3 项）；DeepSeek、Kimi、通义千问三家在同一 commit、同一组样例上真实调用全部通过（`simulated=false`、`changeCount=8`），该版本证据已由 `5f7d3a4` 重跑结果取代。2026-12-11 发布的演示视频录制于修复前版本（画面中为 9 行、GD32 重映射旧口径），脚本与已发布视频保留原样并在 `docs/verification-log.md` 顶部如实标注；静态速览页与对比图已按修复后口径更新。其中 `8de0e43` 在 `ba36a41` 之上仅额外修正 `llm.temperature` 记录字段（Kimi 实际请求参数为 1、旧记录误写为回退值 0），不改变请求参数与任何写入结果；三家已在 `8de0e43` 上按同一版本重跑并更新证据。详见 `docs/verification-log.md` 顶部修复记录。
+> **2026-12-18 前次修订记录**：本次提交修复了代码审查发现的问题，包括：换型时不再覆写 BOM 的 `Name` 公式（`={Value}` 保留，授权改动由 9 行变为 8 行）、`PAD_NET` 重映射同时校验归属器件、CRLF/无末行换行保持原始字节、空提议与重复位号的处理统一、纠错重试保留首次调用记录、离线复验报告不再把 SKIPPED 写成失败、更正器件档案（GD32F103C8T6 与 STM32F103C8T6 引脚一致；XC6206P332MR 为 SOT-23-3L 且移除不成立的替代关系），并在复验报告中新增**不阻断**的旧器件库引用残留检查。**修复后曾在 commit `8de0e43` 上重新执行真实模式验证并更新证据（历史记录，该版本证据已被 `5f7d3a4` 重跑结果取代）**：`npm test` 4 个案例全部 PASS（`out/case02-ECO.md` 当时显示 8 行授权改动、0 违规、残留旧器件库引用 1 项如实暴露；硬化后残留检查口径为 3 项）；DeepSeek、Kimi、通义千问三家在同一 commit、同一组样例上真实调用全部通过（`simulated=false`、`changeCount=8`），该版本证据已由 `5f7d3a4` 重跑结果取代。2026-12-11 发布的旧演示视频录制于修复前版本（画面中为 9 行、GD32 重映射旧口径），该版本差异在 `docs/verification-log.md` 顶部如实标注，并已由 2026-12-19 重录发布的 `BV1bDUVzxEFX` 替代；静态速览页与对比图已按修复后口径更新。其中 `8de0e43` 在 `ba36a41` 之上仅额外修正 `llm.temperature` 记录字段（Kimi 实际请求参数为 1、旧记录误写为回退值 0），不改变请求参数与任何写入结果；三家已在 `8de0e43` 上按同一版本重跑并更新证据。详见 `docs/verification-log.md` 顶部修复记录。
 
 ---
 
@@ -154,8 +156,8 @@ npm test
 | GitHub 公开仓库 + 中文 README + 目标验收表 | `README.md` / `ACCEPTANCE.md` |
 | 至少 3 个可运行测试案例 + 复现说明 | 提供 4 个，命令与预期结果见第 5 节 |
 | 真实、连续 commit / PR 记录 | 本人公开仓库 [ricardivalme2-commits/erespin-agent](https://github.com/ricardivalme2-commits/erespin-agent)，已按模块分批提交并持续迭代（见第 9 节） |
-| 项目演示视频 | [B 站公开演示](https://www.bilibili.com/video/BV1g1CxzSER7/)（BV1g1CxzSER7，2026-12-11 发布，时长 3:01）；分镜脚本见 `docs/demo-script.md` |
-| 统一参赛话题 | `#嘉立创EDA AI生态热身赛` 已保留在本 README 与 ECO 报告中，视频简介亦须保留 |
+| 项目演示视频 | [B 站公开演示](https://www.bilibili.com/video/BV1bDUVzxEFX/)（BV1bDUVzxEFX，2026-12-19 重录发布，时长 2:56）；分镜脚本见 `docs/demo-script.md` |
+| 统一参赛话题 | `#嘉立创EDA AI生态热身赛` 已保留在本 README 与 ECO 报告中，视频标签亦含「嘉立创EDA AI生态热身赛」 |
 | **赛事活动页「提交作品」正式提交** | 官方 FAQ 明确「公开展示不替代赛事页面的正式提交」；推仓库、发视频之后仍须按活动页指引填写仓库地址与视频链接，见 `docs/submission-checklist.md` |
 | 完整规则对照与待办 | `docs/submission-checklist.md`（据 2026-12-08 官方 FAQ 更新） |
 | 提交表单填写稿 | `docs/submission-form.md`（立项已通过，三项材料已齐，可直接复制；修复后的口径请以 README 最新修订为准） |
@@ -179,7 +181,7 @@ npm test
    ```
 
 3. 模型 API Key 已填入本地 `.env`；DeepSeek、Kimi、通义千问三家真实实测记录见 `docs/model-compat.md`（已在最新 commit `5f7d3a4` 上重跑更新）。若取得其他厂商凭据，可按 `docs/model-compat.md` 第 2 节在同版本上继续扩充。
-4. 演示视频已公开发布：[B 站视频](https://www.bilibili.com/video/BV1g1CxzSER7/)（2026-12-11，时长 3:01）；README 与视频简介/话题均保留 `#嘉立创EDA AI生态热身赛`，评审期请保持公开可访问。分镜与复现方法见 `docs/demo-script.md`。视频录制于修复前版本（画面中为 9 行改动与 GD32 重映射旧口径），修复后的改动与最新实测见顶部修订说明。
+4. 演示视频已重新录制并公开发布：[B 站视频](https://www.bilibili.com/video/BV1bDUVzxEFX/)（2026-12-19，时长 2:56；2026-12-11 旧版 BV1g1CxzSER7 录制于修复前口径，已由新版替代）。README 保留 `#嘉立创EDA AI生态热身赛`，新视频标签含「嘉立创EDA AI生态热身赛」，简介含项目说明、核心理念与 GitHub 仓库地址；评审期请保持公开可访问。分镜与复现方法见 `docs/demo-script.md`。
 5. **在赛事活动页完成「提交作品」正式提交**——公开发布不等于提交（官方 FAQ 五·09）。按页面指引填写仓库地址、视频链接与项目说明，并确认评审期间仓库与视频持续可访问。逐项核对见 `docs/submission-checklist.md` 第 4 节。
 6. 以上提交状态声明（立项通过、视频发布、活动页提交等）无法由本仓库代码自证，请参赛者本人按赛事页面实际状态自行核对后再对外表述。
 
