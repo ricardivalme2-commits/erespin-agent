@@ -117,23 +117,35 @@ export function checkBom(afterGraph, adjudication) {
       supplierPart: pcbComp.supplierPart,
       value: pcbComp.value,
     } : null;
+    const pcbMpnPresent = Boolean(pcbComp) && pcbActual.manufacturerPart != null && String(pcbActual.manufacturerPart).trim() !== '';
     const schOk = Boolean(schComp) && schActual.device === expected.device
       && schActual.manufacturerPart === expected.manufacturerPart
       && schActual.supplierPart === expected.supplierPart
       && schActual.value === expected.value;
+    // PCB 端仅校验其记录中实际存在的字段：型号 / 立创编号 / 值必检；厂商料号若 PCB 端提供则一并校验，不凭空声称已校验。
     const pcbOk = Boolean(pcbComp) && pcbActual.device === expected.device
       && pcbActual.supplierPart === expected.supplierPart
       && pcbActual.value === expected.value
-      && (pcbActual.manufacturerPart == null || pcbActual.manufacturerPart === expected.manufacturerPart);
+      && (!pcbMpnPresent || pcbActual.manufacturerPart === expected.manufacturerPart);
     items.push({
       designator: rep.designator,
       expected,
-      sch: { count: sch.length, actual: schActual, ok: schOk },
-      pcb: { count: pcb.length, actual: pcbActual, ok: pcbOk },
+      sch: { count: sch.length, actual: schActual, ok: schOk, fieldsChecked: ['device', 'manufacturerPart', 'supplierPart', 'value'] },
+      pcb: {
+        count: pcb.length,
+        actual: pcbActual,
+        ok: pcbOk,
+        fieldsChecked: pcbMpnPresent ? ['device', 'manufacturerPart', 'supplierPart', 'value'] : ['device', 'supplierPart', 'value'],
+        manufacturerPartPresent: pcbMpnPresent,
+      },
       ok: schOk && pcbOk,
     });
   }
-  return { passed: items.every((i) => i.ok), items };
+  return {
+    passed: items.every((i) => i.ok),
+    scope: '原理图端校验型号/厂商料号/立创编号/值；PCB 端必检型号/立创编号/值，PCB 端存在厂商料号时一并校验（不存在时不伪造或声称已校验该字段）',
+    items,
+  };
 }
 
 /**
@@ -212,8 +224,12 @@ export function verifyProject({ root, beforeGraph, locks, changeLog, adjudicatio
   const residualReferenceCheck = checkResidualReferences(beforeGraph, afterGraph, adjudication);
   const cliOk = cliValidation.every((x) => x.ok || x.skipped);
   const passed = cliOk && lockCheck.passed && netlistCheck.passed && padRemapCheck.passed && bomCheck.passed;
+  const libraryRebindRequired = residualReferenceCheck.items.length > 0;
   return {
     passed,
+    scope: 'metadata-only',
+    libraryRebindRequired,
+    completionNote: 'passed=true 仅表示记录级元数据改版（型号 / 料号 / 值 / 焊盘号）与闭环复验通过；残留旧器件库引用（partId / Symbol / Device）需在嘉立创EDA中人工重绑并执行 ERC/DRC，不代表完整换型已完成。',
     mode: offline ? 'offline' : 'live',
     cliValidation,
     lockCheck,

@@ -47,6 +47,8 @@ export function parseRecordStream(text, path = '<memory>') {
     if (rec) records.push(rec);
   }
   if (records.length === 0) throw new Error(`${path}：空的记录流`);
+  // 保留原始行布局（包括空行与行尾状态），序列化时非记录行原样写回，避免“改写后空行消失”。
+  Object.defineProperty(records, 'lines', { value: lines, enumerable: false, configurable: true });
   return records;
 }
 
@@ -61,6 +63,22 @@ export function serializeRecord(rec) {
 }
 
 export function serializeRecordStream(records, options = {}) {
+  // 优先按原始行布局逐行重建：未改记录行与非记录行（空行等）原样写回，字节级保持不变。
+  if (Array.isArray(records.lines)) {
+    const byLine = new Map(records.map((r) => [r.lineNo, r]));
+    const out = records.lines.map((raw, i) => {
+      const rec = byLine.get(i + 1);
+      if (!rec) return raw;
+      byLine.delete(i + 1);
+      return serializeRecord(rec);
+    });
+    const extras = [...byLine.values()].sort((a, b) => a.lineNo - b.lineNo);
+    if (!extras.length) return out.join('\n');
+    // 解析后才追加的记录（如测试构造的合成记录）按行号补在末尾，不因固定行布局而丢失。
+    const base = out.join('\n');
+    const tail = extras.map(serializeRecord).join('\n');
+    return base.endsWith('\n') ? `${base}${tail}\n` : `${base}\n${tail}`;
+  }
   const trailingNewline = options.trailingNewline !== false;
   return `${records.map(serializeRecord).join('\n')}${trailingNewline ? '\n' : ''}`;
 }

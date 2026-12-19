@@ -62,11 +62,12 @@ export function validateChangePlan(plan, graph) {
   if (plan.recompute !== undefined && !Array.isArray(plan.recompute)) {
     errors.push('recompute 必须是数组');
   } else if (Array.isArray(plan.recompute)) {
-    // recompute 是模型给出的可选建议，确定性内核不执行它；非结构化文字不应阻断一次合法换型。
+    // recompute 不在内核实现范围内：非结构化条目在 Schema 层过滤并留 warning；
+    // 结构化非空请求交由裁决层明确拒绝，避免“接受但未执行”的假通过。
     const kept = plan.recompute.filter((rc) => rc && typeof rc === 'object' && !Array.isArray(rc)
       && rc.designator && rc.key && rc.formula !== undefined);
     if (kept.length !== plan.recompute.length) {
-      warnings.push(`recompute 中 ${plan.recompute.length - kept.length} 条非结构化建议已忽略（内核不执行自然语言建议，不影响写入）`);
+      warnings.push(`recompute 中 ${plan.recompute.length - kept.length} 条非结构化建议已忽略（内核不执行公式重算，结构化非空请求将被裁决层拒绝）`);
       plan.recompute = kept;
     }
   }

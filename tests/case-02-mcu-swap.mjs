@@ -55,6 +55,10 @@ export default async function run() {
   'ECO 报告必须如实列出残留的旧器件库引用（partId / Symbol / Device，含 UUID 形式）');
   checks.push(`已知限制已暴露：残留旧器件库引用 ${residual.items.length} 项（partId / Symbol / Device），不阻断但需在编辑器中重绑目标器件库`);
 
+  assert(result.report.scope === 'metadata-only' && result.report.libraryRebindRequired === true && result.markdown.includes('非完整换型完成'), '报告必须明确范围为记录级元数据改版、需人工重绑，不得表述为完整换型完成');
+  assert(v.bomCheck.items.every((i) => i.sch.ok && i.pcb.ok && i.pcb.manufacturerPartPresent === false), 'PCB 端未提供厂商料号时应如实标注，不得声称已校验该字段');
+  checks.push('口径收紧：scope=metadata-only、libraryRebindRequired=true；BOM 仅校验各端实际存在的字段');
+
   assert(sameDir(before, hashDir(BASELINE)), '原始基线工程不得被修改');
   assert(existsSync(join(outDir, 'baseline.eprj3')), '输出目录应是完整可打开的 .eprj3 工程');
   checks.push('原工程字节级不变，输出为独立完整工程');

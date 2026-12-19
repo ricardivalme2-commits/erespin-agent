@@ -45,8 +45,11 @@ export function buildGraph(files) {
           const a = attrs.get(rec.shell.id) ?? new Map();
           const get = (k) => a.get(k)?.value ?? null;
           const designator = get('Designator') ?? rec.shell.id;
-          graph.components.set(`${path}::${designator}`, {
-            key: `${path}::${designator}`,
+          // 位号不唯一时（同一文件重复位号）不得静默覆盖：按器件 ID 区分，必要时再带行号。
+          const baseKey = `${path}::${designator}::${rec.shell.id}`;
+          const key = graph.components.has(baseKey) ? `${baseKey}::${rec.lineNo}` : baseKey;
+          graph.components.set(key, {
+            key,
             path,
             lineNo: rec.lineNo,
             id: rec.shell.id,

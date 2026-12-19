@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { resolve, dirname, join } from 'node:path';
+import { resolve, dirname, join, relative, isAbsolute } from 'node:path';
 import { runReSpin } from './agent.mjs';
 import { loadProject } from './core/records.mjs';
 import { buildGraph, projectSummary } from './core/graph.mjs';
@@ -28,6 +28,18 @@ function printJson(value) {
   process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
 }
 
+function isInside(parent, child) {
+  const rel = relative(parent, child);
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}
+
+/** 报告路径派生：X.json → X.md；无 .json 后缀时写 X（JSON）与 X.md（Markdown），避免 JSON 被 Markdown 自覆盖。 */
+function deriveReportPaths(raw) {
+  const jsonPath = resolve(raw);
+  const mdPath = /\.json$/i.test(jsonPath) ? jsonPath.replace(/\.json$/i, '.md') : `${jsonPath}.md`;
+  return { jsonPath, mdPath };
+}
+
 async function main() {
   if (!cmd || cmd === 'help' || cmd === '--help') {
     printUsage();
@@ -53,7 +65,9 @@ async function main() {
   }
   if (cmd === 'validate') {
     const target = resolve(argv[1]);
-    printJson(formatValidate(target));
+    const result = formatValidate(target);
+    printJson(result);
+    if (!result.ok) process.exitCode = 1;
     return;
   }
   if (cmd === 'apply') {
@@ -61,6 +75,22 @@ async function main() {
     const projectDir = resolve(f._[0] || 'fixtures/baseline');
     const request = f._[1] || '把主控换成国产替代型号';
     const outDir = resolve(f.out || join(import.meta.dirname, '../out/respin'));
+    let reportPaths = null;
+    if (f.report !== undefined) {
+      if (f.report === true) {
+        process.stderr.write('错误：--report 需要指定文件路径（例如 out/respin-report.json）\n');
+        process.exitCode = 1;
+        return;
+      }
+      reportPaths = deriveReportPaths(f.report);
+      for (const p of [reportPaths.jsonPath, reportPaths.mdPath]) {
+        if (isInside(projectDir, p)) {
+          process.stderr.write(`拒绝写入报告：${p} 位于输入工程目录内，可能覆盖原工程文件；请改用工程目录之外的 --report 路径\n`);
+          process.exitCode = 1;
+          return;
+        }
+      }
+    }
     const result = await runReSpin({
       projectDir,
       request,
@@ -68,15 +98,17 @@ async function main() {
       planFile: f['plan-file'] ? resolve(f['plan-file']) : null,
       dryRun: Boolean(f['dry-run']),
     });
-    if (f.report) {
-      const p = resolve(f.report);
-      mkdirSync(dirname(p), { recursive: true });
-      writeFileSync(p, JSON.stringify(result.report, null, 2), 'utf8');
-      writeFileSync(p.replace(/\.json$/, '.md'), result.markdown, 'utf8');
+    if (reportPaths) {
+      mkdirSync(dirname(reportPaths.jsonPath), { recursive: true });
+      mkdirSync(dirname(reportPaths.mdPath), { recursive: true });
+      writeFileSync(reportPaths.jsonPath, JSON.stringify(result.report, null, 2), 'utf8');
+      writeFileSync(reportPaths.mdPath, result.markdown, 'utf8');
     }
     printJson({
       passed: result.passed,
       stage: result.stage,
+      scope: result.report?.scope ?? null,
+      libraryRebindRequired: result.report?.libraryRebindRequired ?? null,
       transaction: result.transaction ?? null,
       reasons: result.reasons,
       warnings: result.warnings,

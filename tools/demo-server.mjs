@@ -275,7 +275,7 @@ const server = createServer((req, res) => {
     return res.end('403: only local same-origin requests are allowed');
   }
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
-  if (url.pathname === '/' || url.pathname === '/index.html') {
+  if (['/', '/index.html', '/docs/auto-demo.html', '/auto-demo.html'].includes(url.pathname)) {
     const html = readFileSync(inside('docs/auto-demo.html'));
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
     return res.end(html);

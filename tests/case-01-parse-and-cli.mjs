@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { assert, BASELINE, ROOT, SCENARIOS, OUT, hashDir, sameDir } from './harness.mjs';
 import { runReSpin } from '../src/agent.mjs';
@@ -12,6 +13,9 @@ import { validateChangePlan } from '../src/llm/schema.mjs';
 
 export default async function run() {
   const checks = [];
+  const runCli = (args, env = {}) => spawnSync(process.execPath, [join(ROOT, 'src/cli.mjs'), ...args], {
+    cwd: ROOT, encoding: 'utf8', env: { ...process.env, ...env },
+  });
   const files = loadProject(BASELINE);
   assert(files.size === 2, '基线工程应包含原理图与 PCB 两份记录流');
   const graph = buildGraph(files);
@@ -45,6 +49,13 @@ export default async function run() {
   assert(serializeRecordStream(noTailRecords, { trailingNewline: false }) === noTail, '末行无换行时不应擅自补换行');
   checks.push('回归：CRLF / 无末行换行的记录流保持原始字节');
 
+  // 回归：空行属于原始排版，解析不得丢弃、序列化必须逐字节保留
+  const blankStream = '{"type":"DOCHEAD"}||{"docType":"SCH_PAGE","uuid":"u1"}|\n\n{"type":"META"}||{}|\n\n';
+  const blankRecords = parseRecordStream(blankStream, '<blank>');
+  assert(blankRecords.length === 2, `空行不应被当成记录，实际记录数 ${blankRecords.length}`);
+  assert(serializeRecordStream(blankRecords) === blankStream, '含空行的记录流序列化后必须与原文逐字节一致');
+  checks.push('回归：空行与混合行尾在未改动时逐字节保留');
+
   // 回归：空 replacements 视为模型主动放弃，Schema 放行后由裁决层明确拒绝；同一位号重复出现必须报错
   const emptyPlan = validateChangePlan({ intent: '无需改版', replacements: [] }, graph);
   assert(emptyPlan.valid, '空 replacements 应通过 Schema（交由裁决层拒绝），不再当成 Schema 失败');
@@ -59,6 +70,34 @@ export default async function run() {
   }, graph);
   assert(!dupPlan.valid && dupPlan.errors.some((e) => e.includes('重复出现')), '同一位号重复的改版必须被 Schema 拒绝');
   checks.push('回归：空提议走裁决拒绝而非 Schema 失败；重复位号在 Schema 层拦截');
+
+  // 回归：同一文件内重复位号不得被 Map 静默覆盖成单条器件，裁决必须因匹配到多个器件而拒绝
+  {
+    const dupFiles = loadProject(BASELINE);
+    const schFile = dupFiles.get('sch/Main/P1.esch2');
+    const otherDes = schFile.records.find((r) => r.shell.type === 'ATTR' && r.payload.key === 'Designator' && r.payload.value !== 'U1');
+    assert(otherDes, '基线原理图中应存在 U1 之外的位号用于构造重复位号场景');
+    const oldDesignator = otherDes.payload.value;
+    otherDes.payload = { ...otherDes.payload, value: 'U1' };
+    otherDes.dirty = true;
+    const dupGraph = buildGraph(dupFiles);
+    const u1s = [...dupGraph.components.values()].filter((c) => c.designator === 'U1' && c.domain === 'sch');
+    assert(u1s.length === 2 && new Set(u1s.map((c) => c.key)).size === 2, `同文件重复位号必须保留为 2 条独立器件，实际 ${u1s.length} 条`);
+    const plan = JSON.parse(readFileSync(join(SCENARIOS, 'plan-mcu-swap.json'), 'utf8'));
+    const dupDecision = adjudicate(plan, dupGraph, loadProfiles());
+    assert(!dupDecision.accepted && dupDecision.reasons.some((r) => r.includes('匹配到 2 个器件')), `重复位号必须使裁决拒绝模糊改版：${JSON.stringify(dupDecision.reasons)}`);
+    checks.push(`回归：同文件重复位号不再静默覆盖（${oldDesignator}→U1 后识别 2 条 U1，裁决拒绝）`);
+  }
+
+  // 回归：非空 recompute 请求尚未实现执行，必须明确拒绝而不是接受后不执行却报告通过
+  {
+    const plan = JSON.parse(readFileSync(join(SCENARIOS, 'plan-mcu-swap.json'), 'utf8'));
+    const withRecompute = { ...plan, recompute: [{ designator: 'R1', key: 'Value', formula: '20k' }] };
+    const dec = adjudicate(withRecompute, graph, loadProfiles());
+    assert(!dec.accepted && dec.reasons.some((r) => r.includes('recompute')), `非空 recompute 必须被裁决层拒绝：${JSON.stringify(dec.reasons)}`);
+    assert(dec.adjudicated.recompute.length === 0, '被拒绝的 recompute 不得进入执行清单');
+    checks.push('回归：非空 recompute 请求被裁决层明确拒绝，不再静默假通过');
+  }
 
   // 回归：PAD_NET 重映射必须校验 componentId，不得误改其他器件的同编号焊盘；Name 属性公式不得被覆写
   {
@@ -222,6 +261,52 @@ export default async function run() {
     assert(!existsSync(out), '漏改焊盘回滚后不得留下输出工程');
     try { rmSync(src, { recursive: true, force: true }); } catch { /* 忽略清理失败 */ }
     checks.push('回归：PAD_NET 重映射漏改时 padRemapCheck 失败并事务回滚');
+  }
+
+  // 回归：--report 指向输入工程目录内必须拒绝，不得覆盖原工程索引
+  {
+    const src = join(OUT, 'case01-report-guard-src');
+    const out = join(OUT, 'case01-report-guard-out');
+    mkdirSync(OUT, { recursive: true });
+    rmSync(src, { recursive: true, force: true });
+    rmSync(out, { recursive: true, force: true });
+    cloneProject(BASELINE, src);
+    const before = hashDir(src);
+    const r = runCli(['apply', src, '把主控 U1 换成 STM32F103C8T6', '--plan-file', join(SCENARIOS, 'plan-mcu-swap.json'), '--out', out, '--report', join(src, 'baseline.eprj3')]);
+    assert(r.status !== 0, `--report 指向输入工程文件时必须非零退出，实际 status=${r.status}`);
+    assert(/拒绝写入报告|输入工程目录/.test(r.stderr), `应输出明确拒绝理由，实际 stderr=${(r.stderr || '').slice(0, 200)}`);
+    assert(sameDir(before, hashDir(src)), '被拒绝的报告写入不得改动输入工程任何文件');
+    assert(!existsSync(out), '被拒绝时不应产生输出工程');
+    try { rmSync(src, { recursive: true, force: true }); } catch { /* 忽略清理失败 */ }
+    checks.push('回归：--report 指向输入工程目录内时拒绝执行，原工程字节不变');
+  }
+
+  // 回归：--report 无 .json 后缀时，JSON 与 Markdown 必须分别落盘，不得自覆盖
+  {
+    const out = join(OUT, 'case01-report-noext-out');
+    const base = join(OUT, 'case01-report-noext');
+    rmSync(out, { recursive: true, force: true });
+    rmSync(base, { recursive: true, force: true });
+    rmSync(`${base}.md`, { recursive: true, force: true });
+    const r = runCli(['apply', BASELINE, '把主控 U1 换成 STM32F103C8T6', '--plan-file', join(SCENARIOS, 'plan-mcu-swap.json'), '--out', out, '--report', base]);
+    assert(r.status === 0, `无后缀报告路径应正常完成，实际 status=${r.status} stderr=${(r.stderr || '').slice(0, 200)}`);
+    assert(existsSync(base) && existsSync(`${base}.md`), '无 .json 后缀时必须分别生成 X 与 X.md 两个文件');
+    const parsed = JSON.parse(readFileSync(base, 'utf8'));
+    assert(parsed.passed === true && typeof parsed.request === 'string', '无后缀路径应写入完整 JSON 报告');
+    assert(readFileSync(`${base}.md`, 'utf8').includes('# ReSpin 工程变更报告（ECO）'), 'Markdown 报告应写入独立的 X.md 文件');
+    checks.push('回归：--report 无 .json 后缀时分别生成 X 与 X.md，不再自覆盖');
+  }
+
+  // 回归：validate 校验失败或 EDA CLI 不存在时必须非零退出，避免 CI 误判成功
+  {
+    const bad = join(OUT, 'case01-bad-doc.esch2');
+    mkdirSync(OUT, { recursive: true });
+    writeFileSync(bad, '{"type":"DOCHEAD"}||{"docType":"NOT_A_REAL_DOC","uuid":"bad"}|\n', 'utf8');
+    const live = runCli(['validate', bad]);
+    assert(live.status !== 0, `官方校验失败时 validate 必须非零退出，实际 status=${live.status} stdout=${(live.stdout || '').slice(0, 160)}`);
+    const missing = runCli(['validate', bad], { LCEDA_CLI: '__erespin_missing_eda_cli__' });
+    assert(missing.status !== 0, `EDA CLI 不存在时 validate 必须非零退出，实际 status=${missing.status}`);
+    checks.push('回归：validate 校验失败或 CLI 缺失时返回非零退出码');
   }
 
   const d = doctor();

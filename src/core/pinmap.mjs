@@ -97,14 +97,9 @@ export function adjudicate(plan, graph, profiles) {
     });
   }
 
-  for (const rc of plan.recompute ?? []) {
-    if (!rc.designator || !rc.key || rc.formula === undefined) {
-      reasons.push('recompute 条目缺少 designator / key / formula');
-      continue;
-    }
-    const comp = [...graph.components.values()].find((c) => c.designator === rc.designator && c.domain === 'sch');
-    if (!comp) { reasons.push(`recompute 指向不存在的位号 ${rc.designator}`); continue; }
-    adjudicated.recompute.push({ ...rc, path: comp.path });
+  // recompute 尚未实现：非空请求必须明确拒绝，不能接受后不执行却报告成功。
+  if (Array.isArray(plan.recompute) && plan.recompute.length > 0) {
+    reasons.push(`recompute 请求包含 ${plan.recompute.length} 条公式重算，但确定性内核尚未实现公式重算；已拒绝该请求而非静默跳过，请移除 recompute 后重试`);
   }
 
   for (const d of plan.preserve ?? []) {

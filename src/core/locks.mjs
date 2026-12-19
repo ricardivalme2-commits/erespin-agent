@@ -4,16 +4,26 @@ import { hash, semanticDiff } from './graph.mjs';
  * 约束锁定：把「改版不许动的东西」全部固化为基线指纹。
  * 这是本工具与「让 AI 重新生成整块板」最本质的区别。
  */
+/** 非记录行（空行等）布局指纹：记录行记为 null，其余行记录哈希，用于确认整份文件逐行未变。 */
+function layoutHashes(records) {
+  const lines = records.lines ?? records.map((r) => r.raw);
+  const recLines = new Set(records.map((r) => r.lineNo));
+  return lines.map((raw, i) => (recLines.has(i + 1) ? null : hash(raw)));
+}
+
 export function buildLocks(files, graph, extra = {}) {
   const lineHashes = {};
+  const layout = {};
   for (const [path, file] of files) {
     lineHashes[path] = file.records.map((r) => hash(r.raw));
+    layout[path] = layoutHashes(file.records);
   }
   const positions = {};
   for (const c of graph.components.values()) positions[c.key] = [c.x, c.y, c.rotation];
   return {
     version: 1,
     lineHashes,
+    layout,
     designators: [...graph.components.values()].map((c) => c.designator).sort(),
     netNames: [...graph.nets].sort(),
     positions,
@@ -56,6 +66,12 @@ export function assertLocks(beforeGraph, afterGraph, locks, afterFiles, changeLo
     if (baseline.length !== file.records.length) {
       violations.push({ code: 'LINE_COUNT_CHANGED', message: `${path} 记录行数从 ${baseline.length} 变为 ${file.records.length}，禁止增删记录` });
       continue;
+    }
+    if (locks.layout?.[path]) {
+      const afterLayout = layoutHashes(file.records);
+      if (JSON.stringify(afterLayout) !== JSON.stringify(locks.layout[path])) {
+        violations.push({ code: 'FILE_LAYOUT_CHANGED', message: `${path} 的非记录行（空行/排版）与基线不一致，禁止改动` });
+      }
     }
     file.records.forEach((rec, i) => {
       if (hash(rec.raw) === baseline[i] && !rec.dirty) return;

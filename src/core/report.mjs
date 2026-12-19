@@ -21,6 +21,8 @@ export function buildEcoReport(context) {
     changes: changeLog ?? [],
     semanticDiff: diff,
     verification: verification ?? null,
+    scope: 'metadata-only',
+    libraryRebindRequired: Boolean(verification?.residualReferenceCheck?.items?.length),
     passed: Boolean(verification?.passed),
   };
 }
@@ -35,7 +37,8 @@ export function renderEcoMarkdown(report) {
   L.push(`- 执行时间：${report.startedAt} → ${report.finishedAt}（${report.durationMs} ms）`);
   L.push(`- 模型：${report.llm ? `${report.llm.provider} / ${report.llm.model}${report.llm.simulated ? '（离线回放，仅用于单元自测）' : ''}` : '未启用（使用预置 ChangePlan）'}`);
   if (report.llm?.error) L.push(`- 模型调用错误：${report.llm.error}`);
-  L.push(`- 结论：**${report.passed ? '通过' : '未通过 / 已回滚'}**`);
+  L.push(`- 结论：**${report.passed ? '记录级元数据改版复验通过（非完整换型完成）' : '未通过 / 已回滚'}**`);
+  L.push(`- 改版范围：记录级元数据（型号 / 料号 / 值 / 焊盘号）；不自动重绑器件库引用${report.libraryRebindRequired ? '，需在嘉立创EDA中人工重绑目标器件库并执行 ERC/DRC' : ''}`);
   L.push('');
   L.push('## 1. 模型提议与内核裁决');
   L.push('');
@@ -88,7 +91,7 @@ export function renderEcoMarkdown(report) {
     L.push(`- 约束锁定断言：${v.lockCheck?.passed ? '通过' : '未通过'}（${v.lockCheck?.changedLines.length ?? 0} 行授权改动，${v.lockCheck?.violations.length ?? 0} 条违规）`);
     L.push(`- 网表保留检查（器件-焊盘-网络完整映射）：${v.netlistCheck?.passed ? '通过' : '未通过'}（新增网络 ${v.netlistCheck?.addedNets.length ?? 0} / 丢失网络 ${v.netlistCheck?.removedNets.length ?? 0}；焊盘映射差异 ${v.netlistCheck?.padNetCheck?.changed?.length ?? 0} 处）`);
     L.push(`- 焊盘重映射落实检查：${v.padRemapCheck?.passed ? '通过' : '未通过'}（裁决要求 ${v.padRemapCheck?.items?.length ?? 0} 处，逐条恰好执行一次）`);
-    L.push(`- BOM 双端一致性（原理图/PCB）：${v.bomCheck?.passed ? '通过' : '未通过'}`);
+    L.push(`- BOM 双端一致性（原理图四项；PCB 必检型号/立创编号/值，PCB 端存在厂商料号时一并校验）：${v.bomCheck?.passed ? '通过' : '未通过'}`);
     if (v.lockCheck?.violations?.length) {
       for (const x of v.lockCheck.violations) L.push(`  - ❌ ${x.code}: ${x.message}`);
     }
