@@ -31,13 +31,14 @@
 | 主力扩展 | 百度 · 文心（千帆） | ERNIE 系列 | 同上 |
 | 主力扩展 | 腾讯 · 混元 | Hunyuan 系列 | 同上 |
 | 主力扩展 | MiniMax | M 系列 | 同上 |
-| 国际 | OpenAI | GPT-4o / 4.1 mini 系列 | 同上 |
 | 国际 | Anthropic | Claude Haiku / Sonnet 系列 | `ERESPIN_PROVIDER=anthropic`，原生 `/v1/messages` |
 | 国际 | Google · Gemini | Gemini Flash 系列 | OpenAI 兼容端点 |
 | 挑战 | Mistral AI | Mistral Small / Large 系列 | `openai` 兼容 |
 | 挑战 | xAI · Grok | Grok mini 系列 | `openai` 兼容 |
 | 挑战 | Cohere | Command 系列 | `openai` 兼容 |
 | 挑战 | Meta · Llama（兼容端点） | Llama 3.x 系列 | `openai` 兼容 |
+
+> **实测进展（2026-12-18 更新）**：上表为立项时的计划清单（档位保留原始填报口径）。其中深度求索 DeepSeek、月之暗面 Kimi、阿里云通义千问三家已完成真实 API 实测并通过（模型分别为 `deepseek-flash`、`kimi-k3`、`qwen3.8-max`，模型与证据见第 3 节）；其余仍为计划扩展，未实测不计入厂商数。
 
 **DeepSeek 官方配置（2026-12-09 核实，来源 `api-docs.deepseek.com`）**
 
