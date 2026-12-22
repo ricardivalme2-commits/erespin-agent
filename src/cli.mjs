@@ -1,0 +1,235 @@
+#!/usr/bin/env node
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { resolve, dirname, join, relative, isAbsolute } from 'node:path';
+import { runReSpin } from './agent.mjs';
+import { loadProject, listProjectFiles } from './core/records.mjs';
+import { buildGraph, projectSummary } from './core/graph.mjs';
+import { doctor, cliVersion, formatValidate } from './eda/cli.mjs';
+import { describeModel } from './llm/client.mjs';
+import { loadProfiles } from './core/pinmap.mjs';
+import { buildMaterialList, buildPowerTree, renderMaterialListMarkdown, renderPowerTreeMarkdown } from './core/export.mjs';
+
+const argv = process.argv.slice(2);
+const cmd = argv[0];
+
+function flags(list) {
+  const out = { _: [] };
+  for (let i = 0; i < list.length; i += 1) {
+    const a = list[i];
+    if (a.startsWith('--')) {
+      const key = a.slice(2);
+      const next = list[i + 1];
+      if (next && !next.startsWith('--')) { out[key] = next; i += 1; }
+      else out[key] = true;
+    } else out._.push(a);
+  }
+  return out;
+}
+
+function printJson(value) {
+  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+}
+
+function isInside(parent, child) {
+  const rel = relative(parent, child);
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}
+
+/** Windows 下路径大小写不敏感，比较前统一。 */
+function compareKey(p) {
+  const abs = resolve(p);
+  return process.platform === 'win32' ? abs.toLowerCase() : abs;
+}
+
+/** 报告路径：X.json → X.md；没有 .json 后缀时为 X（JSON）与 X.md（Markdown）。 */
+function deriveReportPaths(raw) {
+  const jsonPath = resolve(raw);
+  const mdPath = /\.json$/i.test(jsonPath) ? jsonPath.replace(/\.json$/i, '.md') : `${jsonPath}.md`;
+  return { jsonPath, mdPath };
+}
+
+async function main() {
+  if (!cmd || cmd === 'help' || cmd === '--help') {
+    printUsage();
+    return;
+  }
+  if (cmd === 'doctor') {
+    const d = doctor();
+    printJson({
+      cliVersion: cliVersion(),
+      cliExecutable: process.env.LCEDA_CLI || 'lceda-pro',
+      editorConnected: d.ok,
+      endpoint: d.value,
+      model: describeModel(),
+      node: process.version,
+    });
+    return;
+  }
+  if (cmd === 'analyze') {
+    const root = resolve(argv[1] || 'fixtures/baseline');
+    const files = loadProject(root);
+    printJson(projectSummary(buildGraph(files)));
+    return;
+  }
+  if (cmd === 'validate') {
+    const target = resolve(argv[1]);
+    const result = formatValidate(target);
+    printJson(result);
+    if (!result.ok) process.exitCode = 1;
+    return;
+  }
+  if (cmd === 'apply') {
+    const f = flags(argv.slice(1));
+    const projectDir = resolve(f._[0] || 'fixtures/baseline');
+    const request = f._[1] || '把主控换成国产替代型号';
+    const outDir = resolve(f.out || join(import.meta.dirname, '../out/respin'));
+    let reportPaths = null;
+    if (f.report !== undefined) {
+      if (f.report === true) {
+        process.stderr.write('错误：--report 需要指定文件路径（例如 out/respin-report.json）\n');
+        process.exitCode = 1;
+        return;
+      }
+      reportPaths = deriveReportPaths(f.report);
+      for (const p of [reportPaths.jsonPath, reportPaths.mdPath]) {
+        if (isInside(projectDir, p)) {
+          process.stderr.write(`拒绝写入报告：${p} 位于输入工程目录内，可能覆盖原工程文件；请改用工程目录之外的 --report 路径\n`);
+          process.exitCode = 1;
+          return;
+        }
+      }
+      // 输出工程是输入工程的克隆：报告（含派生的 .md）不得与其中的文件重名，否则会覆盖工程文件。
+      const outputFiles = new Map();
+      for (const rel of listProjectFiles(projectDir)) outputFiles.set(compareKey(resolve(outDir, rel)), rel);
+      for (const p of [reportPaths.jsonPath, reportPaths.mdPath]) {
+        const hit = outputFiles.get(compareKey(p));
+        if (hit) {
+          process.stderr.write(`拒绝写入报告：${p} 与输出工程文件 ${hit} 冲突（位于 --out ${outDir} 内），会覆盖输出工程内容；请改用输出工程目录之外的 --report 路径\n`);
+          process.exitCode = 1;
+          return;
+        }
+      }
+    }
+    const result = await runReSpin({
+      projectDir,
+      request,
+      outDir,
+      planFile: f['plan-file'] ? resolve(f['plan-file']) : null,
+      dryRun: Boolean(f['dry-run']),
+      editorCheck: f['editor-check'] === undefined ? undefined : Boolean(f['editor-check']),
+      rebindLibrary: f['rebind-library'] === undefined ? undefined : Boolean(f['rebind-library']),
+      autoroute: f.autoroute === undefined || f.autoroute === false ? false : (f.autoroute === true ? true : String(f.autoroute)),
+      swapFootprint: Boolean(f['swap-footprint']),
+      fixDrc: Boolean(f['fix-drc']),
+      autorouteMaxMs: f['autoroute-max-ms'] ? Number(f['autoroute-max-ms']) : undefined,
+    });
+    if (reportPaths) {
+      mkdirSync(dirname(reportPaths.jsonPath), { recursive: true });
+      mkdirSync(dirname(reportPaths.mdPath), { recursive: true });
+      writeFileSync(reportPaths.jsonPath, JSON.stringify(result.report, null, 2), 'utf8');
+      writeFileSync(reportPaths.mdPath, result.markdown, 'utf8');
+    }
+    printJson({
+      passed: result.passed,
+      stage: result.stage,
+      scope: result.report?.scope ?? null,
+      libraryRebindRequired: result.report?.libraryRebindRequired ?? null,
+      transaction: result.transaction ?? null,
+      reasons: result.reasons,
+      warnings: result.warnings,
+      changeCount: result.report?.changeCount ?? 0,
+      verification: result.report?.verification ? {
+        passed: result.report.verification.passed,
+        cliValidation: result.report.verification.cliValidation,
+        lockCheck: { passed: result.report.verification.lockCheck.passed, changedLines: result.report.verification.lockCheck.changedLines.length, violations: result.report.verification.lockCheck.violations },
+        netlistCheck: result.report.verification.netlistCheck,
+        padRemapCheck: result.report.verification.padRemapCheck,
+        bomCheck: result.report.verification.bomCheck,
+        residualReferenceCheck: result.report.verification.residualReferenceCheck,
+        editorDrc: result.report.verification.editorDrc,
+      } : null,
+      model: result.model ?? null,
+      libraryRebind: result.report?.libraryRebind ?? null,
+      postStages: result.postStages ?? [],
+    });
+    if (!result.passed) process.exitCode = 1;
+    return;
+  }
+  if (cmd === 'export') {
+    const f = flags(argv.slice(1));
+    const projectDir = resolve(f._[0] || 'fixtures/baseline');
+    const outDir = resolve(f.out || join(import.meta.dirname, '../out/export'));
+    if (isInside(projectDir, outDir)) {
+      process.stderr.write(`拒绝写入：--out ${outDir} 位于输入工程目录内，会写入工程目录；请改用工程目录之外的输出目录\n`);
+      process.exitCode = 1;
+      return;
+    }
+    const files = loadProject(projectDir);
+    const graph = buildGraph(files);
+    const profiles = loadProfiles();
+    const materialList = buildMaterialList(graph, profiles);
+    const powerTree = buildPowerTree(graph, profiles, materialList);
+    mkdirSync(outDir, { recursive: true });
+    const paths = {
+      materialListJson: join(outDir, 'material-list.json'),
+      materialListMd: join(outDir, 'material-list.md'),
+      powerTreeJson: join(outDir, 'power-tree.json'),
+      powerTreeMd: join(outDir, 'power-tree.md'),
+    };
+    writeFileSync(paths.materialListJson, JSON.stringify(materialList, null, 2), 'utf8');
+    writeFileSync(paths.materialListMd, renderMaterialListMarkdown(materialList), 'utf8');
+    writeFileSync(paths.powerTreeJson, JSON.stringify(powerTree, null, 2), 'utf8');
+    writeFileSync(paths.powerTreeMd, renderPowerTreeMarkdown(powerTree), 'utf8');
+    printJson({
+      outDir,
+      paths,
+      materialList: materialList.summary,
+      powerTree: powerTree.summary,
+      warnings: powerTree.warnings,
+    });
+    return;
+  }
+  if (cmd === 'case') {
+    const n = argv[1] || 'all';
+    const { runCases } = await import('../tests/run-all.mjs');
+    const ok = await runCases(n);
+    if (!ok) process.exitCode = 1;
+    return;
+  }
+  if (cmd === 'plan-from-file') {
+    printJson(JSON.parse(readFileSync(resolve(argv[1]), 'utf8')));
+    return;
+  }
+  printUsage();
+  process.exitCode = 1;
+}
+
+function printUsage() {
+  process.stdout.write(`ReSpin — 嘉立创EDA .eprj3 记录级改版工具
+
+用法：
+  node src/cli.mjs doctor                          检查 EDA CLI / 模型配置
+  node src/cli.mjs analyze <工程目录>               输出工程语义摘要
+  node src/cli.mjs validate <记录流文件>            调用官方 format validate
+  node src/cli.mjs export <工程目录> [--out <目录>]  导出材料清单与电源树草稿（JSON + Markdown，不调用编辑器）
+      --out <目录>         输出目录（默认 out/export；拒绝写入输入工程目录内）
+  node src/cli.mjs apply <工程目录> "<改版诉求>" [选项]
+      --plan-file <json>   使用给定的 ChangePlan（无需模型 API，用于可复现验证）
+      --out <目录>         改版后工程输出目录
+      --report <路径>      输出 ECO 报告（JSON + 同名 Markdown）
+      --dry-run            只预览，不落盘
+      --editor-check       额外调用本机嘉立创EDA运行 ERC/DRC，对比改版前后新增违规项
+      --rebind-library     提交后调用本机嘉立创EDA库检索，把目标器件文档写入输出并切换器件库引用
+      --swap-footprint     提交后尝试把 PCB 器件 Footprint 引用切到目标封装文档；需配合 --editor-check，DRC 新增阻断即回滚
+      --fix-drc            提交后调用编辑器原生 importChanges 尝试修复网表同步类存量告警；无变化/变差则保持原输出
+      --autoroute [nets]   提交后调用编辑器原生自动布线（可只布逗号分隔的网络，如 3V3,GND）；轮询到 completed 才保存，超时/失败/新增阻断不回写
+      --autoroute-max-ms N 自动布线作业轮询上限（默认 180000）
+  node src/cli.mjs case 1|2|3|4|5|6|all          运行内置测试案例
+  npm test                                      运行全部测试案例
+`);
+}
+
+main().catch((err) => {
+  process.stderr.write(`${err.stack || err.message}\n`);
+  process.exitCode = 1;
+});

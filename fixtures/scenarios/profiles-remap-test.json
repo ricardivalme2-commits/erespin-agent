@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "note": "测试专用合成档案（仅用于验证 PAD_NET 焊盘重映射机制，不代表任何真实器件数据）。其中 DEMO_REMAP_MCU 是虚构器件：除 USART1_TX/RX 焊盘号为 42/43 外与 CH32V203C8T6 相同。真实器件档案见 profiles/devices.json。",
+  "devices": {
+    "CH32V203C8T6": {
+      "family": "MCU",
+      "package": "LQFP-48",
+      "manufacturerPart": "CH32V203C8T6",
+      "supplierPart": "C2977777",
+      "value": "CH32V203C8T6",
+      "footprint": "LQFP-48_7x7mm_P0.5mm",
+      "signals": {
+        "VDD": "24", "VSS": "23", "NRST": "7", "BOOT0": "44",
+        "OSC_IN": "5", "OSC_OUT": "6",
+        "USART1_TX": "30", "USART1_RX": "31",
+        "SWDIO": "34", "SWCLK": "37", "USB_DM": "32", "USB_DP": "33"
+      }
+    },
+    "DEMO_REMAP_MCU": {
+      "family": "MCU",
+      "package": "LQFP-48",
+      "manufacturerPart": "DEMO_REMAP_MCU",
+      "supplierPart": "C0000000",
+      "value": "DEMO_REMAP_MCU",
+      "footprint": "LQFP-48_7x7mm_P0.5mm",
+      "signals": {
+        "VDD": "24", "VSS": "23", "NRST": "7", "BOOT0": "44",
+        "OSC_IN": "5", "OSC_OUT": "6",
+        "USART1_TX": "42", "USART1_RX": "43",
+        "SWDIO": "34", "SWCLK": "37", "USB_DM": "32", "USB_DP": "33"
+      }
+    }
+  },
+  "compatibleSubstitutions": [
+    { "from": "CH32V203C8T6", "to": "DEMO_REMAP_MCU", "kind": "pin-remap", "note": "合成测试器件：仅用于验证焊盘重映射机制，非真实器件数据" }
+  ]
+}

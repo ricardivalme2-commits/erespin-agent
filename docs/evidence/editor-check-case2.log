@@ -1,0 +1,15 @@
+$ ERESPIN_EDITOR_CHECK=1 node src/cli.mjs case 2
+ReSpin 测试案例
+
+PASS  案例 2 · Pin-to-Pin 换主控的精准增量改版
+      - 完整流程通过：模型提议 → 裁决 → 写入 → 复验
+      - 官方校验 2 份文件；授权改动 8 行；违规 0 条
+      - 器件位置 / 板框 / 布线几何零改动
+      - 原理图器件型号 + 立创编号 + PCB 属性三端联动（测试同时断言原理图与 PCB 两端）
+      - 回归：Name 公式 ={Value} 未被覆写
+      - 已知限制已暴露：残留旧器件库引用 3 项（partId / Symbol / Device），不阻断但需在编辑器中重绑目标器件库
+      - 口径收紧：scope=metadata-only、libraryRebindRequired=true；BOM 仅校验各端实际存在的字段
+      - 原工程字节级不变，输出为独立完整工程
+      - ECO 报告已输出：out/case02-report.json / out/case02-ECO.md
+
+全部通过：1 个案例

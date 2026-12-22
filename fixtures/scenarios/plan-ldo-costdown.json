@@ -1,0 +1,13 @@
+{
+  "intent": "把 LDO U2 降本替换为 XC6206P332MR（错误示例：XC6206P332MR 为 SOT-23-3L 三引脚封装，与 SOT-23-5 的 ME6211C33M5G 不同封装，裁决层应拒绝）",
+  "replacements": [
+    {
+      "designator": "U2",
+      "from": "ME6211C33M5G",
+      "to": "XC6206P332MR",
+      "reason": "曾被误标为同封装 LDO 降本替代，已从 compatibleSubstitutions 移除"
+    }
+  ],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": ["跨封装替代不在本工具范围内"]
+}

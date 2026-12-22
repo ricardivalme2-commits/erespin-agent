@@ -1,0 +1,18 @@
+{
+  "format": "eprj3",
+  "name": "baseline",
+  "version": "1.0",
+  "description": "ReSpin Agent 最小可复现基线工程；记录流依据官方 doc format 构造并通过 format validate 校验",
+  "documents": [
+    {
+      "type": "SCH",
+      "path": "sch/Main/P1.esch2",
+      "uuid": "000000000000000b"
+    },
+    {
+      "type": "PCB",
+      "path": "pcb/Board1.epcb2",
+      "uuid": "000000000000000c"
+    }
+  ]
+}

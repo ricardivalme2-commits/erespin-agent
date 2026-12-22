@@ -1,0 +1,13 @@
+{
+  "intent": "把主控 U1 换成 GD32F103C8T6（与 STM32F103C8T6 同为 LQFP-48 且引脚定义一致，Pin-to-Pin，无需重映射焊盘）",
+  "replacements": [
+    {
+      "designator": "U1",
+      "from": "CH32V203C8T6",
+      "to": "GD32F103C8T6",
+      "reason": "国产替代，LQFP-48 引脚定义与原型一致（USART1 默认仍在 30/31 脚）"
+    }
+  ],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": ["固件与外设时序需按 GD32 数据手册复核"]
+}

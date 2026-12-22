@@ -1,0 +1,13 @@
+{
+  "intent": "把 LDO U2 从 ME6211C33M5G 换成 LP5907MFX-3.3/NOPB（同 SOT-23-5 引脚顺序，3.3V 输出）",
+  "replacements": [
+    {
+      "designator": "U2",
+      "from": "ME6211C33M5G",
+      "to": "LP5907MFX-3.3/NOPB",
+      "reason": "同封装同引脚，3.3V 固定输出；最大输出电流从 0.5A 降到 0.25A"
+    }
+  ],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": ["需确认 3V3 负载电流不超过 0.25A，并复核输入电容/输出电容与使能电平"]
+}

@@ -1,0 +1,8 @@
+{
+  "intent": "把主控 U1 从 STM32F103C8T6 换成引脚兼容的国产替代 GD32F103C8T6",
+  "replacements": [
+    { "designator": "U1", "from": "STM32F103C8T6", "to": "GD32F103C8T6", "reason": "LQFP-48 pin-to-pin 国产替代" }
+  ],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": []
+}

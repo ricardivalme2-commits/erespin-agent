@@ -1,0 +1,13 @@
+{
+  "intent": "把主控 U1 从 CH32V203C8T6 换成 Pin-to-Pin 的 CKS32F103C8T6",
+  "replacements": [
+    {
+      "designator": "U1",
+      "from": "CH32V203C8T6",
+      "to": "CKS32F103C8T6",
+      "reason": "同封装同引脚分布的国产替代，供货信息见器件档案"
+    }
+  ],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": ["换型后需在编辑器中复核固件时钟与外设配置"]
+}

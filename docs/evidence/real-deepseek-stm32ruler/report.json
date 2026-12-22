@@ -1,0 +1,3555 @@
+{
+  "schema": "erespin-eco-report/1",
+  "topic": "#嘉立创EDA AI生态热身赛",
+  "request": "把主控 U1 从 STM32F103C8T6 换成引脚兼容的 GD32F103C8T6，其余器件、网络、布局都保持不变",
+  "startedAt": "2026-12-22T17:41:55.066Z",
+  "finishedAt": "2026-12-22T17:44:39.829Z",
+  "durationMs": 164763,
+  "outputDir": "D:\\2026-12-20-00-07-47\\erespin-agent\\out\\real-model-deepseek-stm32ruler",
+  "llm": {
+    "provider": "openai",
+    "model": "deepseek-v4-pro",
+    "version": "deepseek-v4-pro",
+    "latencyMs": 4681,
+    "usage": {
+      "prompt_tokens": 6961,
+      "completion_tokens": 426,
+      "total_tokens": 7387,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 172,
+        "safety_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 6449
+    },
+    "simulated": false,
+    "temperature": 0
+  },
+  "plan": {
+    "intent": "将主控 U1 从 STM32F103C8T6 更换为引脚兼容的 GD32F103C8T6，其余器件、网络、布局保持不变",
+    "replacements": [
+      {
+        "designator": "U1",
+        "from": "STM32F103C8T6",
+        "to": "GD32F103C8T6",
+        "reason": "同 LQFP-48 封装与 STM32F103 引脚定义一致，可直接换型；固件需按目标厂商外设/时钟差异重新编译验证"
+      }
+    ],
+    "preserve": [
+      "boardOutline",
+      "layers",
+      "netNames",
+      "traces",
+      "positions",
+      "designators"
+    ],
+    "risks": [
+      "GD32F103C8T6 供电电压范围为 2.6V-3.6V，需确认板内 3V3 轨满足此范围",
+      "固件需针对 GD32 的时钟树和外设差异重新编译验证",
+      "若使用 USB 或模拟外设，需确认电气参数与引脚功能兼容"
+    ]
+  },
+  "adjudication": {
+    "accepted": true,
+    "reasons": [],
+    "warnings": [
+      "U1: 供电范围由 2V–3.6V 收窄为 2.6V–3.6V，需确认板载供电与上下限余量"
+    ],
+    "signalChecks": [
+      {
+        "designator": "U1",
+        "from": "STM32F103C8T6",
+        "to": "GD32F103C8T6",
+        "signalCount": 12
+      }
+    ],
+    "electricalChecks": [
+      {
+        "designator": "U1",
+        "kind": "supply-rail",
+        "passed": true,
+        "detail": "板载网络 3V3 为 3.3V，在 GD32F103C8T6 标称供电范围 2.6V–3.6V 内",
+        "net": "3V3",
+        "railV": 3.3,
+        "range": [
+          2.6,
+          3.6
+        ]
+      },
+      {
+        "designator": "U1",
+        "kind": "supply-range",
+        "passed": true,
+        "detail": "U1: 供电范围由 2V–3.6V 收窄为 2.6V–3.6V，需确认板载供电与上下限余量",
+        "fromRange": [
+          2,
+          3.6
+        ],
+        "toRange": [
+          2.6,
+          3.6
+        ],
+        "narrowed": true
+      },
+      {
+        "designator": "U1",
+        "kind": "temperature-range",
+        "passed": true,
+        "detail": "工作温度范围 -40–85°C 覆盖原范围",
+        "narrowed": false
+      },
+      {
+        "designator": "U1",
+        "kind": "cpu-core",
+        "passed": true,
+        "detail": "内核架构一致（ARM Cortex-M3）",
+        "changed": false
+      },
+      {
+        "designator": "U1",
+        "kind": "max-frequency",
+        "passed": true,
+        "detail": "最大主频 72MHz → 108MHz",
+        "reduced": false
+      },
+      {
+        "designator": "U1",
+        "kind": "memory",
+        "passed": true,
+        "detail": "U1: 片上存储 Flash 64KB → 64KB、RAM 20KB → 20KB",
+        "reduced": false,
+        "flashChecked": true,
+        "ramChecked": true,
+        "fromFlashKB": 64,
+        "toFlashKB": 64,
+        "fromRamKB": 20,
+        "toRamKB": 20
+      }
+    ]
+  },
+  "changeCount": 2,
+  "changes": [
+    {
+      "path": "sch/Ruler1/P1.esch2",
+      "lineNo": 2595,
+      "kind": "schematic-component",
+      "before": {
+        "partId": "STM32F103C8T6.1",
+        "x": 585,
+        "y": 405,
+        "rotation": 0,
+        "isMirror": false,
+        "attrs": {
+          "Footprints": "[]",
+          "Devices": "[]",
+          "DeviceName": "{\"name\":\"STM32F103C8T6\",\"uuid\":\"23f6aedfff05adc2\",\"source\":\"\"}",
+          "FootprintName": null,
+          "isSwitchClose": false,
+          "pinClass": {},
+          "differentialPairClass": {},
+          "Symbols": "[]"
+        },
+        "zIndex": 1,
+        "yAxisDirection": "up"
+      },
+      "after": {
+        "partId": "STM32F103C8T6.1",
+        "x": 585,
+        "y": 405,
+        "rotation": 0,
+        "isMirror": false,
+        "attrs": {
+          "Footprints": "[]",
+          "Devices": "[]",
+          "DeviceName": "{\"name\":\"GD32F103C8T6\",\"uuid\":\"23f6aedfff05adc2\",\"source\":\"\"}",
+          "FootprintName": null,
+          "isSwitchClose": false,
+          "pinClass": {},
+          "differentialPairClass": {},
+          "Symbols": "[]"
+        },
+        "zIndex": 1,
+        "yAxisDirection": "up"
+      },
+      "reason": "同 LQFP-48 封装与 STM32F103 引脚定义一致，可直接换型；固件需按目标厂商外设/时钟差异重新编译验证",
+      "designator": "U1"
+    },
+    {
+      "path": "pcb/Ruler1.epcb2",
+      "lineNo": 3710,
+      "kind": "pcb-component",
+      "before": {
+        "partitionId": "",
+        "groupId": 0,
+        "layerId": 1,
+        "x": 2953.4552,
+        "y": 525,
+        "angle": -135,
+        "attrs": {
+          "Unique ID": "gge1",
+          "Reuse Block": "",
+          "Group ID": "",
+          "Channel ID": "$1I4",
+          "DeviceName": "{\"name\":\"STM32F103C8T6\",\"source\":\"\",\"uuid\":\"23f6aedfff05adc2\"}"
+        },
+        "locked": false,
+        "zIndex": -1,
+        "specialColor": null,
+        "pinSwap": false,
+        "pinSwapInfo": {
+          "3c5afb0673db1e6be104": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be105": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be106": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be107": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be108": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be109": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be110": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be111": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be112": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be113": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be114": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be115": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be116": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be117": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be118": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be119": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be120": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be121": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be122": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be123": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be124": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be125": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be126": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be127": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be128": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be129": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be130": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be131": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be132": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be133": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be134": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be135": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be136": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be137": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be138": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be139": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be140": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be141": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be142": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be143": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be144": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be145": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be146": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be147": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be148": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be149": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be150": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be151": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          }
+        },
+        "footprintPrimitives": true
+      },
+      "after": {
+        "partitionId": "",
+        "groupId": 0,
+        "layerId": 1,
+        "x": 2953.4552,
+        "y": 525,
+        "angle": -135,
+        "attrs": {
+          "Unique ID": "gge1",
+          "Reuse Block": "",
+          "Group ID": "",
+          "Channel ID": "$1I4",
+          "DeviceName": "{\"name\":\"GD32F103C8T6\",\"source\":\"\",\"uuid\":\"23f6aedfff05adc2\"}"
+        },
+        "locked": false,
+        "zIndex": -1,
+        "specialColor": null,
+        "pinSwap": false,
+        "pinSwapInfo": {
+          "3c5afb0673db1e6be104": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be105": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be106": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be107": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be108": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be109": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be110": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be111": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be112": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be113": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be114": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be115": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be116": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be117": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be118": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be119": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be120": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be121": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be122": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be123": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be124": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be125": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be126": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be127": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be128": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be129": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be130": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be131": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be132": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be133": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be134": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be135": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be136": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be137": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be138": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be139": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be140": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be141": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be142": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be143": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be144": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be145": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be146": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be147": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be148": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be149": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be150": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "3c5afb0673db1e6be151": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          }
+        },
+        "footprintPrimitives": true
+      },
+      "reason": "三端联动",
+      "designator": "U1"
+    }
+  ],
+  "semanticDiff": {
+    "changes": [
+      {
+        "kind": "component-changed",
+        "key": "pcb/Ruler1.epcb2::U1::3c5afb0673db1e6b",
+        "designator": "U1",
+        "field": "deviceName",
+        "from": "{\"name\":\"STM32F103C8T6\",\"source\":\"\",\"uuid\":\"23f6aedfff05adc2\"}",
+        "to": "{\"name\":\"GD32F103C8T6\",\"source\":\"\",\"uuid\":\"d80395d0da0a7a96\"}"
+      },
+      {
+        "kind": "component-changed",
+        "key": "pcb/Ruler1.epcb2::U1::3c5afb0673db1e6b",
+        "designator": "U1",
+        "field": "device",
+        "from": "23f6aedfff05adc2",
+        "to": "d80395d0da0a7a96"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Ruler1/P1.esch2::U1::d1aba217356dd707",
+        "designator": "U1",
+        "field": "deviceName",
+        "from": "{\"name\":\"STM32F103C8T6\",\"uuid\":\"23f6aedfff05adc2\",\"source\":\"\"}",
+        "to": "{\"name\":\"GD32F103C8T6\",\"uuid\":\"d80395d0da0a7a96\",\"source\":\"\"}"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Ruler1/P1.esch2::U1::d1aba217356dd707",
+        "designator": "U1",
+        "field": "partId",
+        "from": "STM32F103C8T6.1",
+        "to": "GD32F103C8T6.1"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Ruler1/P1.esch2::U1::d1aba217356dd707",
+        "designator": "U1",
+        "field": "symbol",
+        "from": "f15d1913343ec500",
+        "to": "56450ff4654acd9e"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Ruler1/P1.esch2::U1::d1aba217356dd707",
+        "designator": "U1",
+        "field": "device",
+        "from": "23f6aedfff05adc2",
+        "to": "d80395d0da0a7a96"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3564,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3565,
+        "from": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3570,
+        "from": "PA0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3571,
+        "from": "PA1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3576,
+        "from": "PA6"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3577,
+        "from": "PA7"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3582,
+        "from": "PB11"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3583,
+        "from": "PB12"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3588,
+        "from": "PA9"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3589,
+        "from": "PA10"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3594,
+        "from": "PA15"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3595,
+        "from": "PB3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3600,
+        "from": "PB8"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3601,
+        "from": "PB9"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3644,
+        "from": "PC13"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3645,
+        "from": "$1N84"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3650,
+        "from": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3651,
+        "from": "NRST"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3662,
+        "from": "VBAT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3663,
+        "from": "PC13"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3664,
+        "from": "OSC32_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3665,
+        "from": "OSC32_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3666,
+        "from": "OSC_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3667,
+        "from": "OSC_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3668,
+        "from": "NRST"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3669,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3670,
+        "from": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3671,
+        "from": "PA0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3672,
+        "from": "PA1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3673,
+        "from": "PA2"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3674,
+        "from": "PA3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3675,
+        "from": "PA4"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3676,
+        "from": "PA5"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3677,
+        "from": "PA6"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3678,
+        "from": "PA7"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3679,
+        "from": "PB0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3680,
+        "from": "PB1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3681,
+        "from": "PB2_BOOT1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3682,
+        "from": "PB10"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3683,
+        "from": "PB11"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3684,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3685,
+        "from": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3686,
+        "from": "PB12"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3687,
+        "from": "PB13"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3688,
+        "from": "PB14"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3689,
+        "from": "PB15"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3690,
+        "from": "PA8"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3691,
+        "from": "PA9"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3692,
+        "from": "PA10"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3693,
+        "from": "PA11_D-"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3694,
+        "from": "PA12_D+"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3695,
+        "from": "PA13_SWDIO"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3696,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3697,
+        "from": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3698,
+        "from": "PA14_SWCLK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3699,
+        "from": "PA15"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3704,
+        "from": "PB7"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3705,
+        "from": "BOOT0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3716,
+        "from": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3717,
+        "from": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3746,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3747,
+        "from": "OSC_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3753,
+        "from": "OSC32_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3761,
+        "from": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3762,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3768,
+        "from": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3769,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3775,
+        "from": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3776,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3782,
+        "from": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3783,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3789,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3790,
+        "from": "OSC_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3796,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3797,
+        "from": "OSC_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3803,
+        "from": "OSC32_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3804,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3811,
+        "from": "OSC32_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3824,
+        "from": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3825,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3831,
+        "from": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3832,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3981,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3982,
+        "from": null,
+        "to": "PA13_SWDIO"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3983,
+        "from": null,
+        "to": "PA14_SWCLK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3984,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3989,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3990,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3991,
+        "from": null,
+        "to": "$1N261"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3992,
+        "from": null,
+        "to": "$1N259"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3993,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3994,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 3999,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4000,
+        "from": null,
+        "to": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4001,
+        "from": null,
+        "to": "VBAT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4002,
+        "from": null,
+        "to": "PC13"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4003,
+        "from": null,
+        "to": "OSC32_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4004,
+        "from": null,
+        "to": "OSC32_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4005,
+        "from": null,
+        "to": "PA0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4006,
+        "from": null,
+        "to": "PA1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4007,
+        "from": null,
+        "to": "PA2"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4008,
+        "from": null,
+        "to": "PA3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4009,
+        "from": null,
+        "to": "PA4"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4010,
+        "from": null,
+        "to": "PA5"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4011,
+        "from": null,
+        "to": "PA6"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4012,
+        "from": null,
+        "to": "PA7"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4013,
+        "from": null,
+        "to": "PB0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4014,
+        "from": null,
+        "to": "PB1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4015,
+        "from": null,
+        "to": "PB2_BOOT1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4016,
+        "from": null,
+        "to": "PB10"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4017,
+        "from": null,
+        "to": "PB11"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4018,
+        "from": null,
+        "to": "PB12"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4019,
+        "from": null,
+        "to": "PB13"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4020,
+        "from": null,
+        "to": "PB14"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4021,
+        "from": null,
+        "to": "PB15"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4022,
+        "from": null,
+        "to": "PA8"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4023,
+        "from": null,
+        "to": "PA9"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4024,
+        "from": null,
+        "to": "PA10"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4025,
+        "from": null,
+        "to": "PA11_D-"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4026,
+        "from": null,
+        "to": "PA12_D+"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4027,
+        "from": null,
+        "to": "PA13_SWDIO"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4028,
+        "from": null,
+        "to": "PA14_SWCLK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4029,
+        "from": null,
+        "to": "PA15"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4030,
+        "from": null,
+        "to": "PB3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4031,
+        "from": null,
+        "to": "PB4"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4032,
+        "from": null,
+        "to": "PB5"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4033,
+        "from": null,
+        "to": "PB6"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4034,
+        "from": null,
+        "to": "PB7"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4035,
+        "from": null,
+        "to": "PB8"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4036,
+        "from": null,
+        "to": "PB9"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4037,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4038,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4049,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4050,
+        "from": null,
+        "to": "$1N84"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4055,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4056,
+        "from": null,
+        "to": "$1N7"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4061,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4062,
+        "from": null,
+        "to": "$1N8"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4067,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4068,
+        "from": null,
+        "to": "PA12_D+"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4073,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4074,
+        "from": null,
+        "to": "$1N83"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4079,
+        "from": null,
+        "to": "PC13"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4080,
+        "from": null,
+        "to": "$1N84"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4085,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4086,
+        "from": null,
+        "to": "NRST"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4091,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4092,
+        "from": null,
+        "to": "NRST"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4097,
+        "from": null,
+        "to": "VBAT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4098,
+        "from": null,
+        "to": "PC13"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4099,
+        "from": null,
+        "to": "OSC32_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4100,
+        "from": null,
+        "to": "OSC32_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4101,
+        "from": null,
+        "to": "OSC_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4102,
+        "from": null,
+        "to": "OSC_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4103,
+        "from": null,
+        "to": "NRST"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4104,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4105,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4106,
+        "from": null,
+        "to": "PA0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4107,
+        "from": null,
+        "to": "PA1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4108,
+        "from": null,
+        "to": "PA2"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4109,
+        "from": null,
+        "to": "PA3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4110,
+        "from": null,
+        "to": "PA4"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4111,
+        "from": null,
+        "to": "PA5"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4112,
+        "from": null,
+        "to": "PA6"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4113,
+        "from": null,
+        "to": "PA7"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4114,
+        "from": null,
+        "to": "PB0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4115,
+        "from": null,
+        "to": "PB1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4116,
+        "from": null,
+        "to": "PB2_BOOT1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4117,
+        "from": null,
+        "to": "PB10"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4118,
+        "from": null,
+        "to": "PB11"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4119,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4120,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4121,
+        "from": null,
+        "to": "PB12"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4122,
+        "from": null,
+        "to": "PB13"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4123,
+        "from": null,
+        "to": "PB14"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4124,
+        "from": null,
+        "to": "PB15"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4125,
+        "from": null,
+        "to": "PA8"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4126,
+        "from": null,
+        "to": "PA9"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4127,
+        "from": null,
+        "to": "PA10"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4128,
+        "from": null,
+        "to": "PA11_D-"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4129,
+        "from": null,
+        "to": "PA12_D+"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4130,
+        "from": null,
+        "to": "PA13_SWDIO"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4131,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4132,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4133,
+        "from": null,
+        "to": "PA14_SWCLK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4134,
+        "from": null,
+        "to": "PA15"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4135,
+        "from": null,
+        "to": "PB3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4136,
+        "from": null,
+        "to": "PB4"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4137,
+        "from": null,
+        "to": "PB5"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4138,
+        "from": null,
+        "to": "PB6"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4139,
+        "from": null,
+        "to": "PB7"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4140,
+        "from": null,
+        "to": "BOOT0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4141,
+        "from": null,
+        "to": "PB8"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4142,
+        "from": null,
+        "to": "PB9"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4143,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4144,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4150,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4151,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4152,
+        "from": null,
+        "to": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4153,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4154,
+        "from": null,
+        "to": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4180,
+        "from": null,
+        "to": "OSC_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4181,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4182,
+        "from": null,
+        "to": "OSC_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4183,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4188,
+        "from": null,
+        "to": "OSC32_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4189,
+        "from": null,
+        "to": "OSC32_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4196,
+        "from": null,
+        "to": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4197,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4203,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4204,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4210,
+        "from": null,
+        "to": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4211,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4217,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4218,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4224,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4225,
+        "from": null,
+        "to": "OSC_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4231,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4232,
+        "from": null,
+        "to": "OSC_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4238,
+        "from": null,
+        "to": "OSC32_IN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4239,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4245,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4246,
+        "from": null,
+        "to": "OSC32_OUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4252,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4253,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4259,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4260,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4266,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4267,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4273,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4274,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4280,
+        "from": null,
+        "to": "NRST"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 4281,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 5530,
+        "from": null,
+        "to": "$1N259"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 5531,
+        "from": null,
+        "to": "PB2_BOOT1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 5536,
+        "from": null,
+        "to": "BOOT0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 5537,
+        "from": null,
+        "to": "$1N261"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 6279,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 6280,
+        "from": null,
+        "to": "$1N83"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8003,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8004,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8005,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8006,
+        "from": null,
+        "to": "PA11_D-"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8007,
+        "from": null,
+        "to": "PA12_D+"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8008,
+        "from": null,
+        "to": "$1N7"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8009,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8010,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8011,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8012,
+        "from": null,
+        "to": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8013,
+        "from": null,
+        "to": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8014,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8015,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8016,
+        "from": null,
+        "to": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8017,
+        "from": null,
+        "to": "+5V"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8018,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8019,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8020,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8021,
+        "from": null,
+        "to": "$1N8"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8022,
+        "from": null,
+        "to": "PA12_D+"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8023,
+        "from": null,
+        "to": "PA11_D-"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8024,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8025,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/Ruler1.epcb2",
+        "lineNo": 8026,
+        "from": null,
+        "to": ""
+      }
+    ],
+    "addedNets": [],
+    "removedNets": [],
+    "changedCount": 269
+  },
+  "verification": {
+    "passed": true,
+    "scope": "metadata-only",
+    "libraryRebindRequired": false,
+    "completionNote": "passed=true 且库引用已切换到目标器件文档（--rebind-library）；SYMBOL 沿用原符号图形，仍需在嘉立创EDA中打开工程执行完整 ERC/DRC 确认。",
+    "mode": "live",
+    "cliValidation": [
+      {
+        "file": "panel/Panel1.epan2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": true,
+        "errorCount": 0,
+        "baselineErrorCount": 0,
+        "inheritedErrorCount": 0,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 0,
+        "command": "D:/lceda-pro/lceda-pro.exe format validate --file D:\\2026-12-20-00-07-47\\erespin-agent\\out\\.erespin-tmp-7524-1797961369094\\panel\\Panel1.epan2",
+        "errors": []
+      },
+      {
+        "file": "pcb/Ruler1.epcb2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": false,
+        "errorCount": 28,
+        "baselineErrorCount": 28,
+        "inheritedErrorCount": 28,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 1,
+        "command": "D:/lceda-pro/lceda-pro.exe format validate --file D:\\2026-12-20-00-07-47\\erespin-agent\\out\\.erespin-tmp-7524-1797961369094\\pcb\\Ruler1.epcb2",
+        "errors": []
+      },
+      {
+        "file": "sch/Ruler1/P1.esch2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": false,
+        "errorCount": 133,
+        "baselineErrorCount": 133,
+        "inheritedErrorCount": 133,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 1,
+        "command": "D:/lceda-pro/lceda-pro.exe format validate --file D:\\2026-12-20-00-07-47\\erespin-agent\\out\\.erespin-tmp-7524-1797961369094\\sch\\Ruler1\\P1.esch2",
+        "errors": []
+      }
+    ],
+    "lockCheck": {
+      "passed": true,
+      "violations": [],
+      "changedLines": [
+        "pcb/Ruler1.epcb2:3710",
+        "sch/Ruler1/P1.esch2:2595"
+      ],
+      "authorizedLines": [
+        "sch/Ruler1/P1.esch2:2595",
+        "pcb/Ruler1.epcb2:3710"
+      ]
+    },
+    "netlistCheck": {
+      "passed": true,
+      "addedNets": [],
+      "removedNets": [],
+      "padNetCheck": {
+        "passed": true,
+        "added": [],
+        "removed": [],
+        "changed": [],
+        "comparedPads": 394
+      }
+    },
+    "padRemapCheck": {
+      "passed": true,
+      "items": [],
+      "unexpected": 0
+    },
+    "bomCheck": {
+      "passed": true,
+      "pendingRebind": false,
+      "pendingNote": null,
+      "scope": "按基线实际存在的字段校验：原理图型号必检，厂商料号/立创编号/值存在则校验；PCB 每块板均必检型号，立创编号/值/厂商料号存在则校验",
+      "items": [
+        {
+          "designator": "U1",
+          "expected": {
+            "device": "GD32F103C8T6",
+            "manufacturerPart": "GD32F103C8T6",
+            "supplierPart": "C77994",
+            "value": "GD32F103C8T6"
+          },
+          "sch": {
+            "count": 1,
+            "actual": {
+              "device": "GD32F103C8T6",
+              "manufacturerPart": null,
+              "supplierPart": null,
+              "value": null
+            },
+            "ok": true,
+            "fieldsChecked": [
+              "device"
+            ],
+            "pendingRebind": false
+          },
+          "pcb": {
+            "count": 1,
+            "actual": {
+              "device": "GD32F103C8T6",
+              "manufacturerPart": null,
+              "supplierPart": null,
+              "value": null
+            },
+            "ok": true,
+            "fieldsChecked": [
+              "device"
+            ],
+            "manufacturerPartPresent": false,
+            "pendingRebind": false,
+            "items": [
+              {
+                "path": "pcb/Ruler1.epcb2",
+                "id": "3c5afb0673db1e6b",
+                "key": "pcb/Ruler1.epcb2::U1::3c5afb0673db1e6b",
+                "actual": {
+                  "device": "GD32F103C8T6",
+                  "manufacturerPart": null,
+                  "supplierPart": null,
+                  "value": null
+                },
+                "ok": true,
+                "pendingRebind": false,
+                "fieldsChecked": [
+                  "device"
+                ],
+                "manufacturerPartPresent": false
+              }
+            ]
+          },
+          "ok": true,
+          "pendingRebind": false
+        }
+      ]
+    },
+    "residualReferenceCheck": {
+      "passed": true,
+      "blocking": false,
+      "items": [],
+      "note": "换型位号的 partId、Symbol、Device 引用均已指向目标器件或新文档，没有残留旧器件引用。"
+    },
+    "editorDrc": {
+      "enabled": true,
+      "ran": true,
+      "skipped": false,
+      "passed": true,
+      "baseline": {
+        "itemCount": 151,
+        "byType": {
+          "pcb:Clearance Error/copperThickness1oz": 151
+        },
+        "clean": false,
+        "sample": [
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||77df1a7c683071f8,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2ff4ee48680d4c03,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,c5d8e80db6fbfe5a|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,d29ee8ea9a68321b|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2115a2b186a3eba4,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||225b4f80999130fd,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||49ae3a209d68991a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||24dbc14668b6932c,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||5663d04b850ead2a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,bee1da64ecc2a687|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||644fa78e1c1bf739,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||8314945fa44c6bb9,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          }
+        ]
+      },
+      "after": {
+        "itemCount": 151,
+        "byType": {
+          "pcb:Clearance Error/copperThickness1oz": 151
+        },
+        "clean": false,
+        "sample": [
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||77df1a7c683071f8,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2ff4ee48680d4c03,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,c5d8e80db6fbfe5a|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,d29ee8ea9a68321b|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2115a2b186a3eba4,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||225b4f80999130fd,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||49ae3a209d68991a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||24dbc14668b6932c,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||5663d04b850ead2a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,bee1da64ecc2a687|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||644fa78e1c1bf739,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||8314945fa44c6bb9,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          }
+        ]
+      },
+      "inherited": {
+        "itemCount": 151,
+        "byType": {
+          "pcb:Clearance Error/copperThickness1oz": 151
+        },
+        "clean": false,
+        "sample": [
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||77df1a7c683071f8,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2ff4ee48680d4c03,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,c5d8e80db6fbfe5a|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,d29ee8ea9a68321b|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2115a2b186a3eba4,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||225b4f80999130fd,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||49ae3a209d68991a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||24dbc14668b6932c,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||5663d04b850ead2a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,bee1da64ecc2a687|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||644fa78e1c1bf739,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||8314945fa44c6bb9,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||20d5440fc8961426,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||194db299935909dd,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||7e83756e7632ef51,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,e1de3a3797586063|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2ce98c6b90aa248d,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||3bf07401de14cb39,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||21de0101ff6f11f0,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Clearance Error",
+            "rule": "copperThickness1oz",
+            "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||5a24fc8b3b7bcea7,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+            "page": "pcb/Ruler1.epcb2"
+          }
+        ]
+      },
+      "baselineTouchedCount": 0,
+      "baselineTouched": [],
+      "newViolationCount": 0,
+      "newViolations": [],
+      "pendingNetlistSyncCount": 0,
+      "pendingNetlistSync": [],
+      "allowPendingNetlistSync": true,
+      "newWarningCount": 0,
+      "newWarnings": [],
+      "resolvedCount": 0,
+      "resolvedItems": [],
+      "invokeErrors": [],
+      "unopenedPages": [],
+      "baselineUnopenedPages": [],
+      "baselineClean": false,
+      "note": "编辑器 ERC/DRC 增量检查：阻断判定为改版后不新增 error/fatal 类违规，也不新增打不开的页面；新增 warn 单列不阻断；单页 openDocument 失败单独列为 unopenedPages（基线与改后都打不开的页面属存量覆盖缺口，不冒充已检查）；基线存量违规（inherited）原样列出、不阻断，也不改写未授权记录去消除；与换型位号相关的基线项列在 baselineTouched 并标注重绑后是否消除（resolved）。增量比较不等同于电气重新验证。"
+    },
+    "semanticDiff": {
+      "changes": [
+        {
+          "kind": "component-changed",
+          "key": "pcb/Ruler1.epcb2::U1::3c5afb0673db1e6b",
+          "designator": "U1",
+          "field": "deviceName",
+          "from": "{\"name\":\"STM32F103C8T6\",\"source\":\"\",\"uuid\":\"23f6aedfff05adc2\"}",
+          "to": "{\"name\":\"GD32F103C8T6\",\"source\":\"\",\"uuid\":\"23f6aedfff05adc2\"}"
+        },
+        {
+          "kind": "component-changed",
+          "key": "sch/Ruler1/P1.esch2::U1::d1aba217356dd707",
+          "designator": "U1",
+          "field": "deviceName",
+          "from": "{\"name\":\"STM32F103C8T6\",\"uuid\":\"23f6aedfff05adc2\",\"source\":\"\"}",
+          "to": "{\"name\":\"GD32F103C8T6\",\"uuid\":\"23f6aedfff05adc2\",\"source\":\"\"}"
+        }
+      ],
+      "addedNets": [],
+      "removedNets": [],
+      "changedCount": 2
+    }
+  },
+  "scope": "metadata-only+library-rebind",
+  "libraryRebindRequired": false,
+  "libraryRebind": {
+    "attempted": true,
+    "status": "applied",
+    "applied": true,
+    "reason": null,
+    "items": [
+      {
+        "designator": "U1",
+        "to": "GD32F103C8T6",
+        "lcsc": "C77994",
+        "schRel": "sch/Ruler1/P1.esch2",
+        "changedLines": 7,
+        "addedDocs": [
+          {
+            "file": "sch/Ruler1/P1.esch2",
+            "docType": "FOOTPRINT",
+            "uuid": "6b23ccde138437d3",
+            "lines": 183
+          },
+          {
+            "file": "sch/Ruler1/P1.esch2",
+            "docType": "SYMBOL",
+            "uuid": "56450ff4654acd9e",
+            "lines": 250
+          },
+          {
+            "file": "sch/Ruler1/P1.esch2",
+            "docType": "DEVICE",
+            "uuid": "d80395d0da0a7a96",
+            "lines": 2
+          },
+          {
+            "file": "pcb/Ruler1.epcb2",
+            "docType": "SYMBOL",
+            "uuid": "56450ff4654acd9e",
+            "lines": 250
+          },
+          {
+            "file": "pcb/Ruler1.epcb2",
+            "docType": "FOOTPRINT",
+            "uuid": "6b23ccde138437d3",
+            "lines": 183
+          },
+          {
+            "file": "pcb/Ruler1.epcb2",
+            "docType": "DEVICE",
+            "uuid": "d80395d0da0a7a96",
+            "lines": 2
+          }
+        ],
+        "clonedSymbol": {
+          "from": "f15d1913343ec500",
+          "to": "56450ff4654acd9e",
+          "fromPartId": "STM32F103C8T6.1",
+          "toPartId": "GD32F103C8T6.1"
+        },
+        "footprintReused": "TQFP-48_L7.0-W7.0-P0.50-LS9.0-BL"
+      }
+    ],
+    "written": [
+      "sch/Ruler1/P1.esch2",
+      "pcb/Ruler1.epcb2"
+    ],
+    "verification": {
+      "rebind": {
+        "passed": true,
+        "violations": [],
+        "designatorChecks": [
+          {
+            "designator": "U1",
+            "ok": true,
+            "expected": {
+              "manufacturerPart": "GD32F103C8T6",
+              "supplierPart": "C77994",
+              "symbol": "56450ff4654acd9e",
+              "device": "d80395d0da0a7a96",
+              "footprint": "6b23ccde138437d3",
+              "partId": "GD32F103C8T6.1"
+            },
+            "sch": {
+              "deviceName": "{\"name\":\"GD32F103C8T6\",\"uuid\":\"d80395d0da0a7a96\",\"source\":\"\"}",
+              "manufacturerPart": null,
+              "supplierPart": null,
+              "symbol": "56450ff4654acd9e",
+              "device": "d80395d0da0a7a96",
+              "footprint": null,
+              "footprintRef": null,
+              "partId": "GD32F103C8T6.1"
+            },
+            "pcb": {
+              "path": "pcb/Ruler1.epcb2",
+              "id": "3c5afb0673db1e6b",
+              "deviceName": "GD32F103C8T6",
+              "deviceUuid": "d80395d0da0a7a96",
+              "deviceAttr": "d80395d0da0a7a96",
+              "footprint": "b0efb7fde3b99542_3c5afb0673db1e6b",
+              "ok": true
+            },
+            "pcbChecks": [
+              {
+                "path": "pcb/Ruler1.epcb2",
+                "id": "3c5afb0673db1e6b",
+                "deviceName": "GD32F103C8T6",
+                "deviceUuid": "d80395d0da0a7a96",
+                "deviceAttr": "d80395d0da0a7a96",
+                "footprint": "b0efb7fde3b99542_3c5afb0673db1e6b",
+                "ok": true
+              }
+            ]
+          }
+        ],
+        "docStats": {
+          "added": [
+            {
+              "path": "pcb/Ruler1.epcb2",
+              "docType": "SYMBOL",
+              "uuid": "56450ff4654acd9e",
+              "records": 250
+            },
+            {
+              "path": "pcb/Ruler1.epcb2",
+              "docType": "FOOTPRINT",
+              "uuid": "6b23ccde138437d3",
+              "records": 183
+            },
+            {
+              "path": "pcb/Ruler1.epcb2",
+              "docType": "DEVICE",
+              "uuid": "d80395d0da0a7a96",
+              "records": 2
+            },
+            {
+              "path": "sch/Ruler1/P1.esch2",
+              "docType": "SYMBOL",
+              "uuid": "56450ff4654acd9e",
+              "records": 250
+            },
+            {
+              "path": "sch/Ruler1/P1.esch2",
+              "docType": "FOOTPRINT",
+              "uuid": "6b23ccde138437d3",
+              "records": 183
+            },
+            {
+              "path": "sch/Ruler1/P1.esch2",
+              "docType": "DEVICE",
+              "uuid": "d80395d0da0a7a96",
+              "records": 2
+            }
+          ],
+          "removed": []
+        },
+        "changedComponents": 6,
+        "recordCount": 14669
+      },
+      "cliValidation": [
+        {
+          "file": "panel/Panel1.epan2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": true,
+          "errorCount": 0,
+          "baselineErrorCount": 0,
+          "inheritedErrorCount": 0,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 0,
+          "command": "D:/lceda-pro/lceda-pro.exe format validate --file D:\\2026-12-20-00-07-47\\erespin-agent\\out\\real-model-deepseek-stm32ruler\\panel\\Panel1.epan2",
+          "errors": []
+        },
+        {
+          "file": "pcb/Ruler1.epcb2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": false,
+          "errorCount": 28,
+          "baselineErrorCount": 28,
+          "inheritedErrorCount": 28,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 1,
+          "command": "D:/lceda-pro/lceda-pro.exe format validate --file D:\\2026-12-20-00-07-47\\erespin-agent\\out\\real-model-deepseek-stm32ruler\\pcb\\Ruler1.epcb2",
+          "errors": []
+        },
+        {
+          "file": "sch/Ruler1/P1.esch2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": false,
+          "errorCount": 133,
+          "baselineErrorCount": 133,
+          "inheritedErrorCount": 133,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 1,
+          "command": "D:/lceda-pro/lceda-pro.exe format validate --file D:\\2026-12-20-00-07-47\\erespin-agent\\out\\real-model-deepseek-stm32ruler\\sch\\Ruler1\\P1.esch2",
+          "errors": []
+        }
+      ],
+      "editorDrc": {
+        "enabled": true,
+        "ran": true,
+        "skipped": false,
+        "passed": true,
+        "baseline": {
+          "itemCount": 151,
+          "byType": {
+            "pcb:Clearance Error/copperThickness1oz": 151
+          },
+          "clean": false,
+          "sample": [
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||77df1a7c683071f8,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2ff4ee48680d4c03,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,c5d8e80db6fbfe5a|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,d29ee8ea9a68321b|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2115a2b186a3eba4,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||225b4f80999130fd,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||49ae3a209d68991a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||24dbc14668b6932c,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||5663d04b850ead2a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,bee1da64ecc2a687|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||644fa78e1c1bf739,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||8314945fa44c6bb9,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            }
+          ]
+        },
+        "after": {
+          "itemCount": 151,
+          "byType": {
+            "pcb:Clearance Error/copperThickness1oz": 151
+          },
+          "clean": false,
+          "sample": [
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||77df1a7c683071f8,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2ff4ee48680d4c03,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,c5d8e80db6fbfe5a|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,d29ee8ea9a68321b|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2115a2b186a3eba4,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||225b4f80999130fd,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||49ae3a209d68991a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||24dbc14668b6932c,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||5663d04b850ead2a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,bee1da64ecc2a687|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||644fa78e1c1bf739,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||8314945fa44c6bb9,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            }
+          ]
+        },
+        "inherited": {
+          "itemCount": 151,
+          "byType": {
+            "pcb:Clearance Error/copperThickness1oz": 151
+          },
+          "clean": false,
+          "sample": [
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||77df1a7c683071f8,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2ff4ee48680d4c03,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,c5d8e80db6fbfe5a|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,d29ee8ea9a68321b|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2115a2b186a3eba4,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||225b4f80999130fd,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||49ae3a209d68991a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||24dbc14668b6932c,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||5663d04b850ead2a,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,bee1da64ecc2a687|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||644fa78e1c1bf739,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||8314945fa44c6bb9,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||20d5440fc8961426,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||194db299935909dd,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||7e83756e7632ef51,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||b7c0650f4a7b78d7,e1de3a3797586063|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||2ce98c6b90aa248d,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||3bf07401de14cb39,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||21de0101ff6f11f0,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Clearance Error",
+              "rule": "copperThickness1oz",
+              "signature": "pcb|Clearance Error|copperThickness1oz|Board Outline to Line||5a24fc8b3b7bcea7,b7c0650f4a7b78d7|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "page": "pcb/Ruler1.epcb2"
+            }
+          ]
+        },
+        "baselineTouchedCount": 0,
+        "baselineTouched": [],
+        "newViolationCount": 0,
+        "newViolations": [],
+        "pendingNetlistSyncCount": 0,
+        "pendingNetlistSync": [],
+        "allowPendingNetlistSync": false,
+        "newWarningCount": 0,
+        "newWarnings": [],
+        "resolvedCount": 0,
+        "resolvedItems": [],
+        "invokeErrors": [],
+        "unopenedPages": [],
+        "baselineUnopenedPages": [],
+        "baselineClean": false,
+        "note": "编辑器 ERC/DRC 增量检查：阻断判定为改版后不新增 error/fatal 类违规，也不新增打不开的页面；新增 warn 单列不阻断；单页 openDocument 失败单独列为 unopenedPages（基线与改后都打不开的页面属存量覆盖缺口，不冒充已检查）；基线存量违规（inherited）原样列出、不阻断，也不改写未授权记录去消除；与换型位号相关的基线项列在 baselineTouched 并标注重绑后是否消除（resolved）。增量比较不等同于电气重新验证。"
+      },
+      "residualReferenceCheck": {
+        "passed": true,
+        "blocking": false,
+        "items": [],
+        "note": "换型位号的 partId、Symbol、Device 引用均已指向目标器件或新文档，没有残留旧器件引用。"
+      }
+    },
+    "residualReferenceCheck": {
+      "passed": true,
+      "blocking": false,
+      "items": [],
+      "note": "换型位号的 partId、Symbol、Device 引用均已指向目标器件或新文档，没有残留旧器件引用。"
+    }
+  },
+  "postStages": [],
+  "passed": true
+}

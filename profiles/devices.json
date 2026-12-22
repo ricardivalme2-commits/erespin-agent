@@ -1,0 +1,441 @@
+{
+  "schema": 2,
+  "note": "离线器件档案。signals 只列出当前夹具用到的关键信号，不代表完整引脚定义。electrical 为数据手册标称的供电/输入/输出电压与电流范围；默认脚本不联网校验这些数值，录入依据见 sources。GD32F103C8T6、CKS32F103C8T6、APM32F103C8T6 的 LQFP-48 引脚定义与 STM32F103C8T6 一致；LP5907MFX-3.3/NOPB 与 AP2112K-3.3TRG1 的 SOT-23-5 引脚顺序与 ME6211C33M5G 相同（1 VIN / 2 GND / 3 EN / 4 NC / 5 VOUT）。XC6206P332MR 为 SOT-23-3L，与 SOT-23-5 封装不同，不构成 pin-to-pin 替代。 TLV70233DBVR 与 MIC5504-3.3YM5-TR 的 SOT-23-5 引脚顺序同样为 1 VIN / 2 GND / 3 EN / 4 NC / 5 VOUT；MIC5504 的 EN 带内部下拉且关断时输出放电，替换时需确认原电路 EN 驱动方式。 RT9080-33GJ5 为 TSOT-23-5（薄型 SOT-23-5，与 SOT-23-5 共焊盘），引脚顺序 1 VIN / 2 GND / 3 EN / 4 NC / 5 VOUT；ME6211C33M5G 的 LCSC 订货型号亦写作 ME6211C33M5G-N，档案中用 aliases 记录。 electrical 中 core / maxFreqMHz / flashKB / ramKB / tempMinC / tempMaxC / iqA / dropoutV / psrrDb / outputNoiseUvRms / outputDischarge / enablePullDown / outputCapMinUf 为 LCSC 产品页与数据手册的标称值（录入日期 2026-12-21），只用于静态比较与提示，不是实测或签核依据；某字段缺省表示未提供，相关检查会标为「未校验」。STM32F103C8T6 也可作为换型起点：兼容替代为 GD32F103C8T6 / CKS32F103C8T6 / APM32F103C8T6（同 LQFP-48、同引脚定义）。",
+  "sources": {
+    "CH32V203C8T6": "https://www.lcsc.com/product-detail/C3001172.html",
+    "STM32F103C8T6": "https://www.lcsc.com/product-detail/C8734.html",
+    "GD32F103C8T6": "https://www.lcsc.com/product-detail/C77994.html",
+    "CKS32F103C8T6": "https://lcsc.com/product-detail/C556576.html",
+    "APM32F103C8T6": "https://www.easyeda.com/component/293edf2f9a6b46138e8462ed127bb40c",
+    "ME6211C33M5G": "https://www.lcsc.com/zh-CN/product-detail/C82942.html",
+    "LP5907MFX-3.3/NOPB": "https://www.lcsc.com/product-detail/C80670.html",
+    "AP2112K-3.3TRG1": "https://www.lcsc.com/product-detail/C51118.html",
+    "XC6206P332MR": "https://atta.szlcsc.com/upload/public/pdf/source/20230315/7D5B35EFFBBF81C2EFC36318D2A1A670.pdf",
+    "TLV70233DBVR": "https://www.lcsc.com/zh-CN/product-detail/Voltage-Regulators-Linear-Low-Drop-Out-LDO-Regulators_Texas-Instruments-TLV70233DBVR_C26833.html",
+    "MIC5504-3.3YM5-TR": "https://www.lcsc.com/product-detail/Linear-Voltage-Regulators-LDO_Microchip-Tech-MIC5504-3-3YM5-TR_C88419.html",
+    "RT9080-33GJ5": "https://www.lcsc.com/product-detail/Voltage-Regulators-Linear-Low-Drop-Out-LDO-Regulators_Richtek-Tech-RT9080-33GJ5_C841192.html"
+  },
+  "devices": {
+    "CH32V203C8T6": {
+      "family": "MCU",
+      "package": "LQFP-48",
+      "manufacturerPart": "CH32V203C8T6",
+      "supplierPart": "C3001172",
+      "value": "CH32V203C8T6",
+      "footprint": "LQFP-48_7x7mm_P0.5mm",
+      "electrical": {
+        "supplyMinV": 2.4,
+        "supplyMaxV": 3.6,
+        "core": "RISC-V (QingKe V4B)",
+        "maxFreqMHz": 144,
+        "flashKB": 64,
+        "ramKB": 20,
+        "tempMinC": -40,
+        "tempMaxC": 85
+      },
+      "signals": {
+        "VDD": "24",
+        "VSS": "23",
+        "NRST": "7",
+        "BOOT0": "44",
+        "OSC_IN": "5",
+        "OSC_OUT": "6",
+        "USART1_TX": "30",
+        "USART1_RX": "31",
+        "SWDIO": "34",
+        "SWCLK": "37",
+        "USB_DM": "32",
+        "USB_DP": "33"
+      }
+    },
+    "STM32F103C8T6": {
+      "family": "MCU",
+      "package": "LQFP-48",
+      "manufacturerPart": "STM32F103C8T6",
+      "supplierPart": "C8734",
+      "value": "STM32F103C8T6",
+      "footprint": "LQFP-48_7x7mm_P0.5mm",
+      "electrical": {
+        "supplyMinV": 2,
+        "supplyMaxV": 3.6,
+        "core": "ARM Cortex-M3",
+        "maxFreqMHz": 72,
+        "flashKB": 64,
+        "ramKB": 20,
+        "tempMinC": -40,
+        "tempMaxC": 85
+      },
+      "signals": {
+        "VDD": "24",
+        "VSS": "23",
+        "NRST": "7",
+        "BOOT0": "44",
+        "OSC_IN": "5",
+        "OSC_OUT": "6",
+        "USART1_TX": "30",
+        "USART1_RX": "31",
+        "SWDIO": "34",
+        "SWCLK": "37",
+        "USB_DM": "32",
+        "USB_DP": "33"
+      }
+    },
+    "GD32F103C8T6": {
+      "family": "MCU",
+      "package": "LQFP-48",
+      "manufacturerPart": "GD32F103C8T6",
+      "supplierPart": "C77994",
+      "value": "GD32F103C8T6",
+      "footprint": "LQFP-48_7x7mm_P0.5mm",
+      "electrical": {
+        "supplyMinV": 2.6,
+        "supplyMaxV": 3.6,
+        "core": "ARM Cortex-M3",
+        "maxFreqMHz": 108,
+        "flashKB": 64,
+        "ramKB": 20,
+        "tempMinC": -40,
+        "tempMaxC": 85
+      },
+      "signals": {
+        "VDD": "24",
+        "VSS": "23",
+        "NRST": "7",
+        "BOOT0": "44",
+        "OSC_IN": "5",
+        "OSC_OUT": "6",
+        "USART1_TX": "30",
+        "USART1_RX": "31",
+        "SWDIO": "34",
+        "SWCLK": "37",
+        "USB_DM": "32",
+        "USB_DP": "33"
+      }
+    },
+    "CKS32F103C8T6": {
+      "family": "MCU",
+      "package": "LQFP-48",
+      "manufacturerPart": "CKS32F103C8T6",
+      "supplierPart": "C556576",
+      "value": "CKS32F103C8T6",
+      "footprint": "LQFP-48_7x7mm_P0.5mm",
+      "electrical": {
+        "supplyMinV": 2,
+        "supplyMaxV": 3.6,
+        "core": "ARM Cortex-M3",
+        "maxFreqMHz": 72,
+        "flashKB": 64,
+        "tempMinC": -40,
+        "tempMaxC": 85
+      },
+      "signals": {
+        "VDD": "24",
+        "VSS": "23",
+        "NRST": "7",
+        "BOOT0": "44",
+        "OSC_IN": "5",
+        "OSC_OUT": "6",
+        "USART1_TX": "30",
+        "USART1_RX": "31",
+        "SWDIO": "34",
+        "SWCLK": "37",
+        "USB_DM": "32",
+        "USB_DP": "33"
+      }
+    },
+    "APM32F103C8T6": {
+      "family": "MCU",
+      "package": "LQFP-48",
+      "manufacturerPart": "APM32F103C8T6",
+      "supplierPart": "C393540",
+      "value": "APM32F103C8T6",
+      "footprint": "LQFP-48_7x7mm_P0.5mm",
+      "electrical": {
+        "supplyMinV": 2,
+        "supplyMaxV": 3.6,
+        "core": "ARM Cortex-M3"
+      },
+      "signals": {
+        "VDD": "24",
+        "VSS": "23",
+        "NRST": "7",
+        "BOOT0": "44",
+        "OSC_IN": "5",
+        "OSC_OUT": "6",
+        "USART1_TX": "30",
+        "USART1_RX": "31",
+        "SWDIO": "34",
+        "SWCLK": "37",
+        "USB_DM": "32",
+        "USB_DP": "33"
+      }
+    },
+    "ME6211C33M5G": {
+      "family": "LDO",
+      "package": "SOT-23-5",
+      "manufacturerPart": "ME6211C33M5G",
+      "supplierPart": "C82942",
+      "value": "3.3V LDO",
+      "footprint": "SOT-23-5",
+      "electrical": {
+        "inputMinV": 2,
+        "inputMaxV": 6,
+        "outputVoltageV": 3.3,
+        "outputCurrentA": 0.5,
+        "iqA": 0.00006,
+        "psrrDb": 70,
+        "outputNoiseUvRms": 50,
+        "tempMinC": -40,
+        "tempMaxC": 150
+      },
+      "signals": {
+        "VIN": "1",
+        "GND": "2",
+        "EN": "3",
+        "NC": "4",
+        "VOUT": "5"
+      },
+      "aliases": [
+        "ME6211C33M5G-N"
+      ],
+      "electricalNote": "LCSC 规格表静态电流 60uA（特性页标 40uA TYP）；压差不按额定负载给出，未录入。"
+    },
+    "LP5907MFX-3.3/NOPB": {
+      "family": "LDO",
+      "package": "SOT-23-5",
+      "manufacturerPart": "LP5907MFX-3.3/NOPB",
+      "supplierPart": "C80670",
+      "value": "3.3V LDO",
+      "footprint": "SOT-23-5",
+      "electrical": {
+        "inputMinV": 2.2,
+        "inputMaxV": 5.5,
+        "outputVoltageV": 3.3,
+        "outputCurrentA": 0.25,
+        "iqA": 0.000012,
+        "dropoutV": 0.12,
+        "psrrDb": 82,
+        "outputNoiseUvRms": 10,
+        "tempMinC": -40,
+        "tempMaxC": 125,
+        "outputDischarge": true,
+        "outputCapMinUf": 1
+      },
+      "signals": {
+        "VIN": "1",
+        "GND": "2",
+        "EN": "3",
+        "NC": "4",
+        "VOUT": "5"
+      }
+    },
+    "AP2112K-3.3TRG1": {
+      "family": "LDO",
+      "package": "SOT-23-5",
+      "manufacturerPart": "AP2112K-3.3TRG1",
+      "supplierPart": "C51118",
+      "value": "3.3V LDO",
+      "footprint": "SOT-23-5",
+      "electrical": {
+        "inputMinV": 2.5,
+        "inputMaxV": 6,
+        "outputVoltageV": 3.3,
+        "outputCurrentA": 0.6,
+        "iqA": 0.000055,
+        "dropoutV": 0.25,
+        "psrrDb": 65,
+        "outputNoiseUvRms": 50,
+        "tempMinC": -40,
+        "tempMaxC": 85,
+        "outputDischarge": true,
+        "outputCapMinUf": 1
+      },
+      "signals": {
+        "VIN": "1",
+        "GND": "2",
+        "EN": "3",
+        "NC": "4",
+        "VOUT": "5"
+      },
+      "electricalNote": "输入范围上限 6.0V 取自 LCSC 规格页工作电压与数据手册。"
+    },
+    "XC6206P332MR": {
+      "family": "LDO",
+      "package": "SOT-23-3L",
+      "manufacturerPart": "XC6206P332MR",
+      "supplierPart": "C86413",
+      "value": "3.3V LDO",
+      "footprint": "SOT-23-3L",
+      "electrical": {
+        "inputMinV": 1.8,
+        "inputMaxV": 8,
+        "outputVoltageV": 3.3,
+        "outputCurrentA": 0.3
+      },
+      "signals": {
+        "GND": "1",
+        "VOUT": "2",
+        "VIN": "3"
+      }
+    },
+    "TLV70233DBVR": {
+      "family": "LDO",
+      "package": "SOT-23-5",
+      "manufacturerPart": "TLV70233DBVR",
+      "supplierPart": "C26833",
+      "value": "3.3V LDO",
+      "footprint": "SOT-23-5",
+      "electrical": {
+        "inputMinV": 2,
+        "inputMaxV": 5.5,
+        "outputVoltageV": 3.3,
+        "outputCurrentA": 0.3,
+        "iqA": 0.000035,
+        "dropoutV": 0.22,
+        "psrrDb": 68,
+        "tempMinC": -40,
+        "tempMaxC": 125,
+        "outputCapMinUf": 0.1
+      },
+      "signals": {
+        "VIN": "1",
+        "GND": "2",
+        "EN": "3",
+        "NC": "4",
+        "VOUT": "5"
+      },
+      "electricalNote": "LCSC 页面未明确 TLV70233DBVR（非 P 后缀）是否带输出放电，未录入该布尔项。"
+    },
+    "MIC5504-3.3YM5-TR": {
+      "family": "LDO",
+      "package": "SOT-23-5",
+      "manufacturerPart": "MIC5504-3.3YM5-TR",
+      "supplierPart": "C88419",
+      "value": "3.3V LDO",
+      "footprint": "SOT-23-5",
+      "electrical": {
+        "inputMinV": 2.5,
+        "inputMaxV": 5.5,
+        "outputVoltageV": 3.3,
+        "outputCurrentA": 0.3,
+        "iqA": 0.000038,
+        "dropoutV": 0.16,
+        "tempMinC": -40,
+        "tempMaxC": 125,
+        "outputDischarge": true,
+        "enablePullDown": true,
+        "outputCapMinUf": 1
+      },
+      "signals": {
+        "VIN": "1",
+        "GND": "2",
+        "EN": "3",
+        "NC": "4",
+        "VOUT": "5"
+      }
+    },
+    "RT9080-33GJ5": {
+      "family": "LDO",
+      "package": "TSOT-23-5",
+      "altPackages": [
+        "SOT-23-5"
+      ],
+      "manufacturerPart": "RT9080-33GJ5",
+      "supplierPart": "C841192",
+      "value": "3.3V LDO",
+      "footprint": "SOT-23-5",
+      "electrical": {
+        "inputMinV": 1.2,
+        "inputMaxV": 5.5,
+        "outputVoltageV": 3.3,
+        "outputCurrentA": 0.6,
+        "iqA": 0.000002,
+        "dropoutV": 0.31,
+        "psrrDb": 75,
+        "tempMinC": -40,
+        "tempMaxC": 125
+      },
+      "signals": {
+        "VIN": "1",
+        "GND": "2",
+        "EN": "3",
+        "NC": "4",
+        "VOUT": "5"
+      }
+    }
+  },
+  "compatibleSubstitutions": [
+    {
+      "from": "CH32V203C8T6",
+      "to": "STM32F103C8T6",
+      "kind": "pin-to-pin",
+      "note": "同封装同引脚分布，可直接换型"
+    },
+    {
+      "from": "CH32V203C8T6",
+      "to": "GD32F103C8T6",
+      "kind": "pin-to-pin",
+      "note": "LQFP-48 引脚定义与 STM32F103C8T6 一致（USART1 默认在 30/31 脚），可直接换型"
+    },
+    {
+      "from": "CH32V203C8T6",
+      "to": "CKS32F103C8T6",
+      "kind": "pin-to-pin",
+      "note": "LQFP-48 同引脚分布，供货信息见 sources"
+    },
+    {
+      "from": "CH32V203C8T6",
+      "to": "APM32F103C8T6",
+      "kind": "pin-to-pin",
+      "note": "LQFP-48 同引脚分布，供货信息见 sources"
+    },
+    {
+      "from": "ME6211C33M5G",
+      "to": "LP5907MFX-3.3/NOPB",
+      "kind": "pin-to-pin",
+      "note": "SOT-23-5 引脚顺序一致（VIN/GND/EN/NC/VOUT），3.3V 输出；最大输出电流 0.5A → 0.25A，需确认负载"
+    },
+    {
+      "from": "ME6211C33M5G",
+      "to": "AP2112K-3.3TRG1",
+      "kind": "pin-to-pin",
+      "note": "SOT-23-5（datasheet 记为 SOT-25）引脚顺序一致，3.3V 输出，最大输出电流 0.6A"
+    },
+    {
+      "from": "ME6211C33M5G",
+      "to": "TLV70233DBVR",
+      "kind": "pin-to-pin",
+      "note": "SOT-23-5 引脚顺序一致（IN/GND/EN/NC/OUT），3.3V 输出；最大输出电流 0.5A → 0.3A，需确认负载"
+    },
+    {
+      "from": "ME6211C33M5G",
+      "to": "MIC5504-3.3YM5-TR",
+      "kind": "pin-to-pin",
+      "note": "SOT-23-5 引脚顺序一致（VIN/GND/EN/NC/VOUT），3.3V 输出；最大输出电流 0.5A → 0.3A；EN 内部下拉、关断时输出放电"
+    },
+    {
+      "from": "RT9080-33GJ5",
+      "to": "ME6211C33M5G",
+      "kind": "pin-to-pin",
+      "note": "TSOT-23-5 与 SOT-23-5 共焊盘，引脚顺序一致（1 VIN / 2 GND / 3 EN / 4 NC / 5 VOUT），3.3V 输出；最大输出电流 0.6A → 0.5A、输入下限 1.2V → 2.0V、静态电流 2µA → 典型 40µA 级别，需确认负载与电池待机预算"
+    },
+    {
+      "from": "STM32F103C8T6",
+      "to": "GD32F103C8T6",
+      "kind": "pin-to-pin",
+      "note": "同 LQFP-48 封装与 STM32F103 引脚定义一致，可直接换型（固件需按目标厂商外设/时钟差异重新编译验证）"
+    },
+    {
+      "from": "STM32F103C8T6",
+      "to": "CKS32F103C8T6",
+      "kind": "pin-to-pin",
+      "note": "同 LQFP-48 封装与 STM32F103 引脚定义一致，可直接换型（固件需按目标厂商外设/时钟差异重新编译验证）"
+    },
+    {
+      "from": "STM32F103C8T6",
+      "to": "APM32F103C8T6",
+      "kind": "pin-to-pin",
+      "note": "同 LQFP-48 封装与 STM32F103 引脚定义一致，可直接换型（固件需按目标厂商外设/时钟差异重新编译验证）"
+    }
+  ]
+}
