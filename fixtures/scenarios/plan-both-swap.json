@@ -1,0 +1,19 @@
+{
+  "intent": "同一计划更换主控 U1（APM32F103C8T6）与 LDO U2（AP2112K-3.3TRG1，3.3V 输出）",
+  "replacements": [
+    {
+      "designator": "U1",
+      "from": "CH32V203C8T6",
+      "to": "APM32F103C8T6",
+      "reason": "LQFP-48 同引脚分布国产替代"
+    },
+    {
+      "designator": "U2",
+      "from": "ME6211C33M5G",
+      "to": "AP2112K-3.3TRG1",
+      "reason": "SOT-23-5 同引脚顺序 3.3V LDO，最大输出电流 0.6A"
+    }
+  ],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": ["固件与外设时序需按 APM32 数据手册复核"]
+}

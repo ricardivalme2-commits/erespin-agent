@@ -1,0 +1,1247 @@
+{
+  "schema": 1,
+  "sourceFiles": [
+    "panel/Panel1.epan2",
+    "pcb/Ruler1.epcb2",
+    "sch/Ruler1/P1.esch2"
+  ],
+  "summary": {
+    "designatorCount": 32,
+    "groupedCount": 19,
+    "profileRegisteredCount": 1,
+    "unregisteredCount": 31,
+    "pcbOnlyCount": 0,
+    "missingValueCount": 15,
+    "missingFootprintCount": 19,
+    "missingSupplierPartCount": 17
+  },
+  "items": [
+    {
+      "designator": "C1",
+      "name": "CL05A105KA5NQNC",
+      "value": "1uF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05A105KA5NQNC",
+      "supplierPart": "C52923",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C52923.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3012
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3763
+        }
+      }
+    },
+    {
+      "designator": "C2",
+      "name": "CL05A105KA5NQNC",
+      "value": "1uF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05A105KA5NQNC",
+      "supplierPart": "C52923",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C52923.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3022
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3770
+        }
+      }
+    },
+    {
+      "designator": "C3",
+      "name": "CL05B104KO5NNNC",
+      "value": "100nF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05B104KO5NNNC",
+      "supplierPart": "C1525",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C1525.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3032
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3777
+        }
+      }
+    },
+    {
+      "designator": "C4",
+      "name": "CL05B104KO5NNNC",
+      "value": "100nF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05B104KO5NNNC",
+      "supplierPart": "C1525",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C1525.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3042
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3784
+        }
+      }
+    },
+    {
+      "designator": "C5",
+      "name": "CL05C120JB5NNNC",
+      "value": "12pF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05C120JB5NNNC",
+      "supplierPart": "C26406",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C26406.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3208
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3791
+        }
+      }
+    },
+    {
+      "designator": "C6",
+      "name": "CL05C120JB5NNNC",
+      "value": "12pF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05C120JB5NNNC",
+      "supplierPart": "C26406",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C26406.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3227
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3798
+        }
+      }
+    },
+    {
+      "designator": "C7",
+      "name": "CL05C120JB5NNNC",
+      "value": "12pF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05C120JB5NNNC",
+      "supplierPart": "C26406",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C26406.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3258
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3805
+        }
+      }
+    },
+    {
+      "designator": "C8",
+      "name": "CL05C120JB5NNNC",
+      "value": "12pF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05C120JB5NNNC",
+      "supplierPart": "C26406",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C26406.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3268
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3812
+        }
+      }
+    },
+    {
+      "designator": "C9",
+      "name": "CL05B104KO5NNNC",
+      "value": "100nF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05B104KO5NNNC",
+      "supplierPart": "C1525",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C1525.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3559
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3819
+        }
+      }
+    },
+    {
+      "designator": "C10",
+      "name": "CL05B104KO5NNNC",
+      "value": "100nF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05B104KO5NNNC",
+      "supplierPart": "C1525",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C1525.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3569
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3826
+        }
+      }
+    },
+    {
+      "designator": "C11",
+      "name": "CL05B104KO5NNNC",
+      "value": "100nF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05B104KO5NNNC",
+      "supplierPart": "C1525",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C1525.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3579
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3833
+        }
+      }
+    },
+    {
+      "designator": "C12",
+      "name": "CL05B104KO5NNNC",
+      "value": "100nF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05B104KO5NNNC",
+      "supplierPart": "C1525",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C1525.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3589
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3840
+        }
+      }
+    },
+    {
+      "designator": "C13",
+      "name": "CL05B104KO5NNNC",
+      "value": "100nF",
+      "footprint": "C0402",
+      "manufacturerPart": "CL05B104KO5NNNC",
+      "supplierPart": "C1525",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C1525.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3890
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3847
+        }
+      }
+    },
+    {
+      "designator": "H1",
+      "name": "HX PZ2.54-1x4P WT",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3826
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3550
+        }
+      }
+    },
+    {
+      "designator": "H2",
+      "name": "HX PZ2.54-2x3P TP",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 4080
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3560
+        }
+      }
+    },
+    {
+      "designator": "H3",
+      "name": "PZ254V-11-40P",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 4173
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3604
+        }
+      }
+    },
+    {
+      "designator": "LED1",
+      "name": "GL0603UR01",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3657
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3610
+        }
+      }
+    },
+    {
+      "designator": "LED2",
+      "name": "GL0603UB01",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3816
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3616
+        }
+      }
+    },
+    {
+      "designator": "R1",
+      "name": "0603WAF5101T5E",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 2820
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3622
+        }
+      }
+    },
+    {
+      "designator": "R2",
+      "name": "0603WAF5101T5E",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 2782
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3628
+        }
+      }
+    },
+    {
+      "designator": "R3",
+      "name": "0603WAF1501T5E",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 2858
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3634
+        }
+      }
+    },
+    {
+      "designator": "R4",
+      "name": "0603WAF1001T5E",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3637
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3640
+        }
+      }
+    },
+    {
+      "designator": "R5",
+      "name": "0603WAF1001T5E",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3647
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3646
+        }
+      }
+    },
+    {
+      "designator": "R6",
+      "name": "0603WAF1002T5E",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3927
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3652
+        }
+      }
+    },
+    {
+      "designator": "R7",
+      "name": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "footprint": null,
+      "manufacturerPart": "0603WAF1002T5E",
+      "supplierPart": "C25804",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C25804.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 5618
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 5097
+        }
+      }
+    },
+    {
+      "designator": "R8",
+      "name": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "footprint": null,
+      "manufacturerPart": "0603WAF1002T5E",
+      "supplierPart": "C25804",
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C25804.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 5654
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 5103
+        }
+      }
+    },
+    {
+      "designator": "SW1",
+      "name": "TS-1088-AR02016",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3874
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3658
+        }
+      }
+    },
+    {
+      "designator": "U1",
+      "name": "STM32F103C8T6",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": "STM32F103C8T6",
+      "profileRegistered": true,
+      "category": "MCU",
+      "package": "LQFP-48",
+      "alternatives": [
+        "GD32F103C8T6",
+        "CKS32F103C8T6",
+        "APM32F103C8T6"
+      ],
+      "referenceUrl": "https://www.lcsc.com/product-detail/C8734.html",
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 2595
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3710
+        }
+      }
+    },
+    {
+      "designator": "U2",
+      "name": "TLV75533PDBVR",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 2994
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3720
+        }
+      }
+    },
+    {
+      "designator": "USB1",
+      "name": "PCB Type-C",
+      "value": null,
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 5775
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 7592
+        }
+      }
+    },
+    {
+      "designator": "X1",
+      "name": "X32258MOB4SI",
+      "value": "8MHz",
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3093
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3749
+        }
+      }
+    },
+    {
+      "designator": "X2",
+      "name": "X321532768KGD2SI",
+      "value": "32.768kHz",
+      "footprint": null,
+      "manufacturerPart": null,
+      "supplierPart": null,
+      "profileKey": null,
+      "profileRegistered": false,
+      "category": null,
+      "package": null,
+      "alternatives": [],
+      "referenceUrl": null,
+      "presentIn": [
+        "sch",
+        "pcb"
+      ],
+      "locations": {
+        "sch": {
+          "path": "sch/Ruler1/P1.esch2",
+          "lineNo": 3103
+        },
+        "pcb": {
+          "path": "pcb/Ruler1.epcb2",
+          "lineNo": 3755
+        }
+      }
+    }
+  ],
+  "grouped": [
+    {
+      "name": "0603WAF1001T5E",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 2,
+      "designators": [
+        "R4",
+        "R5"
+      ]
+    },
+    {
+      "name": "0603WAF1002T5E",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "R6"
+      ]
+    },
+    {
+      "name": "0603WAF1002T5E",
+      "manufacturerPart": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "footprint": null,
+      "supplierPart": "C25804",
+      "profileRegistered": false,
+      "quantity": 2,
+      "designators": [
+        "R7",
+        "R8"
+      ]
+    },
+    {
+      "name": "0603WAF1501T5E",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "R3"
+      ]
+    },
+    {
+      "name": "0603WAF5101T5E",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 2,
+      "designators": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "name": "CL05A105KA5NQNC",
+      "manufacturerPart": "CL05A105KA5NQNC",
+      "value": "1uF",
+      "footprint": "C0402",
+      "supplierPart": "C52923",
+      "profileRegistered": false,
+      "quantity": 2,
+      "designators": [
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "name": "CL05B104KO5NNNC",
+      "manufacturerPart": "CL05B104KO5NNNC",
+      "value": "100nF",
+      "footprint": "C0402",
+      "supplierPart": "C1525",
+      "profileRegistered": false,
+      "quantity": 7,
+      "designators": [
+        "C3",
+        "C4",
+        "C9",
+        "C10",
+        "C11",
+        "C12",
+        "C13"
+      ]
+    },
+    {
+      "name": "CL05C120JB5NNNC",
+      "manufacturerPart": "CL05C120JB5NNNC",
+      "value": "12pF",
+      "footprint": "C0402",
+      "supplierPart": "C26406",
+      "profileRegistered": false,
+      "quantity": 4,
+      "designators": [
+        "C5",
+        "C6",
+        "C7",
+        "C8"
+      ]
+    },
+    {
+      "name": "GL0603UB01",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "LED2"
+      ]
+    },
+    {
+      "name": "GL0603UR01",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "LED1"
+      ]
+    },
+    {
+      "name": "HX PZ2.54-1x4P WT",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "H1"
+      ]
+    },
+    {
+      "name": "HX PZ2.54-2x3P TP",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "H2"
+      ]
+    },
+    {
+      "name": "PCB Type-C",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "USB1"
+      ]
+    },
+    {
+      "name": "PZ254V-11-40P",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "H3"
+      ]
+    },
+    {
+      "name": "STM32F103C8T6",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": true,
+      "quantity": 1,
+      "designators": [
+        "U1"
+      ]
+    },
+    {
+      "name": "TLV75533PDBVR",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "U2"
+      ]
+    },
+    {
+      "name": "TS-1088-AR02016",
+      "manufacturerPart": null,
+      "value": null,
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "SW1"
+      ]
+    },
+    {
+      "name": "X32258MOB4SI",
+      "manufacturerPart": null,
+      "value": "8MHz",
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "X1"
+      ]
+    },
+    {
+      "name": "X321532768KGD2SI",
+      "manufacturerPart": null,
+      "value": "32.768kHz",
+      "footprint": null,
+      "supplierPart": null,
+      "profileRegistered": false,
+      "quantity": 1,
+      "designators": [
+        "X2"
+      ]
+    }
+  ],
+  "missing": {
+    "value": [
+      "H1",
+      "H2",
+      "H3",
+      "LED1",
+      "LED2",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "SW1",
+      "U1",
+      "U2",
+      "USB1"
+    ],
+    "footprint": [
+      "H1",
+      "H2",
+      "H3",
+      "LED1",
+      "LED2",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "SW1",
+      "U1",
+      "U2",
+      "USB1",
+      "X1",
+      "X2"
+    ],
+    "manufacturerPart": [
+      "H1",
+      "H2",
+      "H3",
+      "LED1",
+      "LED2",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "SW1",
+      "U1",
+      "U2",
+      "USB1",
+      "X1",
+      "X2"
+    ],
+    "supplierPart": [
+      "H1",
+      "H2",
+      "H3",
+      "LED1",
+      "LED2",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "SW1",
+      "U1",
+      "U2",
+      "USB1",
+      "X1",
+      "X2"
+    ]
+  },
+  "notes": [
+    "型号/Value/封装/MPN 仅取工程记录里实际填写的字段，缺失项列在 missing，不补齐猜测值。",
+    "profileRegistered=true 表示型号（含 aliases 归一后）已录入离线档案 profiles/devices.json；未登记的器件不在静态电气核对与替代关系范围内。",
+    "referenceUrl 优先取离线档案 sources（多数为立创商城器件页或数据手册），未登记器件按 supplierPart 的 C 编号生成立创商城产品页链接；链接仅作检索入口，未联网校验。",
+    "材料清单不判断替代料是否已有库存或生命周期状态，也不等同于采购 BOM 审核。"
+  ]
+}

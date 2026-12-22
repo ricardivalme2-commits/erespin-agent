@@ -1,0 +1,953 @@
+{
+  "schema": "erespin-eco-report/1",
+  "topic": "#嘉立创EDA AI生态热身赛",
+  "request": "把主控 U1 换成 STM32F103C8T6",
+  "startedAt": "2026-12-22T16:44:49.757Z",
+  "finishedAt": "2026-12-22T16:45:47.494Z",
+  "durationMs": 57737,
+  "outputDir": "D:\\2026-12-20-00-07-47\\erespin-agent\\out\\case02-respin",
+  "llm": null,
+  "plan": {
+    "intent": "把主控 U1 从 CH32V203C8T6 换成 Pin-to-Pin 的 STM32F103C8T6，保留全部已验证约束",
+    "replacements": [
+      {
+        "designator": "U1",
+        "from": "CH32V203C8T6",
+        "to": "STM32F103C8T6",
+        "reason": "供应链多源备货，同封装同引脚分布可直接换型"
+      }
+    ],
+    "preserve": [
+      "boardOutline",
+      "layers",
+      "netNames",
+      "traces",
+      "positions",
+      "designators"
+    ],
+    "risks": [
+      "换型后需在编辑器中复核器件符号与固件外设映射"
+    ]
+  },
+  "adjudication": {
+    "accepted": true,
+    "reasons": [],
+    "warnings": [
+      "U1: 内核架构由 RISC-V (QingKe V4B) 变为 ARM Cortex-M3，固件需按目标内核/外设重新移植并编译验证",
+      "U1: 最大主频由 144MHz 降至 72MHz，需确认时序与波特率余量"
+    ],
+    "signalChecks": [
+      {
+        "designator": "U1",
+        "from": "CH32V203C8T6",
+        "to": "STM32F103C8T6",
+        "signalCount": 12
+      }
+    ],
+    "electricalChecks": [
+      {
+        "designator": "U1",
+        "kind": "supply-rail",
+        "passed": true,
+        "detail": "板载网络 3V3 为 3.3V，在 STM32F103C8T6 标称供电范围 2V–3.6V 内",
+        "net": "3V3",
+        "railV": 3.3,
+        "range": [
+          2,
+          3.6
+        ]
+      },
+      {
+        "designator": "U1",
+        "kind": "supply-range",
+        "passed": true,
+        "detail": "供电范围 2V–3.6V 覆盖原范围",
+        "narrowed": false
+      },
+      {
+        "designator": "U1",
+        "kind": "temperature-range",
+        "passed": true,
+        "detail": "工作温度范围 -40–85°C 覆盖原范围",
+        "narrowed": false
+      },
+      {
+        "designator": "U1",
+        "kind": "cpu-core",
+        "passed": true,
+        "detail": "U1: 内核架构由 RISC-V (QingKe V4B) 变为 ARM Cortex-M3，固件需按目标内核/外设重新移植并编译验证",
+        "fromCore": "RISC-V (QingKe V4B)",
+        "toCore": "ARM Cortex-M3",
+        "changed": true
+      },
+      {
+        "designator": "U1",
+        "kind": "max-frequency",
+        "passed": true,
+        "detail": "U1: 最大主频由 144MHz 降至 72MHz，需确认时序与波特率余量",
+        "fromMHz": 144,
+        "toMHz": 72,
+        "reduced": true
+      },
+      {
+        "designator": "U1",
+        "kind": "memory",
+        "passed": true,
+        "detail": "U1: 片上存储 Flash 64KB → 64KB、RAM 20KB → 20KB",
+        "reduced": false,
+        "flashChecked": true,
+        "ramChecked": true,
+        "fromFlashKB": 64,
+        "toFlashKB": 64,
+        "fromRamKB": 20,
+        "toRamKB": 20
+      }
+    ]
+  },
+  "changeCount": 8,
+  "changes": [
+    {
+      "path": "sch/Main/P1.esch2",
+      "lineNo": 4,
+      "kind": "schematic-component",
+      "before": {
+        "partId": "CH32V203C8T6.1",
+        "x": 400,
+        "y": 600,
+        "rotation": 0,
+        "isMirror": false,
+        "attrs": {
+          "DeviceName": "CH32V203C8T6",
+          "Devices": "[]",
+          "FootprintName": "LQFP-48_7x7mm_P0.5mm",
+          "Footprints": "[]",
+          "SymbolName": "CH32V203C8T6",
+          "Symbols": "[]"
+        },
+        "zIndex": 1,
+        "yAxisDirection": "up"
+      },
+      "after": {
+        "partId": "CH32V203C8T6.1",
+        "x": 400,
+        "y": 600,
+        "rotation": 0,
+        "isMirror": false,
+        "attrs": {
+          "DeviceName": "STM32F103C8T6",
+          "Devices": "[]",
+          "FootprintName": "LQFP-48_7x7mm_P0.5mm",
+          "Footprints": "[]",
+          "SymbolName": "STM32F103C8T6",
+          "Symbols": "[]"
+        },
+        "zIndex": 1,
+        "yAxisDirection": "up"
+      },
+      "reason": "供应链多源备货，同封装同引脚分布可直接换型",
+      "designator": "U1"
+    },
+    {
+      "path": "sch/Main/P1.esch2",
+      "lineNo": 9,
+      "kind": "schematic-bom-attr",
+      "before": {
+        "parentId": "0000000000000001",
+        "key": "Manufacturer Part",
+        "value": "CH32V203C8T6",
+        "keyVisible": false,
+        "valueVisible": true,
+        "x": 410,
+        "y": 550,
+        "rotation": 0,
+        "version": "2.0",
+        "color": null,
+        "fillColor": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "underline": null,
+        "italic": null,
+        "fontWeight": null,
+        "align": "left",
+        "zIndex": 2,
+        "yAxisDirection": "up"
+      },
+      "after": {
+        "parentId": "0000000000000001",
+        "key": "Manufacturer Part",
+        "value": "STM32F103C8T6",
+        "keyVisible": false,
+        "valueVisible": true,
+        "x": 410,
+        "y": 550,
+        "rotation": 0,
+        "version": "2.0",
+        "color": null,
+        "fillColor": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "underline": null,
+        "italic": null,
+        "fontWeight": null,
+        "align": "left",
+        "zIndex": 2,
+        "yAxisDirection": "up"
+      },
+      "reason": "Manufacturer Part",
+      "designator": "U1",
+      "field": "Manufacturer Part"
+    },
+    {
+      "path": "sch/Main/P1.esch2",
+      "lineNo": 11,
+      "kind": "schematic-bom-attr",
+      "before": {
+        "parentId": "0000000000000001",
+        "key": "Supplier Part",
+        "value": "C2977777",
+        "keyVisible": false,
+        "valueVisible": true,
+        "x": 410,
+        "y": 530,
+        "rotation": 0,
+        "version": "2.0",
+        "color": null,
+        "fillColor": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "underline": null,
+        "italic": null,
+        "fontWeight": null,
+        "align": "left",
+        "zIndex": 2,
+        "yAxisDirection": "up"
+      },
+      "after": {
+        "parentId": "0000000000000001",
+        "key": "Supplier Part",
+        "value": "C8734",
+        "keyVisible": false,
+        "valueVisible": true,
+        "x": 410,
+        "y": 530,
+        "rotation": 0,
+        "version": "2.0",
+        "color": null,
+        "fillColor": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "underline": null,
+        "italic": null,
+        "fontWeight": null,
+        "align": "left",
+        "zIndex": 2,
+        "yAxisDirection": "up"
+      },
+      "reason": "Supplier Part",
+      "designator": "U1",
+      "field": "Supplier Part"
+    },
+    {
+      "path": "sch/Main/P1.esch2",
+      "lineNo": 12,
+      "kind": "schematic-bom-attr",
+      "before": {
+        "parentId": "0000000000000001",
+        "key": "Value",
+        "value": "CH32V203C8T6",
+        "keyVisible": false,
+        "valueVisible": true,
+        "x": 410,
+        "y": 520,
+        "rotation": 0,
+        "version": "2.0",
+        "color": null,
+        "fillColor": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "underline": null,
+        "italic": null,
+        "fontWeight": null,
+        "align": "left",
+        "zIndex": 2,
+        "yAxisDirection": "up"
+      },
+      "after": {
+        "parentId": "0000000000000001",
+        "key": "Value",
+        "value": "STM32F103C8T6",
+        "keyVisible": false,
+        "valueVisible": true,
+        "x": 410,
+        "y": 520,
+        "rotation": 0,
+        "version": "2.0",
+        "color": null,
+        "fillColor": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "underline": null,
+        "italic": null,
+        "fontWeight": null,
+        "align": "left",
+        "zIndex": 2,
+        "yAxisDirection": "up"
+      },
+      "reason": "Value",
+      "designator": "U1",
+      "field": "Value"
+    },
+    {
+      "path": "sch/Main/P1.esch2",
+      "lineNo": 14,
+      "kind": "schematic-bom-attr",
+      "before": {
+        "parentId": "0000000000000001",
+        "key": "DeviceName",
+        "value": "CH32V203C8T6",
+        "keyVisible": false,
+        "valueVisible": true,
+        "x": 410,
+        "y": 500,
+        "rotation": 0,
+        "version": "2.0",
+        "color": null,
+        "fillColor": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "underline": null,
+        "italic": null,
+        "fontWeight": null,
+        "align": "left",
+        "zIndex": 2,
+        "yAxisDirection": "up"
+      },
+      "after": {
+        "parentId": "0000000000000001",
+        "key": "DeviceName",
+        "value": "STM32F103C8T6",
+        "keyVisible": false,
+        "valueVisible": true,
+        "x": 410,
+        "y": 500,
+        "rotation": 0,
+        "version": "2.0",
+        "color": null,
+        "fillColor": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "underline": null,
+        "italic": null,
+        "fontWeight": null,
+        "align": "left",
+        "zIndex": 2,
+        "yAxisDirection": "up"
+      },
+      "reason": "DeviceName",
+      "designator": "U1",
+      "field": "DeviceName"
+    },
+    {
+      "path": "pcb/Board1.epcb2",
+      "lineNo": 19,
+      "kind": "pcb-component",
+      "before": {
+        "partitionId": null,
+        "groupId": "",
+        "layerId": 1,
+        "locked": false,
+        "zIndex": -1,
+        "x": 307.15,
+        "y": -222.71,
+        "angle": 0,
+        "attrs": {
+          "DeviceName": "{\"name\":\"CH32V203C8T6\",\"source\":\"\",\"uuid\":\"000000000000001e\"}",
+          "Devices": "[]",
+          "Footprints": "[]",
+          "FootprintName": "",
+          "Symbols": "[]"
+        },
+        "footprintPrimitives": true,
+        "pinSwap": false,
+        "pinSwapInfo": {}
+      },
+      "after": {
+        "partitionId": null,
+        "groupId": "",
+        "layerId": 1,
+        "locked": false,
+        "zIndex": -1,
+        "x": 307.15,
+        "y": -222.71,
+        "angle": 0,
+        "attrs": {
+          "DeviceName": "{\"name\":\"STM32F103C8T6\",\"source\":\"\",\"uuid\":\"000000000000001e\"}",
+          "Devices": "[]",
+          "Footprints": "[]",
+          "FootprintName": "",
+          "Symbols": "[]"
+        },
+        "footprintPrimitives": true,
+        "pinSwap": false,
+        "pinSwapInfo": {}
+      },
+      "reason": "三端联动",
+      "designator": "U1"
+    },
+    {
+      "path": "pcb/Board1.epcb2",
+      "lineNo": 21,
+      "kind": "pcb-attr",
+      "before": {
+        "parentId": "0000000000000001",
+        "key": "Supplier Part",
+        "value": "C2977777",
+        "layerId": 3,
+        "x": null,
+        "y": null,
+        "locked": false,
+        "zIndex": 0,
+        "partitionId": null,
+        "groupId": "",
+        "keyVisible": false,
+        "valueVisible": true,
+        "fontFamily": null,
+        "fontSize": null,
+        "strokeWidth": 0,
+        "bold": false,
+        "italic": null,
+        "origin": "left",
+        "angle": 0,
+        "reverse": false,
+        "expansion": 0,
+        "mirror": false
+      },
+      "after": {
+        "parentId": "0000000000000001",
+        "key": "Supplier Part",
+        "value": "C8734",
+        "layerId": 3,
+        "x": null,
+        "y": null,
+        "locked": false,
+        "zIndex": 0,
+        "partitionId": null,
+        "groupId": "",
+        "keyVisible": false,
+        "valueVisible": true,
+        "fontFamily": null,
+        "fontSize": null,
+        "strokeWidth": 0,
+        "bold": false,
+        "italic": null,
+        "origin": "left",
+        "angle": 0,
+        "reverse": false,
+        "expansion": 0,
+        "mirror": false
+      },
+      "reason": "Supplier Part",
+      "designator": "U1",
+      "field": "Supplier Part"
+    },
+    {
+      "path": "pcb/Board1.epcb2",
+      "lineNo": 22,
+      "kind": "pcb-attr",
+      "before": {
+        "parentId": "0000000000000001",
+        "key": "Value",
+        "value": "CH32V203C8T6",
+        "layerId": 3,
+        "x": null,
+        "y": null,
+        "locked": false,
+        "zIndex": 0,
+        "partitionId": null,
+        "groupId": "",
+        "keyVisible": false,
+        "valueVisible": true,
+        "fontFamily": null,
+        "fontSize": null,
+        "strokeWidth": 0,
+        "bold": false,
+        "italic": null,
+        "origin": "left",
+        "angle": 0,
+        "reverse": false,
+        "expansion": 0,
+        "mirror": false
+      },
+      "after": {
+        "parentId": "0000000000000001",
+        "key": "Value",
+        "value": "STM32F103C8T6",
+        "layerId": 3,
+        "x": null,
+        "y": null,
+        "locked": false,
+        "zIndex": 0,
+        "partitionId": null,
+        "groupId": "",
+        "keyVisible": false,
+        "valueVisible": true,
+        "fontFamily": null,
+        "fontSize": null,
+        "strokeWidth": 0,
+        "bold": false,
+        "italic": null,
+        "origin": "left",
+        "angle": 0,
+        "reverse": false,
+        "expansion": 0,
+        "mirror": false
+      },
+      "reason": "Value",
+      "designator": "U1",
+      "field": "Value"
+    }
+  ],
+  "semanticDiff": {
+    "changes": [
+      {
+        "kind": "component-changed",
+        "key": "pcb/Board1.epcb2::U1::0000000000000001",
+        "designator": "U1",
+        "field": "deviceName",
+        "from": "{\"name\":\"CH32V203C8T6\",\"source\":\"\",\"uuid\":\"000000000000001e\"}",
+        "to": "{\"name\":\"STM32F103C8T6\",\"source\":\"\",\"uuid\":\"000000000000001e\"}"
+      },
+      {
+        "kind": "component-changed",
+        "key": "pcb/Board1.epcb2::U1::0000000000000001",
+        "designator": "U1",
+        "field": "value",
+        "from": "CH32V203C8T6",
+        "to": "STM32F103C8T6"
+      },
+      {
+        "kind": "component-changed",
+        "key": "pcb/Board1.epcb2::U1::0000000000000001",
+        "designator": "U1",
+        "field": "supplierPart",
+        "from": "C2977777",
+        "to": "C8734"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Main/P1.esch2::U1::0000000000000001",
+        "designator": "U1",
+        "field": "deviceName",
+        "from": "CH32V203C8T6",
+        "to": "STM32F103C8T6"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Main/P1.esch2::U1::0000000000000001",
+        "designator": "U1",
+        "field": "value",
+        "from": "CH32V203C8T6",
+        "to": "STM32F103C8T6"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Main/P1.esch2::U1::0000000000000001",
+        "designator": "U1",
+        "field": "manufacturerPart",
+        "from": "CH32V203C8T6",
+        "to": "STM32F103C8T6"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Main/P1.esch2::U1::0000000000000001",
+        "designator": "U1",
+        "field": "supplierPart",
+        "from": "C2977777",
+        "to": "C8734"
+      }
+    ],
+    "addedNets": [],
+    "removedNets": [],
+    "changedCount": 7
+  },
+  "verification": {
+    "passed": true,
+    "scope": "metadata-only",
+    "libraryRebindRequired": true,
+    "completionNote": "passed=true 表示记录级元数据改动与复验通过，不代表换型完成；器件库引用需重绑（--rebind-library）并执行 ERC/DRC。",
+    "mode": "live",
+    "cliValidation": [
+      {
+        "file": "pcb/Board1.epcb2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": true,
+        "errorCount": 0,
+        "baselineErrorCount": 0,
+        "inheritedErrorCount": 0,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 19,
+        "command": "D:/lceda-pro/lceda-pro.exe format validate --file D:\\2026-12-20-00-07-47\\erespin-agent\\out\\.erespin-tmp-3588-1797957918717\\pcb\\Board1.epcb2",
+        "errors": []
+      },
+      {
+        "file": "sch/Main/P1.esch2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": true,
+        "errorCount": 0,
+        "baselineErrorCount": 0,
+        "inheritedErrorCount": 0,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 12,
+        "command": "D:/lceda-pro/lceda-pro.exe format validate --file D:\\2026-12-20-00-07-47\\erespin-agent\\out\\.erespin-tmp-3588-1797957918717\\sch\\Main\\P1.esch2",
+        "errors": []
+      }
+    ],
+    "lockCheck": {
+      "passed": true,
+      "violations": [],
+      "changedLines": [
+        "pcb/Board1.epcb2:19",
+        "pcb/Board1.epcb2:21",
+        "pcb/Board1.epcb2:22",
+        "sch/Main/P1.esch2:4",
+        "sch/Main/P1.esch2:9",
+        "sch/Main/P1.esch2:11",
+        "sch/Main/P1.esch2:12",
+        "sch/Main/P1.esch2:14"
+      ],
+      "authorizedLines": [
+        "sch/Main/P1.esch2:4",
+        "sch/Main/P1.esch2:9",
+        "sch/Main/P1.esch2:11",
+        "sch/Main/P1.esch2:12",
+        "sch/Main/P1.esch2:14",
+        "pcb/Board1.epcb2:19",
+        "pcb/Board1.epcb2:21",
+        "pcb/Board1.epcb2:22"
+      ]
+    },
+    "netlistCheck": {
+      "passed": true,
+      "addedNets": [],
+      "removedNets": [],
+      "padNetCheck": {
+        "passed": true,
+        "added": [],
+        "removed": [],
+        "changed": [],
+        "comparedPads": 17
+      }
+    },
+    "padRemapCheck": {
+      "passed": true,
+      "items": [],
+      "unexpected": 0
+    },
+    "bomCheck": {
+      "passed": true,
+      "pendingRebind": false,
+      "pendingNote": null,
+      "scope": "按基线实际存在的字段校验：原理图型号必检，厂商料号/立创编号/值存在则校验；PCB 每块板均必检型号，立创编号/值/厂商料号存在则校验",
+      "items": [
+        {
+          "designator": "U1",
+          "expected": {
+            "device": "STM32F103C8T6",
+            "manufacturerPart": "STM32F103C8T6",
+            "supplierPart": "C8734",
+            "value": "STM32F103C8T6"
+          },
+          "sch": {
+            "count": 1,
+            "actual": {
+              "device": "STM32F103C8T6",
+              "manufacturerPart": "STM32F103C8T6",
+              "supplierPart": "C8734",
+              "value": "STM32F103C8T6"
+            },
+            "ok": true,
+            "fieldsChecked": [
+              "device",
+              "manufacturerPart",
+              "supplierPart",
+              "value"
+            ],
+            "pendingRebind": false
+          },
+          "pcb": {
+            "count": 1,
+            "actual": {
+              "device": "STM32F103C8T6",
+              "manufacturerPart": null,
+              "supplierPart": "C8734",
+              "value": "STM32F103C8T6"
+            },
+            "ok": true,
+            "fieldsChecked": [
+              "device",
+              "supplierPart",
+              "value"
+            ],
+            "manufacturerPartPresent": false,
+            "pendingRebind": false,
+            "items": [
+              {
+                "path": "pcb/Board1.epcb2",
+                "id": "0000000000000001",
+                "key": "pcb/Board1.epcb2::U1::0000000000000001",
+                "actual": {
+                  "device": "STM32F103C8T6",
+                  "manufacturerPart": null,
+                  "supplierPart": "C8734",
+                  "value": "STM32F103C8T6"
+                },
+                "ok": true,
+                "pendingRebind": false,
+                "fieldsChecked": [
+                  "device",
+                  "supplierPart",
+                  "value"
+                ],
+                "manufacturerPartPresent": false
+              }
+            ]
+          },
+          "ok": true,
+          "pendingRebind": false
+        }
+      ]
+    },
+    "residualReferenceCheck": {
+      "passed": false,
+      "blocking": false,
+      "items": [
+        {
+          "designator": "U1",
+          "domain": "sch",
+          "field": "partId",
+          "value": "CH32V203C8T6.1",
+          "targetDevice": "STM32F103C8T6",
+          "reason": "与换型前基线引用相同"
+        },
+        {
+          "designator": "U1",
+          "domain": "sch",
+          "field": "symbol",
+          "value": "0000000000000014",
+          "targetDevice": "STM32F103C8T6",
+          "reason": "与换型前基线引用相同"
+        },
+        {
+          "designator": "U1",
+          "domain": "sch",
+          "field": "device",
+          "value": "000000000000001e",
+          "targetDevice": "STM32F103C8T6",
+          "reason": "与换型前基线引用相同"
+        }
+      ],
+      "note": "器件库引用（partId / Symbol / Device UUID）未随换型更新，需在嘉立创EDA中重新绑定目标器件库并执行 ERC/DRC。"
+    },
+    "editorDrc": {
+      "enabled": true,
+      "ran": true,
+      "skipped": false,
+      "passed": true,
+      "baseline": {
+        "itemCount": 3,
+        "byType": {
+          "sch:warn/SHOWFLOATING": 1,
+          "sch:fatalError": 1,
+          "pcb:Connection Error/Common": 1
+        },
+        "clean": false,
+        "sample": [
+          {
+            "domain": "sch",
+            "type": "warn",
+            "rule": "SHOWFLOATING",
+            "signature": "sch|warn|SHOWFLOATING|0000000000000320:$1Nundefined",
+            "page": "sch/Main/P1.esch2"
+          },
+          {
+            "domain": "sch",
+            "type": "fatalError",
+            "rule": "",
+            "signature": "sch|fatalError||0000000000000001:$1Iundefined,0000000000000002:$1Iundefined,0000000000000003:$1Iundefined,0000000000000004:$1Iundefined",
+            "page": "sch/Main/P1.esch2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Connection Error",
+            "rule": "Common",
+            "signature": "pcb|Connection Error|Common|Track|3V3|00000000000002bd|{obj1} is a free track",
+            "page": "pcb/Board1.epcb2"
+          }
+        ]
+      },
+      "after": {
+        "itemCount": 3,
+        "byType": {
+          "sch:warn/SHOWFLOATING": 1,
+          "sch:fatalError": 1,
+          "pcb:Connection Error/Common": 1
+        },
+        "clean": false,
+        "sample": [
+          {
+            "domain": "sch",
+            "type": "warn",
+            "rule": "SHOWFLOATING",
+            "signature": "sch|warn|SHOWFLOATING|0000000000000320:$1Nundefined",
+            "page": "sch/Main/P1.esch2"
+          },
+          {
+            "domain": "sch",
+            "type": "fatalError",
+            "rule": "",
+            "signature": "sch|fatalError||0000000000000001:$1Iundefined,0000000000000002:$1Iundefined,0000000000000003:$1Iundefined,0000000000000004:$1Iundefined",
+            "page": "sch/Main/P1.esch2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Connection Error",
+            "rule": "Common",
+            "signature": "pcb|Connection Error|Common|Track|3V3|00000000000002bd|{obj1} is a free track",
+            "page": "pcb/Board1.epcb2"
+          }
+        ]
+      },
+      "inherited": {
+        "itemCount": 3,
+        "byType": {
+          "sch:warn/SHOWFLOATING": 1,
+          "sch:fatalError": 1,
+          "pcb:Connection Error/Common": 1
+        },
+        "clean": false,
+        "sample": [
+          {
+            "domain": "sch",
+            "type": "warn",
+            "rule": "SHOWFLOATING",
+            "signature": "sch|warn|SHOWFLOATING|0000000000000320:$1Nundefined",
+            "page": "sch/Main/P1.esch2"
+          },
+          {
+            "domain": "sch",
+            "type": "fatalError",
+            "rule": "",
+            "signature": "sch|fatalError||0000000000000001:$1Iundefined,0000000000000002:$1Iundefined,0000000000000003:$1Iundefined,0000000000000004:$1Iundefined",
+            "page": "sch/Main/P1.esch2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Connection Error",
+            "rule": "Common",
+            "signature": "pcb|Connection Error|Common|Track|3V3|00000000000002bd|{obj1} is a free track",
+            "page": "pcb/Board1.epcb2"
+          }
+        ]
+      },
+      "baselineTouchedCount": 0,
+      "baselineTouched": [],
+      "newViolationCount": 0,
+      "newViolations": [],
+      "pendingNetlistSyncCount": 0,
+      "pendingNetlistSync": [],
+      "allowPendingNetlistSync": false,
+      "newWarningCount": 0,
+      "newWarnings": [],
+      "resolvedCount": 0,
+      "resolvedItems": [],
+      "invokeErrors": [],
+      "unopenedPages": [],
+      "baselineUnopenedPages": [],
+      "baselineClean": false,
+      "note": "编辑器 ERC/DRC 增量检查：阻断判定为改版后不新增 error/fatal 类违规，也不新增打不开的页面；新增 warn 单列不阻断；单页 openDocument 失败单独列为 unopenedPages（基线与改后都打不开的页面属存量覆盖缺口，不冒充已检查）；基线存量违规（inherited）原样列出、不阻断，也不改写未授权记录去消除；与换型位号相关的基线项列在 baselineTouched 并标注重绑后是否消除（resolved）。增量比较不等同于电气重新验证。"
+    },
+    "semanticDiff": {
+      "changes": [
+        {
+          "kind": "component-changed",
+          "key": "pcb/Board1.epcb2::U1::0000000000000001",
+          "designator": "U1",
+          "field": "deviceName",
+          "from": "{\"name\":\"CH32V203C8T6\",\"source\":\"\",\"uuid\":\"000000000000001e\"}",
+          "to": "{\"name\":\"STM32F103C8T6\",\"source\":\"\",\"uuid\":\"000000000000001e\"}"
+        },
+        {
+          "kind": "component-changed",
+          "key": "pcb/Board1.epcb2::U1::0000000000000001",
+          "designator": "U1",
+          "field": "value",
+          "from": "CH32V203C8T6",
+          "to": "STM32F103C8T6"
+        },
+        {
+          "kind": "component-changed",
+          "key": "pcb/Board1.epcb2::U1::0000000000000001",
+          "designator": "U1",
+          "field": "supplierPart",
+          "from": "C2977777",
+          "to": "C8734"
+        },
+        {
+          "kind": "component-changed",
+          "key": "sch/Main/P1.esch2::U1::0000000000000001",
+          "designator": "U1",
+          "field": "deviceName",
+          "from": "CH32V203C8T6",
+          "to": "STM32F103C8T6"
+        },
+        {
+          "kind": "component-changed",
+          "key": "sch/Main/P1.esch2::U1::0000000000000001",
+          "designator": "U1",
+          "field": "value",
+          "from": "CH32V203C8T6",
+          "to": "STM32F103C8T6"
+        },
+        {
+          "kind": "component-changed",
+          "key": "sch/Main/P1.esch2::U1::0000000000000001",
+          "designator": "U1",
+          "field": "manufacturerPart",
+          "from": "CH32V203C8T6",
+          "to": "STM32F103C8T6"
+        },
+        {
+          "kind": "component-changed",
+          "key": "sch/Main/P1.esch2::U1::0000000000000001",
+          "designator": "U1",
+          "field": "supplierPart",
+          "from": "C2977777",
+          "to": "C8734"
+        }
+      ],
+      "addedNets": [],
+      "removedNets": [],
+      "changedCount": 7
+    }
+  },
+  "scope": "metadata-only",
+  "libraryRebindRequired": true,
+  "libraryRebind": {
+    "attempted": false,
+    "status": "skipped",
+    "applied": false,
+    "reason": "未启用 --rebind-library（仅做记录级元数据改版，不改器件库引用）"
+  },
+  "postStages": [],
+  "passed": true
+}

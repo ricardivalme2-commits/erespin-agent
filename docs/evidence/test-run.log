@@ -1,0 +1,92 @@
+
+> erespin-agent@0.1.0 test
+> node tests/run-all.mjs
+
+ReSpin 测试案例
+
+PASS  案例 1 · 工程解析 + 官方格式校验 + 越权指令拦截
+      - 解析 97 条记录、6 个器件、15 个网络
+      - 官方校验通过：pcb/Board1.epcb2（0 error / 19 info）
+      - 官方校验通过：sch/Main/P1.esch2（0 error / 12 info）
+      - Schema 层拦截「整板重新生成」指令
+      - 回归：CRLF / 无末行换行的记录流保持原始字节
+      - 回归：空行与混合行尾在未改动时逐字节保留
+      - 回归：空提议走裁决拒绝而非 Schema 失败；重复位号在 Schema 层拦截
+      - 回归：同文件重复位号不再静默覆盖（U2→U1 后识别 2 条 U1，裁决拒绝）
+      - 未知字段（如公式重算请求 recompute）在 Schema 层被拒绝，零写入
+      - 回归：PAD_NET 重映射按器件限定作用域；Name 公式保留
+      - 回归：网表保留按器件-焊盘-网络完整映射校验（网络名集合不变也能拦截错接）
+      - 回归：残留检查识别 UUID 旧引用（3 项：partId / symbol / device）
+      - 回归：--dry-run 复验通过返回 passed=true、报告一致且零落盘
+      - 回归：输出目录等于/包含于输入工程时拒绝写入，原工程字节不变
+      - 回归：PCB 缺少目标位号时 BOM 双端校验失败并事务回滚，不静默通过
+      - 回归：PAD_NET 重映射漏改时 padRemapCheck 失败并事务回滚
+      - 回归：--report 指向输入工程目录内时拒绝执行，原工程字节不变
+      - 回归：--report 与输出工程文件（索引/记录流）冲突时拒绝，不覆盖输出工程且输入不变
+      - 回归：--report 无 .json 后缀时分别生成 X 与 X.md，不再自覆盖
+      - 回归：validate 校验失败或 CLI 缺失时返回非零退出码
+      - EDA CLI 4.1.126.e878aa07；编辑器端点 已连接
+
+PASS  案例 2 · Pin-to-Pin 换主控的精准增量改版
+      - 完整流程通过：模型提议 → 裁决 → 写入 → 复验
+      - 官方校验 2 份文件；授权改动 8 行；违规 0 条
+      - 器件位置 / 板框 / 布线几何零改动
+      - 原理图器件型号 + 立创编号 + PCB 属性三端联动（测试同时断言原理图与 PCB 两端）
+      - 回归：Name 公式 ={Value} 未被覆写
+      - 已知限制已暴露：残留旧器件库引用 3 项（partId / Symbol / Device），不阻断但需在编辑器中重绑目标器件库
+      - 口径收紧：scope=metadata-only、libraryRebindRequired=true；BOM 仅校验各端实际存在的字段
+      - 原工程字节级不变，输出为独立完整工程
+      - ECO 报告已输出：out/case02-report.json / out/case02-ECO.md
+
+PASS  案例 3 · 幻觉拦截与事务回滚
+      - 模型幻觉（虚构器件）在裁决层被拦截，零写入
+      - 复验不通过 → 事务回滚，完整保留失败证据
+      - 原工程字节级不变（对比全部文件 SHA-256）
+
+PASS  案例 4 · 引脚重映射与多厂商模型接入
+      - 模型接入层跑通（录制回放，报告明确标注 simulated，仅用于离线自测）
+      - temperature 记录：默认 0；ERESPIN_TEMPERATURE=1 时记录 1，与实际请求参数一致
+      - GD32F103C8T6 换型：引脚定义一致，0 处焊盘重映射，网表不变且格式校验通过
+      - 合成档案换型：2 处 PAD_NET 重映射（30→42、31→43），按器件限定作用域，网络名集合不变
+      - 真实模型调用：未配置 ERESPIN_API_KEY/ERESPIN_MODEL，跳过（配置后自动执行并写入 out/model-run.json）
+
+PASS  案例 5 · 电气约束、LDO 换型与多器件联合改版
+      - CKS32F103C8T6 换型通过：供电 3.3V 在 2.0–3.6V 内，料号联动为 C556576
+      - LDO 换型通过：输出电压 3.3V 一致；输出电流 0.5A → 0.25A 降额与压差/静态/PSRR/噪声/温度/EN 放电/输出电容逐项核验，缺项如实记未校验
+      - 容值解析（nF/uF/µF/pF/EIA）与 VOUT 网络电容统计可用；夹具无电容时输出电容检查记为不满足设计提示但不阻断
+      - 多器件联合改版通过：U1→APM32F103C8T6、U2→AP2112K-3.3TRG1，同一计划内两处替换均落地
+      - 供电压约束拦截：3.3V 网络超出合成器件 1.8–2.5V，整单拒绝且零写入
+      - 输出电压约束拦截：3.3V 板载轨不接受 1.8V LDO，整单拒绝且零写入
+      - 联合电源轨约束：同计划 LDO 换成 1.8V 时，STM32F103C8T6（2.0V 起）也因此被拒
+      - 基线工程字节级不变
+
+PASS  案例 6 · 真实工程记录格式与器件库重绑（离线）
+      - 同一行拼接两条记录可解析；未改动时整份记录流逐字节还原（含 CRLF 与空行）
+      - 按行定位修改：拼接行拒绝按行改；改写单条记录行时其余行字节不变
+      - 末尾非空记录行漏写结尾 "|"（CRLF）可解析且未改动时逐字节还原
+      - 无 Designator 的 COMPONENT（图框等）不计入器件；原理图/PCB 的 DeviceName 两种形态都能识别；只存 Device UUID 时按嵌入 DEVICE 文档标题还原型号；FootprintName JSON 展示名与引用 UUID 分开保留
+      - 兼容包：克隆旧符号图形（WIRE 原样保留）并更换 DOCHEAD UUID / META 标题 / PART id；工程内无同封装文档时嵌入目标 FOOTPRINT 文档
+      - 重绑写入：原理图 partId、Symbol/Device/Footprint 引用与载荷 DeviceName 切换，旧器件独有属性整条删除（不留 null）；PCB DeviceName(JSON)/Device 切换且保持原封装几何，只把板上封装 META（title/tags/source）指向原理图新嵌入的目标 FOOTPRINT 文档；原理图/PCB 均插入 SYMBOL/DEVICE/FOOTPRINT 目标文档
+      - 语义复验：通过时无误报；人为改动非目标器件 R1 的 Value 会被抓为非目标改动
+      - 编辑器 DRC 报告语义：调用超时判失败（非跳过）、离线记 SKIPPED 不计为通过、新增警告不阻断、新增错误阻断；存量基线按类型分类、按位号边界标注相关基线项及是否消除；单页打不开单列未打开页面（存量缺口不阻断、新增失败）
+      - BOM 多块 PCB 逐块核对：无名称字段可写的实例在启用重绑时标 pendingRebind（已有载荷名称更新的板直接通过），有名称字段却未更新的板判失败
+
+PASS  案例 7 · 模型协议（OpenAI 兼容）mock 与器件档案别名/封装兼容
+      - OpenAI 兼容分支：路径 /chat/completions、Bearer 头、messages/temperature 与响应/usage 解析正确（本机 mock）
+      - 仅保留 OpenAI 兼容协议：未支持的 provider 直接报错且不发请求
+      - 模型 HTTP 错误（如 Kimi 的 invalid temperature 400）带状态码与响应体摘要透出
+      - 器件档案：订货后缀别名归一、TSOT-23-5/SOT-23-5 显式共焊盘兼容、RT9080→ME6211 同引脚映射，封装不同仍拒绝
+
+PASS  案例 8 · 提交后可选阶段（DRC 分诊 / 换封装门控 / 自动布线离线）
+      - DRC 存量分诊：ATTRMATCHCODE→随重绑、Import Changes→网表同步、Clearance/Connection/差分对→需人工，invoke-error 不计入
+      - 换封装：必须经 --editor-check 的 DRC 增量门控，未启用时拒绝盲切且不调用编辑器
+      - 自动布线：离线（ERESPIN_OFFLINE=1）返回 skipped 并说明原因，不伪造作业/布通率
+
+PASS  案例 9 · 电源树/材料清单导出（离线）
+      - 材料清单：按位号合并原理图/PCB 字段，标注档案登记/可替代，手册链接优先取 sources、未登记按 C 编号生成，缺失字段不补齐
+      - 电源树：由 PCB PAD_NET 还原电源轨/焊盘，识别稳压器 VIN→VOUT、主控 VDD/NRST/BOOT0 与顶层轨，GND 不算顶层轨
+      - 标称值对照警告：5V 轨接在 CH32V203C8T6 VDD 上时提示超出档案供电范围
+      - Markdown 渲染：材料清单/电源树含明细、合并表、警告与“工程记录中无法推导、需人工提供”的固定清单
+      - CLI export：写出 material-list/power-tree 的 JSON+Markdown 四份文件，重复导出字节一致；拒绝写入输入工程目录内
+
+全部通过：9 个案例

@@ -1,0 +1,685 @@
+{
+  "schema": 1,
+  "sourceFiles": [
+    "panel/Panel1.epan2",
+    "pcb/Ruler1.epcb2",
+    "sch/Ruler1/P1.esch2"
+  ],
+  "summary": {
+    "railCount": 4,
+    "regulatorCount": 0,
+    "controllerCount": 1,
+    "rootRails": [
+      "+5V",
+      "3V3",
+      "VBAT"
+    ],
+    "unknownVoltageRailCount": 2,
+    "warningCount": 0
+  },
+  "rails": [
+    {
+      "net": "+5V",
+      "parsedVoltage": 5,
+      "pinCount": 9,
+      "deviceCount": 5,
+      "devices": [
+        {
+          "designator": "H3",
+          "name": "PZ254V-11-40P",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "U2",
+          "name": "TLV75533PDBVR",
+          "pins": [
+            {
+              "pad": "3",
+              "signal": null
+            },
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C1",
+          "name": "CL05A105KA5NQNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C3",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "USB1",
+          "name": "PCB Type-C",
+          "pins": [
+            {
+              "pad": "A9",
+              "signal": null
+            },
+            {
+              "pad": "A4",
+              "signal": null
+            },
+            {
+              "pad": "B4",
+              "signal": null
+            },
+            {
+              "pad": "B9",
+              "signal": null
+            }
+          ]
+        }
+      ],
+      "capacitors": {
+        "designators": [
+          "C1",
+          "C3"
+        ],
+        "count": 2,
+        "totalUf": 1.1,
+        "unknownValue": []
+      }
+    },
+    {
+      "net": "3V3",
+      "parsedVoltage": 3.3,
+      "pinCount": 18,
+      "deviceCount": 14,
+      "devices": [
+        {
+          "designator": "H1",
+          "name": "HX PZ2.54-1x4P WT",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "H2",
+          "name": "HX PZ2.54-2x3P TP",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            },
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "H3",
+          "name": "PZ254V-11-40P",
+          "pins": [
+            {
+              "pad": "39",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "R3",
+          "name": "0603WAF1501T5E",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "R4",
+          "name": "0603WAF1001T5E",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "R6",
+          "name": "0603WAF1002T5E",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "U1",
+          "name": "STM32F103C8T6",
+          "pins": [
+            {
+              "pad": "9",
+              "signal": null
+            },
+            {
+              "pad": "24",
+              "signal": "VDD"
+            },
+            {
+              "pad": "36",
+              "signal": null
+            },
+            {
+              "pad": "48",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "U2",
+          "name": "TLV75533PDBVR",
+          "pins": [
+            {
+              "pad": "5",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C2",
+          "name": "CL05A105KA5NQNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C4",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C9",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C10",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C11",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C12",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        }
+      ],
+      "capacitors": {
+        "designators": [
+          "C2",
+          "C4",
+          "C9",
+          "C10",
+          "C11",
+          "C12"
+        ],
+        "count": 6,
+        "totalUf": 1.5,
+        "unknownValue": []
+      }
+    },
+    {
+      "net": "GND",
+      "parsedVoltage": null,
+      "pinCount": 34,
+      "deviceCount": 25,
+      "devices": [
+        {
+          "designator": "H1",
+          "name": "HX PZ2.54-1x4P WT",
+          "pins": [
+            {
+              "pad": "4",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "H2",
+          "name": "HX PZ2.54-2x3P TP",
+          "pins": [
+            {
+              "pad": "5",
+              "signal": null
+            },
+            {
+              "pad": "6",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "H3",
+          "name": "PZ254V-11-40P",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            },
+            {
+              "pad": "40",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "LED2",
+          "name": "GL0603UB01",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "R1",
+          "name": "0603WAF5101T5E",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "R2",
+          "name": "0603WAF5101T5E",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "SW1",
+          "name": "TS-1088-AR02016",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "U1",
+          "name": "STM32F103C8T6",
+          "pins": [
+            {
+              "pad": "8",
+              "signal": null
+            },
+            {
+              "pad": "23",
+              "signal": "VSS"
+            },
+            {
+              "pad": "35",
+              "signal": null
+            },
+            {
+              "pad": "47",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "U2",
+          "name": "TLV75533PDBVR",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "X1",
+          "name": "X32258MOB4SI",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            },
+            {
+              "pad": "4",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C1",
+          "name": "CL05A105KA5NQNC",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C2",
+          "name": "CL05A105KA5NQNC",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C3",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C4",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C5",
+          "name": "CL05C120JB5NNNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C6",
+          "name": "CL05C120JB5NNNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C7",
+          "name": "CL05C120JB5NNNC",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C8",
+          "name": "CL05C120JB5NNNC",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C9",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C10",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C11",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C12",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "C13",
+          "name": "CL05B104KO5NNNC",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "LED1",
+          "name": "GL0603UR01",
+          "pins": [
+            {
+              "pad": "2",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "USB1",
+          "name": "PCB Type-C",
+          "pins": [
+            {
+              "pad": "A12",
+              "signal": null
+            },
+            {
+              "pad": "A1",
+              "signal": null
+            },
+            {
+              "pad": "B1",
+              "signal": null
+            },
+            {
+              "pad": "B12",
+              "signal": null
+            }
+          ]
+        }
+      ],
+      "capacitors": {
+        "designators": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C9",
+          "C10",
+          "C11",
+          "C12",
+          "C13"
+        ],
+        "count": 13,
+        "totalUf": 2.700048,
+        "unknownValue": []
+      }
+    },
+    {
+      "net": "VBAT",
+      "parsedVoltage": null,
+      "pinCount": 2,
+      "deviceCount": 2,
+      "devices": [
+        {
+          "designator": "H3",
+          "name": "PZ254V-11-40P",
+          "pins": [
+            {
+              "pad": "3",
+              "signal": null
+            }
+          ]
+        },
+        {
+          "designator": "U1",
+          "name": "STM32F103C8T6",
+          "pins": [
+            {
+              "pad": "1",
+              "signal": null
+            }
+          ]
+        }
+      ],
+      "capacitors": {
+        "designators": [],
+        "count": 0,
+        "totalUf": 0,
+        "unknownValue": []
+      }
+    }
+  ],
+  "regulators": [],
+  "controllers": [
+    {
+      "designator": "U1",
+      "name": "STM32F103C8T6",
+      "package": "LQFP-48",
+      "vddNet": "3V3",
+      "vssNet": "GND",
+      "nrstNet": "NRST",
+      "boot0Net": "BOOT0",
+      "oscInNet": "OSC_IN",
+      "oscOutNet": "OSC_OUT",
+      "maxFreqMHz": 72,
+      "flashKB": 64,
+      "ramKB": 20,
+      "tempMinC": -40,
+      "tempMaxC": 85
+    }
+  ],
+  "rootRails": [
+    "+5V",
+    "3V3",
+    "VBAT"
+  ],
+  "warnings": [],
+  "notes": [
+    "网络 VBAT 的标称电压无法从网名解析，可补测或按数据手册确认该轨电压。"
+  ],
+  "manualInputs": [
+    {
+      "item": "负载电流",
+      "neededFor": "确认 LDO/电源余量与降额",
+      "how": "按各 IC 数据手册典型/最大工作电流估算，或实测各轨电流"
+    },
+    {
+      "item": "上电时序与复位/BOOT 状态",
+      "neededFor": "确认 EN 驱动、复位延时、启动方式",
+      "how": "由原理图 EN/BOOT 引脚接法与主控手册确认；时序需示波器实测"
+    },
+    {
+      "item": "固件与时钟树配置",
+      "neededFor": "确认主频、外设、Flash/SRAM 余量",
+      "how": "看固件工程（如 SystemClock_Config、sdkconfig）与主控手册"
+    },
+    {
+      "item": "纹波/瞬态/温升实测",
+      "neededFor": "系统级电气签核",
+      "how": "样板示波器/万用表与温升测试；无样板时用 SPICE 仿真并标注仿真条件"
+    },
+    {
+      "item": "关键无源件容差与降额",
+      "neededFor": "输出电容、电感、耐压复核",
+      "how": "按电容/电感数据手册核对容值、ESR、耐压与温度特性"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "requested": true,
+  "stage": "autoroute",
+  "ran": true,
+  "passed": true,
+  "status": "completed",
+  "jobId": "autoroute-1",
+  "lastStatus": {
+    "jobId": "autoroute-1",
+    "state": "completed",
+    "progress": 100
+  },
+  "props": {
+    "existingPrimitiveMode": "keep",
+    "optimization": 0,
+    "cornerStyle": 0,
+    "RoutingNets": [
+      "3V3"
+    ]
+  },
+  "nets": [
+    "3V3"
+  ],
+  "pcb": {
+    "uuid": "b0efb7fde3b99542",
+    "path": "pcb/Ruler1.epcb2"
+  },
+  "save": {
+    "ok": true,
+    "value": true,
+    "fileChanged": true
+  },
+  "changedFiles": [
+    "pcb/Ruler1.epcb2"
+  ],
+  "geometry": {
+    "before": {
+      "total": 6607,
+      "traces": 271,
+      "vias": 46,
+      "polys": 1097,
+      "pads": 488,
+      "lines": 2573,
+      "byType": {
+        "POLY": 1097,
+        "LAYER": 1206,
+        "PAD": 488,
+        "RULE": 44,
+        "LINE": 2573,
+        "ARC": 882,
+        "VIA": 46,
+        "WIRE": 271
+      }
+    },
+    "after": {
+      "total": 6465,
+      "traces": 271,
+      "vias": 46,
+      "polys": 1093,
+      "pads": 440,
+      "lines": 2573,
+      "byType": {
+        "POLY": 1093,
+        "LAYER": 1116,
+        "PAD": 440,
+        "RULE": 44,
+        "LINE": 2573,
+        "ARC": 882,
+        "VIA": 46,
+        "WIRE": 271
+      }
+    }
+  },
+  "geometryChanged": true,
+  "drc": {
+    "ran": true,
+    "before": {
+      "itemCount": 151,
+      "byType": {
+        "pcb:Clearance Error/copperThickness1oz": 151
+      }
+    },
+    "after": {
+      "itemCount": 151,
+      "byType": {
+        "pcb:Clearance Error/copperThickness1oz": 151
+      }
+    },
+    "addedCount": 0,
+    "addedByType": {},
+    "addedSample": [],
+    "addedWarningCount": 0,
+    "addedWarningSample": [],
+    "resolvedCount": 0,
+    "resolvedSample": [],
+    "passed": true
+  },
+  "durationMs": 121085,
+  "note": "自动布线结果由编辑器原生引擎生成并已保存；启用 --editor-check 时已通过改前/改后增量门控，新增阻断违规会整单回滚。"
+}

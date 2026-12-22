@@ -1,0 +1,124 @@
+{
+  "requested": true,
+  "stage": "swap-footprint",
+  "ran": true,
+  "passed": false,
+  "status": "rejected-by-drc",
+  "reason": "试切目标封装后编辑器 DRC 新增 44 条阻断违规，已回滚（PCB 保留原封装文档与引用；焊盘/走线不自动重绘）",
+  "attempts": [
+    {
+      "designator": "U1",
+      "ok": true,
+      "already": false,
+      "targetFootprintUuid": "f61ba303f9c38aca",
+      "targetFootprintSource": "DEVICE.attributes.Footprint",
+      "file": "pcb/Ruler1.epcb2",
+      "changed": [
+        {
+          "lineNo": 4148,
+          "field": "ATTR Footprint",
+          "from": "b0efb7fde3b99542_3c5afb0673db1e6b",
+          "to": "f61ba303f9c38aca"
+        }
+      ]
+    }
+  ],
+  "drc": {
+    "ran": true,
+    "before": {
+      "itemCount": 151,
+      "byType": {
+        "pcb:Clearance Error/copperThickness1oz": 151
+      }
+    },
+    "after": {
+      "itemCount": 195,
+      "byType": {
+        "pcb:Clearance Error/copperThickness1oz": 195
+      }
+    },
+    "addedCount": 44,
+    "addedByType": {
+      "pcb:Clearance Error/copperThickness1oz": 44
+    },
+    "addedSample": [
+      {
+        "domain": "pcb",
+        "type": "Clearance Error",
+        "rule": "copperThickness1oz",
+        "page": "pcb/Ruler1.epcb2",
+        "signature": "pcb|Clearance Error|copperThickness1oz|SMD Pad to Track||3c5afb0673db1e6be148,8ae89afdc0b7bf75|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}"
+      },
+      {
+        "domain": "pcb",
+        "type": "Clearance Error",
+        "rule": "copperThickness1oz",
+        "page": "pcb/Ruler1.epcb2",
+        "signature": "pcb|Clearance Error|copperThickness1oz|SMD Pad to Track||3c5afb0673db1e6be147,8ae89afdc0b7bf75|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}"
+      },
+      {
+        "domain": "pcb",
+        "type": "Clearance Error",
+        "rule": "copperThickness1oz",
+        "page": "pcb/Ruler1.epcb2",
+        "signature": "pcb|Clearance Error|copperThickness1oz|SMD Pad to Track||3c5afb0673db1e6be146,8ae89afdc0b7bf75|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}"
+      },
+      {
+        "domain": "pcb",
+        "type": "Clearance Error",
+        "rule": "copperThickness1oz",
+        "page": "pcb/Ruler1.epcb2",
+        "signature": "pcb|Clearance Error|copperThickness1oz|SMD Pad to Track||3c5afb0673db1e6be145,8ae89afdc0b7bf75|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}"
+      },
+      {
+        "domain": "pcb",
+        "type": "Clearance Error",
+        "rule": "copperThickness1oz",
+        "page": "pcb/Ruler1.epcb2",
+        "signature": "pcb|Clearance Error|copperThickness1oz|SMD Pad to Track||3c5afb0673db1e6be144,8ae89afdc0b7bf75|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}"
+      },
+      {
+        "domain": "pcb",
+        "type": "Clearance Error",
+        "rule": "copperThickness1oz",
+        "page": "pcb/Ruler1.epcb2",
+        "signature": "pcb|Clearance Error|copperThickness1oz|SMD Pad to Track||3c5afb0673db1e6be143,8ae89afdc0b7bf75|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}"
+      },
+      {
+        "domain": "pcb",
+        "type": "Clearance Error",
+        "rule": "copperThickness1oz",
+        "page": "pcb/Ruler1.epcb2",
+        "signature": "pcb|Clearance Error|copperThickness1oz|SMD Pad to Track||3bd4eeb8a5dc5ed7,3c5afb0673db1e6be109|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}"
+      },
+      {
+        "domain": "pcb",
+        "type": "Clearance Error",
+        "rule": "copperThickness1oz",
+        "page": "pcb/Ruler1.epcb2",
+        "signature": "pcb|Clearance Error|copperThickness1oz|SMD Pad to Track||3c5afb0673db1e6be148,bd166e81c360c3b1|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}"
+      },
+      {
+        "domain": "pcb",
+        "type": "Clearance Error",
+        "rule": "copperThickness1oz",
+        "page": "pcb/Ruler1.epcb2",
+        "signature": "pcb|Clearance Error|copperThickness1oz|SMD Pad to Track||3c5afb0673db1e6be148,c5867cec43ee79a8|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}"
+      },
+      {
+        "domain": "pcb",
+        "type": "Clearance Error",
+        "rule": "copperThickness1oz",
+        "page": "pcb/Ruler1.epcb2",
+        "signature": "pcb|Clearance Error|copperThickness1oz|Copper Region(Filled) to SMD Pad||3c5afb0673db1e6be109,pour copper filler result4d662ab8b8a2cab0|{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}"
+      }
+    ],
+    "addedWarningCount": 0,
+    "addedWarningSample": [],
+    "resolvedCount": 0,
+    "resolvedSample": [],
+    "passed": false
+  },
+  "durationMs": 91731,
+  "note": "封装焊盘尺寸/位置与板上走线、铜区不匹配时新增 Clearance Error，工具不会为了换封装而重绘已布线几何。"
+}

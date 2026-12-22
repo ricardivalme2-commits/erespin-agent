@@ -1,0 +1,8 @@
+{
+  "intent": "把 LDO1 从 ME6211C33M5G-N 换成引脚兼容的低噪声替代 LP5907MFX-3.3/NOPB",
+  "replacements": [
+    { "designator": "LDO1", "from": "ME6211C33M5G-N", "to": "LP5907MFX-3.3/NOPB", "reason": "SOT-23-5 pin-to-pin 替代" }
+  ],
+  "preserve": ["boardOutline", "layers", "netNames", "traces", "positions", "designators"],
+  "risks": []
+}
