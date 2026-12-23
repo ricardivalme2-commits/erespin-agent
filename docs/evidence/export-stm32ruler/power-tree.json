@@ -14,13 +14,14 @@
       "3V3",
       "VBAT"
     ],
-    "unknownVoltageRailCount": 2,
+    "unknownVoltageRailCount": 1,
     "warningCount": 0
   },
   "rails": [
     {
       "net": "+5V",
       "parsedVoltage": 5,
+      "ground": false,
       "pinCount": 9,
       "deviceCount": 5,
       "devices": [
@@ -104,6 +105,7 @@
     {
       "net": "3V3",
       "parsedVoltage": 3.3,
+      "ground": false,
       "pinCount": 18,
       "deviceCount": 14,
       "devices": [
@@ -281,6 +283,7 @@
     {
       "net": "GND",
       "parsedVoltage": null,
+      "ground": true,
       "pinCount": 34,
       "deviceCount": 25,
       "devices": [
@@ -595,6 +598,7 @@
     {
       "net": "VBAT",
       "parsedVoltage": null,
+      "ground": false,
       "pinCount": 2,
       "deviceCount": 2,
       "devices": [

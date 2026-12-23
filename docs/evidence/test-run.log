@@ -22,6 +22,7 @@ PASS  案例 1 · 工程解析 + 官方格式校验 + 越权指令拦截
       - 回归：--report 无 .json 后缀时分别生成 X 与 X.md，不再自覆盖
       - 回归：--editor-check false / --dry-run false 按 false 解析；--report X.md 派生 X.json；validate 缺参数明确报错
       - 回归：validate 校验失败或 CLI 缺失时返回非零退出码
+      - 回归：--out / --plan-file / --autoroute-max-ms 缺值明确报错（不抛 TypeError）；帮助列出案例 1-9
       - EDA CLI 4.1.126.e878aa07；编辑器端点 已连接
 
 PASS  案例 2 · Pin-to-Pin 换主控的精准增量改版
@@ -87,8 +88,9 @@ PASS  案例 8 · 提交后可选阶段（DRC 分诊 / 换封装门控 / 自动�
 PASS  案例 9 · 电源树/材料清单导出（离线）
       - 材料清单：按位号合并原理图/PCB 字段，标注档案登记/可替代，手册链接优先取 sources、未登记按 C 编号生成，缺失字段不补齐
       - 电源树：由 PCB PAD_NET 还原电源轨/焊盘，识别稳压器 VIN→VOUT、主控 VDD/NRST/BOOT0 与顶层轨，GND 不算顶层轨
-      - 标称值对照警告：5V 轨接在 CH32V203C8T6 VDD 上时提示超出档案供电范围
-      - Markdown 渲染：材料清单/电源树含明细、合并表、警告与“工程记录中无法推导、需人工提供”的固定清单
-      - CLI export：写出 material-list/power-tree 的 JSON+Markdown 四份文件，重复导出字节一致；拒绝写入输入工程目录内
+      - 标称值对照警告：5V 接 3.3V 主控 VDD、12V 接 ME6211 LDO VIN 时均提示超出档案供电/输入范围
+      - Markdown 渲染：材料清单/电源树含明细、合并表、警告与人工输入清单；地网标为地（0 V）；表格管道符转义
+      - 边界回归：同一电容多个焊盘接同一网络只计一次容值；合并物料取首个非空 supplierPart
+      - CLI export：写出 material-list/power-tree 的 JSON+Markdown 四份文件，重复导出字节一致；拒绝写入输入工程目录内；--out 缺值明确报错
 
 全部通过：9 个案例

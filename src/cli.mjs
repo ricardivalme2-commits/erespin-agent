@@ -48,6 +48,25 @@ function boolFlag(value) {
   return !['false', '0', 'no', 'off'].includes(String(value).trim().toLowerCase());
 }
 
+/** 自动布线开关：--autoroute 为全部网络；--autoroute 3V3,GND 为指定网络；--autoroute false 关闭。 */
+function parseAutorouteFlag(value) {
+  if (value === undefined || value === false) return false;
+  if (value === true) return true;
+  const s = String(value).trim();
+  const low = s.toLowerCase();
+  if (s === '' || ['false', '0', 'no', 'off'].includes(low)) return false;
+  if (low === 'true') return true;
+  return s;
+}
+
+/** 需要取值的字符串选项：缺值（--opt 后没有内容）返回 null，由调用方明确报错而非把 true 传给 path.resolve。 */
+function valueFlag(f, key) {
+  const v = f[key];
+  if (v === undefined) return undefined;
+  if (v === true || typeof v !== 'string' || v.trim() === '') return null;
+  return v;
+}
+
 /** 报告路径：X.json → X.md；X.md → X.json；没有后缀时为 X（JSON）与 X.md（Markdown）。 */
 function deriveReportPaths(raw) {
   const abs = resolve(raw);
@@ -95,10 +114,16 @@ async function main() {
     const f = flags(argv.slice(1));
     const projectDir = resolve(f._[0] || 'fixtures/baseline');
     const request = f._[1] || '把主控换成国产替代型号';
-    const outDir = resolve(f.out || join(import.meta.dirname, '../out/respin'));
+    const outFlag = valueFlag(f, 'out');
+    if (outFlag === null) {
+      process.stderr.write('错误：--out 需要指定输出目录（例如 out/respin）\n');
+      process.exitCode = 1;
+      return;
+    }
+    const outDir = resolve(outFlag ?? join(import.meta.dirname, '../out/respin'));
     let reportPaths = null;
     if (f.report !== undefined) {
-      if (f.report === true) {
+      if (f.report === true || String(f.report).trim() === '') {
         process.stderr.write('错误：--report 需要指定文件路径（例如 out/respin-report.json）\n');
         process.exitCode = 1;
         return;
@@ -123,11 +148,20 @@ async function main() {
         }
       }
     }
+    let planFile = null;
+    const planFlag = valueFlag(f, 'plan-file');
+    if (planFlag === null) {
+      process.stderr.write('错误：--plan-file 需要指定 ChangePlan JSON 文件路径（例如 out/plan.json）\n');
+      process.exitCode = 1;
+      return;
+    }
+    if (planFlag !== undefined) planFile = resolve(planFlag);
     let autorouteMaxMs;
     if (f['autoroute-max-ms'] !== undefined) {
-      autorouteMaxMs = Number(f['autoroute-max-ms']);
+      const raw = f['autoroute-max-ms'];
+      autorouteMaxMs = typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN;
       if (!Number.isFinite(autorouteMaxMs) || autorouteMaxMs <= 0) {
-        process.stderr.write(`错误：--autoroute-max-ms 需要正数毫秒值，实际为 ${String(f['autoroute-max-ms'])}\n`);
+        process.stderr.write(`错误：--autoroute-max-ms 需要正数毫秒值，实际为 ${String(raw)}\n`);
         process.exitCode = 1;
         return;
       }
@@ -136,11 +170,11 @@ async function main() {
       projectDir,
       request,
       outDir,
-      planFile: f['plan-file'] ? resolve(f['plan-file']) : null,
+      planFile,
       dryRun: Boolean(boolFlag(f['dry-run'])),
       editorCheck: boolFlag(f['editor-check']),
       rebindLibrary: boolFlag(f['rebind-library']),
-      autoroute: f.autoroute === undefined || f.autoroute === false ? false : (f.autoroute === true ? true : String(f.autoroute)),
+      autoroute: parseAutorouteFlag(f.autoroute),
       swapFootprint: Boolean(boolFlag(f['swap-footprint'])),
       fixDrc: Boolean(boolFlag(f['fix-drc'])),
       autorouteMaxMs,
@@ -180,7 +214,13 @@ async function main() {
   if (cmd === 'export') {
     const f = flags(argv.slice(1));
     const projectDir = resolve(f._[0] || 'fixtures/baseline');
-    const outDir = resolve(f.out || join(import.meta.dirname, '../out/export'));
+    const outFlag = valueFlag(f, 'out');
+    if (outFlag === null) {
+      process.stderr.write('错误：--out 需要指定输出目录（例如 out/export）\n');
+      process.exitCode = 1;
+      return;
+    }
+    const outDir = resolve(outFlag ?? join(import.meta.dirname, '../out/export'));
     if (isInside(projectDir, outDir)) {
       process.stderr.write(`拒绝写入：--out ${outDir} 位于输入工程目录内，会写入工程目录；请改用工程目录之外的输出目录\n`);
       process.exitCode = 1;
@@ -246,7 +286,7 @@ function printUsage() {
       --fix-drc            提交后调用编辑器原生 importChanges 尝试修复网表同步类存量告警；需配合 --editor-check，无变化/变差则保持原输出
       --autoroute [nets]   提交后调用编辑器原生自动布线（可只布逗号分隔的网络，如 3V3,GND）；轮询到 completed 才保存，超时/失败/新增阻断不回写
       --autoroute-max-ms N 自动布线作业轮询上限（默认 180000）
-  node src/cli.mjs case 1|2|3|4|5|6|all          运行内置测试案例
+  node src/cli.mjs case 1|2|3|4|5|6|7|8|9|all    运行内置测试案例
   npm test                                      运行全部测试案例
 `);
 }

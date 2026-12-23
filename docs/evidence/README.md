@@ -4,7 +4,7 @@
 
 哈希只能证明这些文件在提交后没有被改动，不能证明任何人重跑都能得到相同结果，也不能替代独立复现。
 
-采集环境：Windows（Git Bash）、Node v22.23.4、`lceda-pro` `4.1.126.e878aa07`、未设置 `ERESPIN_OFFLINE`。采集日期 2026-12-22（真实模型运行采集于 2026-12-23，导出功能样例采集于 2026-12-23）。仓库以单个提交发布，本目录内容即该提交对应的工作树；没有写入提交号自身（提交号无法包含在自身内容里）。
+采集环境：Windows（Git Bash）、Node v22.23.4（审查修订后于 2026-12-24 用 Node v22.23.2 重跑 `test-run.log`，并从同一 STM32Ruler `b8485fc` 重新导出 `export-stm32ruler/`）、`lceda-pro` `4.1.126.e878aa07`、未设置 `ERESPIN_OFFLINE`。采集日期 2026-12-22（真实模型运行采集于 2026-12-23，导出功能样例采集于 2026-12-23）。仓库以单个提交发布，本目录内容即该提交对应的工作树；没有写入提交号自身（提交号无法包含在自身内容里）。
 
 来源说明：本轮真实工程取自公开仓库（`klxf/STM32Ruler_Demo.eprj3`、`iyangming/esp32-music-player`、`dfsmhfj/RealPassKeyBand`）。仓库不收录这些工程文件，复现时按各自仓库 URL 与 commit 克隆，把工程目录作为 `<project>`。
 
@@ -49,7 +49,7 @@
 `node src/cli.mjs export ../_real_projects/noncontest/STM32Ruler_Demo.eprj3 --out out/export-stm32ruler`（离线，不调用编辑器）的输出：
 
 - `material-list.{json,md}`：32 个位号、合并后 19 条物料；档案已登记 1 个（U1 `STM32F103C8T6`），未登记 31 个；缺 Value 15 个、缺可读封装名 19 个、缺立创编号 17 个——均如实列出，不补猜测值；手册链接对已登记器件取档案 `sources`，其余按 C 编号生成立创商城产品页链接。
-- `power-tree.{json,md}`：识别 4 个电源/地网（`+5V`、`3V3`、`VBAT`、`GND`），稳压器 0 个（工程中的 U2 `TLV75533PDBVR` 未录入档案，故不猜其 VIN/VOUT 与输出能力），主控 1 个（U1 `STM32F103C8T6`：VDD=`3V3`、VSS=`GND`、NRST、BOOT0、OSC_IN/OSC_OUT，档案标称 72 MHz / Flash 64 KB / RAM 20 KB）；`+5V` 轨去耦 C1+C3=1.1 µF，`3V3` 轨 6 颗电容合计 1.5 µF；`VBAT` 网名无法解析标称电压，列入提示；负载电流、上电时序、固件时钟树与实测数据列为待人工提供项。相同输入重复导出字节一致（案例 9 断言）。
+- `power-tree.{json,md}`：识别 4 个电源/地网（`+5V`、`3V3`、`VBAT`、`GND`），稳压器 0 个（工程中的 U2 `TLV75533PDBVR` 未录入档案，故不猜其 VIN/VOUT 与输出能力），主控 1 个（U1 `STM32F103C8T6`：VDD=`3V3`、VSS=`GND`、NRST、BOOT0、OSC_IN/OSC_OUT，档案标称 72 MHz / Flash 64 KB / RAM 20 KB）；`+5V` 轨去耦 C1+C3=1.1 µF，`3V3` 轨 6 颗电容合计 1.5 µF；`GND` 标注为地（0 V），`VBAT` 网名无法解析标称电压，列入提示（网名电压未知计数仅 1 个，不含地网）；负载电流、上电时序、固件时钟树与实测数据列为待人工提供项。相同输入重复导出字节一致（案例 9 断言）。
 
 ## 提交后阶段实测（`post-stages/`）
 

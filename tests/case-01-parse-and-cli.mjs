@@ -359,6 +359,22 @@ export default async function run() {
     checks.push('回归：validate 校验失败或 CLI 缺失时返回非零退出码');
   }
 
+  // 回归：需要取值的选项缺值时必须明确报错，不得把 true 传给 path.resolve 抛 TypeError；帮助列出全部 9 个案例
+  {
+    const cases = [
+      [['apply', BASELINE, 'x', '--out'], /--out 需要指定输出目录/],
+      [['apply', BASELINE, 'x', '--plan-file'], /--plan-file 需要指定/],
+      [['apply', BASELINE, 'x', '--autoroute-max-ms'], /--autoroute-max-ms 需要正数毫秒值/],
+    ];
+    for (const [args, pattern] of cases) {
+      const r = runCli(args);
+      assert(r.status !== 0 && pattern.test(r.stderr || '') && !/TypeError/.test(r.stderr || ''), `${args.slice(-1)[0]} 缺值时应明确报错而非抛 TypeError：status=${r.status} stderr=${(r.stderr || '').slice(0, 160)}`);
+    }
+    const help = runCli(['help']);
+    assert(help.status === 0 && /case 1\|2\|3\|4\|5\|6\|7\|8\|9\|all/.test(help.stdout || ''), `帮助应列出案例 1-9：${(help.stdout || '').slice(0, 160)}`);
+    checks.push('回归：--out / --plan-file / --autoroute-max-ms 缺值明确报错（不抛 TypeError）；帮助列出案例 1-9');
+  }
+
   const d = doctor();
   checks.push(`EDA CLI ${cliVersion() ?? 'unknown'}；编辑器端点 ${d.ok ? '已连接' : '未连接（format validate 不依赖编辑器）'}`);
   return { name: '案例 1 · 工程解析 + 官方格式校验 + 越权指令拦截', checks };

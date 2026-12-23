@@ -18,7 +18,7 @@
 
 9 个案例全部通过，原始日志 `docs/evidence/test-run.log`。
 
-- 案例 1：解析 97 条记录 / 6 个器件 / 15 个网络；官方校验；`regenerateProject` 计划被拒；行尾/空行/重复位号/报告路径/`--dry-run`/回滚回归
+- 案例 1：解析 97 条记录 / 6 个器件 / 15 个网络；官方校验；`regenerateProject` 计划被拒；行尾/空行/重复位号/报告路径/`--dry-run`/回滚回归；`--out`/`--plan-file`/`--autoroute-max-ms` 缺值明确报错，帮助列出案例 1–9
 - 案例 2：换主控 U1 → STM32F103C8T6，授权改动 8 行，违规 0 条，残留旧器件库引用 3 项（不阻断）
 - 案例 3：虚构型号被拒；锁定位号改动导致复验失败并回滚，原工程 SHA-256 不变
 - 案例 4：录制回放通过（`simulated`）；GD32F103C8T6 pin-to-pin 0 处重映射；合成档案 `DEMO_REMAP_MCU` 2 处 `PAD_NET` 重映射；真实模型调用未配置，跳过
@@ -26,7 +26,7 @@
 - 案例 6（离线逻辑）：拼接记录解析与逐字节还原、只存 `Device` UUID 的型号还原、pin 兼容包/重绑写入与语义复验、BOM 多块 PCB 逐块核对与 `pendingRebind`、编辑器 DRC 报告语义（超时失败、离线 SKIPPED、警告不阻断、错误阻断、`baselineTouched`/`resolved`、`pendingNetlistSync`、`unopenedPages`）
 - 案例 7（离线逻辑）：本机 `node:http` mock 验证 OpenAI 兼容协议（路径、Bearer 头、`messages`/`temperature`、响应与 usage、HTTP 400 错误透出）；未知 provider 直接报错且不发请求（仅保留 OpenAI 兼容协议）；档案别名归一、TSOT-23-5/SOT-23-5 共焊盘兼容、RT9080 → ME6211 引脚映射，封装不同拒绝
 - 案例 8（离线逻辑）：DRC 存量分诊（ATTRMATCHCODE → 随重绑、Import Changes → 网表同步、Clearance/Connection/差分对 → 需人工，`invoke-error` 不计入）；换封装未启用 `--editor-check` 时拒绝盲切且不调用编辑器；自动布线离线返回 SKIPPED 且不伪造 jobId
-- 案例 9（离线逻辑）：材料清单（位号合并、档案登记/替代、sources 链接与 C 编号兜底链接、缺失字段）；电源树（电源轨识别、LDO VIN→VOUT、主控 VDD/NRST/BOOT0、根轨、5V 接 3.3V 主控越界警告）；Markdown 段落；CLI 写出 4 个文件、重复导出字节一致、拒绝写入输入工程目录内
+- 案例 9（离线逻辑）：材料清单（位号合并、档案登记/替代、sources 链接与 C 编号兜底链接、缺失字段）；电源树（电源轨识别、LDO VIN→VOUT 与 `inputMinV/inputMaxV` 供电范围、主控 VDD/NRST/BOOT0、根轨、5V 接 3.3V 主控与 12V 接 ME6211 VIN 的越界警告、地网标为地（0 V）且不计入电压未知计数）；Markdown 段落与表格管道符转义；同一电容多焊盘同网只计一次、合并物料取首个非空 supplierPart；CLI 写出 4 个文件、重复导出字节一致、拒绝写入输入工程目录内、`--out` 缺值明确报错
 
 ### 2. 合成夹具：编辑器 ERC/DRC 增量检查
 
@@ -99,7 +99,7 @@
 `node src/cli.mjs export ../_real_projects/noncontest/STM32Ruler_Demo.eprj3 --out out/export-stm32ruler`，结果在 `docs/evidence/export-stm32ruler/`：
 
 - 材料清单：32 个位号 / 19 条合并物料；档案已登记 1 个（U1 `STM32F103C8T6`），未登记 31 个；缺 Value 15 个、缺可读封装名 19 个、缺立创编号 17 个（如实列出，不补值）；未登记器件按 C 编号生成立创商城链接，已登记器件取档案 `sources`。
-- 电源树：4 个电源/地网（`+5V`、`3V3`、`VBAT`、`GND`）；稳压器 0 个（U2 `TLV75533PDBVR` 未录入档案，不猜测其 VIN/VOUT）；主控 U1 的 VDD=`3V3`、VSS=`GND`、NRST、BOOT0、OSC_IN/OSC_OUT 均可从 PCB PAD_NET 还原；`3V3` 轨 6 颗电容合计 1.5 µF、`+5V` 轨 2 颗合计 1.1 µF；`VBAT` 网名无法解析电压列入提示。
+- 电源树：4 个电源/地网（`+5V`、`3V3`、`VBAT`、`GND`）；稳压器 0 个（U2 `TLV75533PDBVR` 未录入档案，不猜测其 VIN/VOUT）；主控 U1 的 VDD=`3V3`、VSS=`GND`、NRST、BOOT0、OSC_IN/OSC_OUT 均可从 PCB PAD_NET 还原；`3V3` 轨 6 颗电容合计 1.5 µF、`+5V` 轨 2 颗合计 1.1 µF；`GND` 标注为地（0 V），`VBAT` 网名无法解析电压列入提示（网名电压未知计数仅 1 个，不含地网）。
 - 导出不包含负载电流、上电时序、固件时钟树与实测数据，这些只在文档中列为待人工提供项；相同输入两次导出字节一致（案例 9 断言）。
 
 ### 5. 编辑器 API 边界实验（驱动 #1/#2/#4/#5 的设计取舍）

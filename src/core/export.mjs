@@ -1,8 +1,13 @@
-import { displayDevice } from './graph.mjs';
-import { canonicalDeviceName, deviceProfile, parseCapacitanceUf, parseRailVoltage } from './pinmap.mjs';
+import { canonicalDeviceName, parseCapacitanceUf, parseRailVoltage } from './pinmap.mjs';
 
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const sortDesignators = (list) => [...list].sort((a, b) => collator.compare(a, b));
+
+/** Markdown 表格单元格：空值显示为 —，转义管道符并压平换行，避免破坏表格列。 */
+function mdCell(v) {
+  if (v === null || v === undefined) return '—';
+  return String(v).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+}
 
 function clean(v) {
   if (v === null || v === undefined) return null;
@@ -142,6 +147,8 @@ export function buildMaterialList(graph, profiles) {
     }
     const g = groups.get(key);
     g.quantity += 1;
+    if (!g.supplierPart && item.supplierPart) g.supplierPart = item.supplierPart;
+    if (item.profileRegistered) g.profileRegistered = true;
     g.designators.push(item.designator);
   }
   const grouped = [...groups.values()]
@@ -184,7 +191,7 @@ export function buildMaterialList(graph, profiles) {
   };
 }
 
-const POWER_NET_RE = /^(?:[+-]?\d+(?:\.\d+)?(?:v\d*)?|v(?:cc|dd|ss|bus|bat|in|out|ref|ppa|core|ccio|ddio|ee)|[adp]?gnd|t_vcc|vref[\w]*)$/i;
+const POWER_NET_RE = /^(?:[+-]?\d+(?:\.\d+)?(?:v\d*)?|[adp]?v(?:cc|dd)(?:a|d|io|q)?\d*|[adp]?gnd|[ad]?vss|v(?:bus|bat|in|out|ref|ppa|core|ccio|ddio|ee)|t_vcc|vref[\w+]*)$/i;
 
 /** 判断网络名是否像电源/地网：网名可解析为标称电压，或是常见电源网名/含 GND/VCC/VDD/VBUS/VBAT 片段。 */
 export function isPowerRailName(name) {
@@ -249,6 +256,7 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
     const pins = [];
     const unknownCaps = [];
     const capDesignators = [];
+    const capSeen = new Set();
     let capTotalUf = 0;
     for (const p of rawPins) {
       const mat = matByDes.get(p.designator);
@@ -261,7 +269,8 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
         profileRegistered: Boolean(mat?.profileRegistered),
         signal,
       });
-      if (/^C\d/i.test(p.designator)) {
+      if (/^C\d/i.test(p.designator) && !capSeen.has(p.designator)) {
+        capSeen.add(p.designator);
         const uf = parseCapacitanceUf(mat?.value ?? '');
         if (uf === null) unknownCaps.push(p.designator);
         else capTotalUf += uf;
@@ -284,6 +293,7 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
     rails.push({
       net,
       parsedVoltage: parseRailVoltage(net),
+      ground: isGroundNet(net),
       pinCount: pins.length,
       deviceCount: devices.length,
       devices,
@@ -304,6 +314,7 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
     if (!profile?.signals) continue;
     const s = profile.signals;
     const netOf = (sig) => (s[sig] !== undefined ? padNet.get(`${item.designator}::${String(s[sig])}`) ?? null : undefined);
+    const elec = profile.electrical ?? {};
     if (s.VIN !== undefined && s.VOUT !== undefined) {
       regulators.push({
         designator: item.designator,
@@ -313,10 +324,11 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
         outputNet: netOf('VOUT'),
         enableNet: s.EN !== undefined ? netOf('EN') : null,
         groundNet: s.GND !== undefined ? netOf('GND') : (s.VSS !== undefined ? netOf('VSS') : null),
-        outputVoltageV: profile.electrical?.outputVoltageV ?? null,
-        outputCurrentA: profile.electrical?.outputCurrentA ?? null,
-        supplyMinV: profile.electrical?.supplyMinV ?? null,
-        supplyMaxV: profile.electrical?.supplyMaxV ?? null,
+        outputVoltageV: elec.outputVoltageV ?? null,
+        outputCurrentA: elec.outputCurrentA ?? null,
+        // LDO 档案用 inputMinV/inputMaxV 表示输入范围，MCU 用 supplyMinV/supplyMaxV 表示供电范围。
+        supplyMinV: elec.supplyMinV ?? elec.inputMinV ?? null,
+        supplyMaxV: elec.supplyMaxV ?? elec.inputMaxV ?? null,
       });
     }
     if (profile.family === 'MCU' || s.VDD !== undefined) {
@@ -355,9 +367,11 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
       const padSignals = d.pins.map((p) => p.signal).filter(Boolean);
       if (rail.parsedVoltage !== null) {
         const supplySignals = padSignals.filter((x) => ['VDD', 'VIN', 'VCC'].includes(x));
-        if (supplySignals.length && elec.supplyMinV !== undefined && elec.supplyMaxV !== undefined) {
-          if (rail.parsedVoltage < elec.supplyMinV || rail.parsedVoltage > elec.supplyMaxV) {
-            warnings.push(`${d.designator}（${d.name}）${supplySignals[0]} 接在 ${rail.net}（标称 ${rail.parsedVoltage}V），超出档案供电范围 ${elec.supplyMinV}–${elec.supplyMaxV}V。`);
+        const minV = elec.supplyMinV ?? elec.inputMinV;
+        const maxV = elec.supplyMaxV ?? elec.inputMaxV;
+        if (supplySignals.length && minV !== undefined && maxV !== undefined) {
+          if (rail.parsedVoltage < minV || rail.parsedVoltage > maxV) {
+            warnings.push(`${d.designator}（${d.name}）${supplySignals[0]} 接在 ${rail.net}（标称 ${rail.parsedVoltage}V），超出档案供电范围 ${minV}–${maxV}V。`);
           }
         }
         if (padSignals.includes('VOUT') && elec.outputVoltageV !== undefined) {
@@ -402,7 +416,7 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
       regulatorCount: regulators.length,
       controllerCount: controllers.length,
       rootRails: roots,
-      unknownVoltageRailCount: rails.filter((r) => r.parsedVoltage === null).length,
+      unknownVoltageRailCount: rails.filter((r) => r.parsedVoltage === null && !r.ground).length,
       warningCount: warnings.length,
     },
     rails,
@@ -431,7 +445,8 @@ export function renderMaterialListMarkdown(materialList) {
   for (const it of materialList.items) {
     const profile = it.profileRegistered ? `已登记（${it.profileKey}）` : '未登记';
     const alts = it.alternatives.length ? it.alternatives.join('、') : '—';
-    L.push(`| ${it.designator} | ${it.name ?? '—'} | ${it.value ?? '—'} | ${it.footprint ?? '—'} | ${it.manufacturerPart ?? '—'} | ${it.supplierPart ?? '—'} | ${profile} | ${alts} | ${it.referenceUrl ? `<${it.referenceUrl}>` : '—'} |`);
+    const link = it.referenceUrl ? `<${String(it.referenceUrl).replace(/[<>\s|]/g, encodeURIComponent)}>` : '—';
+    L.push(`| ${mdCell(it.designator)} | ${mdCell(it.name)} | ${mdCell(it.value)} | ${mdCell(it.footprint)} | ${mdCell(it.manufacturerPart)} | ${mdCell(it.supplierPart)} | ${mdCell(profile)} | ${mdCell(alts)} | ${link} |`);
   }
   L.push('');
   L.push('## 合并物料');
@@ -439,7 +454,7 @@ export function renderMaterialListMarkdown(materialList) {
   L.push('| 型号/名称 | Value | 封装 | MPN | 数量 | 位号 |');
   L.push('| --- | --- | --- | --- | ---: | --- |');
   for (const g of materialList.grouped) {
-    L.push(`| ${g.name ?? '—'} | ${g.value ?? '—'} | ${g.footprint ?? '—'} | ${g.manufacturerPart ?? '—'} | ${g.quantity} | ${g.designators.join('、')} |`);
+    L.push(`| ${mdCell(g.name)} | ${mdCell(g.value)} | ${mdCell(g.footprint)} | ${mdCell(g.manufacturerPart)} | ${g.quantity} | ${mdCell(g.designators.join('、'))} |`);
   }
   L.push('');
   const missingLines = [];
@@ -481,7 +496,8 @@ export function renderPowerTreeMarkdown(powerTree) {
     const caps = r.capacitors.count
       ? `${r.capacitors.designators.join('、')}，合计 ${r.capacitors.totalUf} µF${r.capacitors.unknownValue.length ? `；无 Value 无法计入：${r.capacitors.unknownValue.join('、')}` : ''}`
       : '—';
-    L.push(`| ${r.net} | ${r.parsedVoltage === null ? '未知（网名未含电压）' : `${r.parsedVoltage} V`} | ${r.deviceCount} | ${r.pinCount} | ${devs} | ${caps} |`);
+    const voltage = r.ground ? '地（0 V）' : (r.parsedVoltage === null ? '未知（网名未含电压）' : `${r.parsedVoltage} V`);
+    L.push(`| ${mdCell(r.net)} | ${mdCell(voltage)} | ${r.deviceCount} | ${r.pinCount} | ${mdCell(devs)} | ${mdCell(caps)} |`);
   }
   L.push('');
   L.push('## 稳压器（VIN → VOUT）');
@@ -492,7 +508,7 @@ export function renderPowerTreeMarkdown(powerTree) {
     for (const r of powerTree.regulators) {
       const cap = [r.outputVoltageV !== null ? `${r.outputVoltageV} V` : null, r.outputCurrentA !== null ? `${r.outputCurrentA} A` : null].filter(Boolean).join(' / ') || '—';
       const supply = (r.supplyMinV !== null || r.supplyMaxV !== null) ? `${r.supplyMinV ?? '?'}–${r.supplyMaxV ?? '?'} V` : '—';
-      L.push(`| ${r.designator} | ${r.name} | ${r.inputNet ?? '未找到'} | ${r.outputNet ?? '未找到'} | ${r.enableNet ?? '—'} | ${cap} | ${supply} |`);
+      L.push(`| ${mdCell(r.designator)} | ${mdCell(r.name)} | ${mdCell(r.inputNet ?? '未找到')} | ${mdCell(r.outputNet ?? '未找到')} | ${mdCell(r.enableNet)} | ${mdCell(cap)} | ${mdCell(supply)} |`);
     }
   } else {
     L.push('（未在已登记档案中识别到带 VIN/VOUT 的稳压器）');
@@ -509,7 +525,7 @@ export function renderPowerTreeMarkdown(powerTree) {
         c.flashKB !== null ? `Flash ${c.flashKB} KB` : null,
         c.ramKB !== null ? `RAM ${c.ramKB} KB` : null,
       ].filter(Boolean).join(' / ') || '—';
-      L.push(`| ${c.designator} | ${c.name} | ${c.vddNet ?? '未找到'} | ${c.vssNet ?? '—'} | ${c.nrstNet ?? '—'} | ${c.boot0Net ?? '—'} | ${c.oscInNet ?? '—'} | ${c.oscOutNet ?? '—'} | ${mem} |`);
+      L.push(`| ${mdCell(c.designator)} | ${mdCell(c.name)} | ${mdCell(c.vddNet ?? '未找到')} | ${mdCell(c.vssNet)} | ${mdCell(c.nrstNet)} | ${mdCell(c.boot0Net)} | ${mdCell(c.oscInNet)} | ${mdCell(c.oscOutNet)} | ${mdCell(mem)} |`);
     }
   } else {
     L.push('（未在已登记档案中识别到主控）');
