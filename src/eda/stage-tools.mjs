@@ -530,6 +530,12 @@ return {ok:true,out};`;
 export function runImportChangesFixStage({ outputDir, beforeGraph, editorCheck = false }) {
   const base = { requested: true, stage: 'fix-drc' };
   if (process.env.ERESPIN_OFFLINE === '1') return { ...base, ran: false, passed: false, status: 'skipped', reason: '离线模式（ERESPIN_OFFLINE=1），未调用编辑器' };
+  if (!editorCheck) {
+    return {
+      ...base, ran: false, passed: false, status: 'skipped',
+      reason: '修复存量必须经过编辑器 DRC 增量门控（--editor-check）；未启用时拒绝执行 importChanges，避免未经 DRC 验证的工程改动被保留',
+    };
+  }
   const started = Date.now();
   const snap = snapshotProject(outputDir);
   const files = loadProject(outputDir);
@@ -548,16 +554,16 @@ export function runImportChangesFixStage({ outputDir, beforeGraph, editorCheck =
   try {
     copyForEditor(outputDir, tempProject);
     const entry = findProjectEntry(tempProject);
-    if (!entry) return { ...base, ran: false, passed: true, status: 'no-change', reason: '未找到工程入口', durationMs: Date.now() - started };
+    if (!entry) return { ...base, ran: false, passed: false, status: 'failed', reason: '未找到工程入口，未执行 importChanges', durationMs: Date.now() - started };
     const open = runCli(['open', '--path', entry, '--headless', 'true'], { timeout: 120000 });
-    if (!open.ok || !open.value?.sessionId) return { ...base, ran: false, passed: true, status: 'no-change', reason: `编辑器不可用：${open.error?.message ?? '未返回会话 ID'}`, durationMs: Date.now() - started };
+    if (!open.ok || !open.value?.sessionId) return { ...base, ran: false, passed: false, status: 'failed', reason: `编辑器不可用：${open.error?.message ?? '未返回会话 ID'}`, durationMs: Date.now() - started };
     sessionId = open.value.sessionId;
     invokeResult = invokeCode(sessionId, IMPORT_CHANGES_CODE(pcbDocs[0]?.uuid ?? null, schDocs.map((d) => d.uuid).slice(0, 6)), 240000);
     try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* ignore */ }
     sessionId = null;
     if (!invokeResult.ok || !invokeResult.value?.ok) {
       restoreSnapshot(outputDir, snap);
-      return { ...base, ran: true, passed: true, status: 'no-change', reason: `importChanges 调用未成功：${invokeResult.error ?? invokeResult.value?.stage ?? 'unknown'}`, invoke: invokeResult.value ?? null, durationMs: Date.now() - started };
+      return { ...base, ran: true, passed: false, status: 'failed', reason: `importChanges 调用未成功：${invokeResult.error ?? invokeResult.value?.stage ?? 'unknown'}`, invoke: invokeResult.value ?? null, durationMs: Date.now() - started };
     }
     const changedFiles = copyBackChanges(tempProject, outputDir);
     const changedProjectFiles = changedFiles.filter((rel) => /\.(epcb2|esch2|eprj3)$/i.test(rel));
@@ -582,6 +588,10 @@ export function runImportChangesFixStage({ outputDir, beforeGraph, editorCheck =
         return { ...base, ran: true, passed: false, status: 'failed', reason: '修复前编辑器 DRC 未执行，无法判定增量，已回滚', invoke: invokeResult.value?.out ?? null, changedFiles, durationMs: Date.now() - started };
       }
       const after = collectEditorDrc(outputDir, afterGraph);
+      if (after.ran !== true) {
+        restoreSnapshot(outputDir, snap);
+        return { ...base, ran: true, passed: false, status: 'failed', reason: `修复后编辑器 DRC 未执行（${after.error ?? after.reason ?? 'unknown'}），无法判定增量，已回滚`, invoke: invokeResult.value?.out ?? null, changedFiles, durationMs: Date.now() - started };
+      }
       drc = diffBlocking(preDrcFix.items, after.items);
       if (drc.addedCount > 0) {
         restoreSnapshot(outputDir, snap);
@@ -598,7 +608,7 @@ export function runImportChangesFixStage({ outputDir, beforeGraph, editorCheck =
     };
   } catch (err) {
     restoreSnapshot(outputDir, snap);
-    return { ...base, ran: true, passed: true, status: 'no-change', reason: `importChanges 阶段异常，已保持原输出：${err.message}`, durationMs: Date.now() - started };
+    return { ...base, ran: true, passed: false, status: 'failed', reason: `importChanges 阶段异常，已保持原输出：${err.message}`, durationMs: Date.now() - started };
   } finally {
     if (sessionId) { try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* ignore */ } }
     try { rmSync(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 }); } catch { /* ignore */ }

@@ -438,20 +438,23 @@ export function adjudicate(plan, graph, profiles) {
       reasons.push(`目标器件 ${r.to} 不在离线器件档案中`);
       continue;
     }
+    // 目标型号同样按 aliases 归一（如模型输出带订货后缀的 ME6211C33M5G-N）；后续写入、替代关系匹配、电气核验统一使用规范主键。
+    const to = canonicalDeviceName(profiles, r.to) ?? r.to;
+    if (to !== r.to) warnings.push(`目标型号 ${r.to} 按器件档案别名归一为 ${to}`);
     const fromCanonical = canonicalDeviceName(profiles, from);
-    const allowedPair = profiles.compatibleSubstitutions.some((s) => s.to === r.to
+    const allowedPair = profiles.compatibleSubstitutions.some((s) => s.to === to
       && (s.from === from || (fromCanonical && canonicalDeviceName(profiles, s.from) === fromCanonical)));
-    if (!allowedPair) reasons.push(`${from} -> ${r.to} 不在已验证的替代关系表中`);
+    if (!allowedPair) reasons.push(`${from} -> ${to} 不在已验证的替代关系表中`);
     if (sourceProfile && !packagesCompatible(sourceProfile, target)) {
-      reasons.push(`${from}(${sourceProfile.package}) 与 ${r.to}(${target.package}) 封装不同`);
+      reasons.push(`${from}(${sourceProfile.package}) 与 ${to}(${target.package}) 封装不同`);
     }
 
-    const { mapping, unmapped, remapCount } = mapSignals(from, r.to, profiles);
+    const { mapping, unmapped, remapCount } = mapSignals(from, to, profiles);
     if (unmapped.length) {
-      reasons.push(`${r.to} 缺少 ${unmapped.length} 个原器件信号：${unmapped.map((u) => u.signal).join(', ')}`);
+      reasons.push(`${to} 缺少 ${unmapped.length} 个原器件信号：${unmapped.map((u) => u.signal).join(', ')}`);
     }
     if (remapCount > 0) {
-      warnings.push(`${from} -> ${r.to} 有 ${remapCount} 个信号焊盘号变化，将同步改写 PCB PAD_NET`);
+      warnings.push(`${from} -> ${to} 有 ${remapCount} 个信号焊盘号变化，将同步改写 PCB PAD_NET`);
       for (const m of mapping.filter((x) => x.changed)) {
         adjudicated.pinRemap.push({ designator: r.designator, ...m });
       }
@@ -464,7 +467,7 @@ export function adjudicate(plan, graph, profiles) {
       attrLineNos: comp.attrLineNos,
       id: comp.id,
       from,
-      to: r.to,
+      to,
       reason: r.reason ?? '',
       target,
       signalCount: mapping.length,
@@ -485,7 +488,7 @@ export function adjudicate(plan, graph, profiles) {
 
   for (const p of prepared) {
     const elec = checkElectrical(
-      { designator: p.r.designator, from: p.from, to: p.r.to },
+      { designator: p.r.designator, from: p.from, to: p.entry.to },
       graph,
       profiles,
       railOverrides,

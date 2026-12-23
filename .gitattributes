@@ -12,6 +12,7 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.example text eol=lf
+*.log -text
 
 *.png binary
 *.jpg binary

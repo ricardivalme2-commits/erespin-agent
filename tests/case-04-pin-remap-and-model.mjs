@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { assert, BASELINE, SCENARIOS, OUT } from './harness.mjs';
 import { runReSpin } from '../src/agent.mjs';
 import { describeModel, chat } from '../src/llm/client.mjs';
@@ -72,6 +72,30 @@ export default async function run() {
   assert(remapped.report.verification.netlistCheck.padNetCheck?.passed === true && remapped.report.verification.padRemapCheck?.passed === true, '合成档案的 2 处 PAD_NET 重映射必须逐条落实且完整网络映射一致');
   assert(remapped.report.verification.cliValidation.every((x) => x.ok || x.skipped), '改 shell.id 后仍须通过官方格式校验（离线 CI 模式可显式跳过）');
   checks.push('合成档案换型：2 处 PAD_NET 重映射（30→42、31→43），按器件限定作用域，网络名集合不变');
+
+  // 回归：目标型号写成档案别名（订货后缀）时应归一为规范主键，不能被误判为「不在已验证的替代关系表中」
+  {
+    mkdirSync(OUT, { recursive: true });
+    const profs = JSON.parse(readFileSync(join(SCENARIOS, 'profiles-remap-test.json'), 'utf8'));
+    profs.devices.DEMO_REMAP_MCU.aliases = ['DEMO_REMAP_MCU-N'];
+    const profPath = join(OUT, 'case04-profiles-alias.json');
+    writeFileSync(profPath, JSON.stringify(profs), 'utf8');
+    const plan = JSON.parse(readFileSync(join(SCENARIOS, 'plan-remap-test.json'), 'utf8'));
+    const aliasPlan = { ...plan, replacements: plan.replacements.map((r) => ({ ...r, to: 'DEMO_REMAP_MCU-N' })) };
+    const aliasPlanPath = join(OUT, 'case04-plan-alias.json');
+    writeFileSync(aliasPlanPath, JSON.stringify(aliasPlan), 'utf8');
+    const aliased = await runReSpin({
+      projectDir: BASELINE,
+      outDir: join(OUT, 'case04-alias-target'),
+      request: '目标型号用档案别名',
+      planFile: aliasPlanPath,
+      profilesPath: profPath,
+    });
+    assert(aliased.passed, `目标型号为档案别名时应归一后通过：${JSON.stringify(aliased.reasons)}`);
+    assert(aliased.report.adjudication.signalChecks.every((s) => s.to === 'DEMO_REMAP_MCU'), `裁决结果目标型号应归一为规范主键：${JSON.stringify(aliased.report.adjudication.signalChecks)}`);
+    assert(aliased.warnings.some((w) => w.includes('别名归一')), `应给出别名归一警告：${JSON.stringify(aliased.warnings)}`);
+    checks.push('目标型号别名归一：to=DEMO_REMAP_MCU-N 按 aliases 归一为 DEMO_REMAP_MCU 并通过替代关系/电气核验');
+  }
 
   const model = describeModel();
   mkdirSync(OUT, { recursive: true });

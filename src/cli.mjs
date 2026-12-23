@@ -41,11 +41,19 @@ function compareKey(p) {
   return process.platform === 'win32' ? abs.toLowerCase() : abs;
 }
 
-/** 报告路径：X.json → X.md；没有 .json 后缀时为 X（JSON）与 X.md（Markdown）。 */
+/** 布尔开关：--flag 视为 true；--flag false/0/no/off 视为 false；其余非空值视为 true。 */
+function boolFlag(value) {
+  if (value === undefined || value === null) return undefined;
+  if (value === true || value === false) return value;
+  return !['false', '0', 'no', 'off'].includes(String(value).trim().toLowerCase());
+}
+
+/** 报告路径：X.json → X.md；X.md → X.json；没有后缀时为 X（JSON）与 X.md（Markdown）。 */
 function deriveReportPaths(raw) {
-  const jsonPath = resolve(raw);
-  const mdPath = /\.json$/i.test(jsonPath) ? jsonPath.replace(/\.json$/i, '.md') : `${jsonPath}.md`;
-  return { jsonPath, mdPath };
+  const abs = resolve(raw);
+  if (/\.json$/i.test(abs)) return { jsonPath: abs, mdPath: abs.replace(/\.json$/i, '.md') };
+  if (/\.md$/i.test(abs)) return { jsonPath: abs.replace(/\.md$/i, '.json'), mdPath: abs };
+  return { jsonPath: abs, mdPath: `${abs}.md` };
 }
 
 async function main() {
@@ -72,6 +80,11 @@ async function main() {
     return;
   }
   if (cmd === 'validate') {
+    if (!argv[1]) {
+      process.stderr.write('错误：validate 需要指定记录流文件路径（例如 node src/cli.mjs validate fixtures/baseline/sch/Main/P1.esch2）\n');
+      process.exitCode = 1;
+      return;
+    }
     const target = resolve(argv[1]);
     const result = formatValidate(target);
     printJson(result);
@@ -110,18 +123,27 @@ async function main() {
         }
       }
     }
+    let autorouteMaxMs;
+    if (f['autoroute-max-ms'] !== undefined) {
+      autorouteMaxMs = Number(f['autoroute-max-ms']);
+      if (!Number.isFinite(autorouteMaxMs) || autorouteMaxMs <= 0) {
+        process.stderr.write(`错误：--autoroute-max-ms 需要正数毫秒值，实际为 ${String(f['autoroute-max-ms'])}\n`);
+        process.exitCode = 1;
+        return;
+      }
+    }
     const result = await runReSpin({
       projectDir,
       request,
       outDir,
       planFile: f['plan-file'] ? resolve(f['plan-file']) : null,
-      dryRun: Boolean(f['dry-run']),
-      editorCheck: f['editor-check'] === undefined ? undefined : Boolean(f['editor-check']),
-      rebindLibrary: f['rebind-library'] === undefined ? undefined : Boolean(f['rebind-library']),
+      dryRun: Boolean(boolFlag(f['dry-run'])),
+      editorCheck: boolFlag(f['editor-check']),
+      rebindLibrary: boolFlag(f['rebind-library']),
       autoroute: f.autoroute === undefined || f.autoroute === false ? false : (f.autoroute === true ? true : String(f.autoroute)),
-      swapFootprint: Boolean(f['swap-footprint']),
-      fixDrc: Boolean(f['fix-drc']),
-      autorouteMaxMs: f['autoroute-max-ms'] ? Number(f['autoroute-max-ms']) : undefined,
+      swapFootprint: Boolean(boolFlag(f['swap-footprint'])),
+      fixDrc: Boolean(boolFlag(f['fix-drc'])),
+      autorouteMaxMs,
     });
     if (reportPaths) {
       mkdirSync(dirname(reportPaths.jsonPath), { recursive: true });
@@ -221,7 +243,7 @@ function printUsage() {
       --editor-check       额外调用本机嘉立创EDA运行 ERC/DRC，对比改版前后新增违规项
       --rebind-library     提交后调用本机嘉立创EDA库检索，把目标器件文档写入输出并切换器件库引用
       --swap-footprint     提交后尝试把 PCB 器件 Footprint 引用切到目标封装文档；需配合 --editor-check，DRC 新增阻断即回滚
-      --fix-drc            提交后调用编辑器原生 importChanges 尝试修复网表同步类存量告警；无变化/变差则保持原输出
+      --fix-drc            提交后调用编辑器原生 importChanges 尝试修复网表同步类存量告警；需配合 --editor-check，无变化/变差则保持原输出
       --autoroute [nets]   提交后调用编辑器原生自动布线（可只布逗号分隔的网络，如 3V3,GND）；轮询到 completed 才保存，超时/失败/新增阻断不回写
       --autoroute-max-ms N 自动布线作业轮询上限（默认 180000）
   node src/cli.mjs case 1|2|3|4|5|6|all          运行内置测试案例

@@ -329,6 +329,24 @@ export default async function run() {
     checks.push('回归：--report 无 .json 后缀时分别生成 X 与 X.md，不再自覆盖');
   }
 
+  // 回归：布尔开关显式传 false 必须按 false 处理；--report 传 .md 时派生 .json，不得生成 .md.md；validate 缺参数明确报错
+  {
+    const out = join(OUT, 'case01-cli-bool-out');
+    const base = join(OUT, 'case01-report-md.md');
+    rmSync(out, { recursive: true, force: true });
+    rmSync(base, { force: true });
+    rmSync(join(OUT, 'case01-report-md.json'), { force: true });
+    const r = runCli(['apply', BASELINE, '把主控 U1 换成 STM32F103C8T6', '--plan-file', join(SCENARIOS, 'plan-mcu-swap.json'), '--out', out, '--report', base, '--editor-check', 'false', '--dry-run', 'false']);
+    assert(r.status === 0, `布尔开关显式 false 应按 false 处理并正常落盘，实际 status=${r.status} stderr=${(r.stderr || '').slice(0, 200)}`);
+    assert(existsSync(out), '--dry-run false 应实际落盘输出工程');
+    const parsed = JSON.parse(readFileSync(join(OUT, 'case01-report-md.json'), 'utf8'));
+    assert(parsed.verification?.editorDrc?.enabled === false, `--editor-check false 不应启用编辑器 ERC/DRC：${JSON.stringify(parsed.verification?.editorDrc)}`);
+    assert(existsSync(base) && !existsSync(`${base}.md`), '--report X.md 应派生 X.json + X.md，不得生成 X.md.md');
+    const noArg = runCli(['validate']);
+    assert(noArg.status !== 0 && /validate 需要指定/.test(noArg.stderr || ''), `validate 缺少文件参数时应给出明确错误并非零退出：${(noArg.stderr || '').slice(0, 160)}`);
+    checks.push('回归：--editor-check false / --dry-run false 按 false 解析；--report X.md 派生 X.json；validate 缺参数明确报错');
+  }
+
   // 回归：validate 校验失败或 EDA CLI 不存在时必须非零退出，避免 CI 误判成功
   {
     const bad = join(OUT, 'case01-bad-doc.esch2');

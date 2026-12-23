@@ -272,34 +272,35 @@ function rebindPcbFile(text, task, rel) {
  * 修改多个文件时先全部算好再写；返回逐文件变更统计。
  */
 export function applyDeviceRebind(projectRoot, projectFiles, tasks) {
-  const updates = [];
+  // 同一文件可能被多个任务修改（例如同一张原理图/PCB 里换两颗器件）：
+  // 每个任务基于「已累积的文本」继续改写，最后统一写回，避免后一个任务覆盖前一个任务的改动。
+  const pending = new Map();
   const results = [];
+  const currentText = (rel) => (pending.has(rel) ? pending.get(rel) : readFileSync(join(projectRoot, rel), 'utf8'));
+  const settle = (rel, prevText, nextText) => { if (nextText !== prevText) pending.set(rel, nextText); };
   for (const task of tasks) {
     const schFile = projectFiles.get(task.schRel);
     if (!schFile) { results.push({ designator: task.designator, ok: false, reason: `缺少 ${task.schRel}` }); continue; }
-    const schText = readFileSync(join(projectRoot, task.schRel), 'utf8');
+    const schText = currentText(task.schRel);
     const sch = rebindSchFile(schText, task);
     if (!sch.ok) { results.push({ designator: task.designator, ok: false, reason: sch.reason }); continue; }
-    if (sch.text !== schText) updates.push({ rel: task.schRel, text: sch.text });
+    settle(task.schRel, schText, sch.text);
     const item = { designator: task.designator, ok: true, to: task.to, lcsc: task.lcsc ?? null, from: task.from ?? null, schRel: task.schRel, changed: sch.changed, addedDocs: sch.added.map((x) => ({ file: task.schRel, ...x })), pcb: [] };
     // PCB 侧同步
     for (const rel of projectFiles.keys()) {
       if (!/\.epcb2$/i.test(rel) || !rel.toLowerCase().startsWith('pcb/')) continue;
-      const pcbText = readFileSync(join(projectRoot, rel), 'utf8');
+      const pcbText = currentText(rel);
       const pcb = rebindPcbFile(pcbText, task, rel);
       if (!pcb.found) continue;
-      if (pcb.text !== pcbText) updates.push({ rel, text: pcb.text });
+      settle(rel, pcbText, pcb.text);
       item.pcb.push({ file: rel, changed: pcb.changed, addedDocs: pcb.added });
       item.changed = item.changed.concat(pcb.changed.map((c) => ({ ...c, file: rel })));
     }
     results.push(item);
   }
   if (results.some((r) => !r.ok)) return { ok: false, results, written: [] };
-  // 同一文件可能被多个任务修改：按合并结果写回（当前调用方每文件只处理一次，这里简单去重）。
-  const byRel = new Map();
-  for (const u of updates) byRel.set(u.rel, u.text);
-  for (const [rel, text] of byRel) writeFileSync(join(projectRoot, rel), text, 'utf8');
-  return { ok: true, results, written: [...byRel.keys()] };
+  for (const [rel, text] of pending) writeFileSync(join(projectRoot, rel), text, 'utf8');
+  return { ok: true, results, written: [...pending.keys()] };
 }
 
 /**
@@ -316,7 +317,9 @@ export function verifyRebind({ originalGraph, beforeRebindGraph, reboundGraph, t
     violations.push({ code: 'UNEXPECTED_CHANGE', message: `重绑引入了非目标改动：${ch.kind} ${ch.designator ?? ''} ${ch.field ?? ''}` });
   }
   if (diff.addedNets.length || diff.removedNets.length) violations.push({ code: 'NET_SET_CHANGED', message: '重绑改变了网络集合' });
-  const pad = checkPadNetMapping(originalGraph, reboundGraph, { replacements: [], pinRemap: [] });
+  // 焊盘映射必须与「重绑前」一致：记录级阶段若做过焊盘重映射（pinRemap），重绑前图里已经是重映射后的焊盘号，
+  // 不能再拿改版前的 originalGraph 对比，否则任何带焊盘号变化的换型开启 --rebind-library 都会被误判为 PAD_NET_CHANGED。
+  const pad = checkPadNetMapping(beforeRebindGraph, reboundGraph, { replacements: [], pinRemap: [] });
   if (!pad.passed) violations.push({ code: 'PAD_NET_CHANGED', message: `重绑改变了焊盘-网络映射（差异 ${pad.changed.length + pad.added.length + pad.removed.length} 处）` });
 
   const origDesignators = [...originalGraph.components.values()].map((c) => c.designator).sort();

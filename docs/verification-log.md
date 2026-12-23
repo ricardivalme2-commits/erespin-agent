@@ -91,7 +91,7 @@
 - **自动布线（`--autoroute`）**：
   - 仅布 `3V3`（`RoutingNets:['3V3']`，`existingPrimitiveMode:'keep'`，`optimization:0`，`cornerStyle:0`，`--editor-check`）：作业 `autoroute-1` 约 69.7 s 达到 `completed, progress:100`，`save()` 后 `.epcb2` 改变；DRC 151 → 151（新增阻断 0 / 警告 0），阶段 `completed, passed=true`。
   - 全部网络（不传 `RoutingNets`，未启用 `--editor-check`）：约 34 s `completed`；几何记录 6607 → 6465（编辑器保存对 `PAD`/`LAYER`/`POLY` 记录的规范化），`WIRE` 271 → 271、`VIA` 46 → 46——板子原有走线已完整，未新增走线。
-- **修复存量尝试**：在 STM32Ruler 输出上调用 `importChanges({force:true})` 返回后组件/几何无变化，`Import Changes` 告警仍在；此前在切换了 PCB `Footprint` 引用的副本上同样无效。因此 `--fix-drc` 仅作为可尝试入口，无变化时恢复原输出并报 `no-change`，不声称自动修复存量。
+- **修复存量尝试**：在 STM32Ruler 输出上调用 `importChanges({force:true})` 返回后组件/几何无变化，`Import Changes` 告警仍在；此前在切换了 PCB `Footprint` 引用的副本上同样无效。因此 `--fix-drc` 仅作为可尝试入口（需与 `--editor-check` 同用；未启用、编辑器不可用或调用失败记为 `passed=false`），无变化时恢复原输出并报 `no-change`，不声称自动修复存量。
 - **DRC 分诊**：`triageDrcItem` 将 `ATTRMATCHCODE` 归为随重绑消除、`Import Changes` 归为网表同步、`Clearance/Connection/差分对/铜厚` 等归为必须人工；`invoke-error` 不计入违规。
 
 ### 4.1 电源树/材料清单导出（离线，真实工程 STM32Ruler）

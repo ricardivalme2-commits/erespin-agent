@@ -14,7 +14,8 @@ export function runCliRaw(args, options = {}) {
     maxBuffer: 32 * 1024 * 1024,
     windowsHide: true,
   });
-  if (r.error) return { ok: false, stdout: '', stderr: r.error.message, code: 'SPAWN_FAILED' };
+  // r.error.code 区分「找不到可执行文件」(ENOENT/EACCES) 与「超时」(ETIMEDOUT) 等，调用方据此判断是「无客户端」还是「调用失败」。
+  if (r.error) return { ok: false, stdout: '', stderr: r.error.message, code: 'SPAWN_FAILED', errorCode: r.error.code ?? null };
   return { ok: r.status === 0, stdout: r.stdout ?? '', stderr: r.stderr ?? '', status: r.status };
 }
 
@@ -23,7 +24,7 @@ export function runCli(args, options = {}) {
   const raw = runCliRaw(args, options);
   const line = raw.stdout.split(/\r?\n/).find((l) => /^\s*\{\s*"ok"\s*:/.test(l));
   if (!line) {
-    return { ok: false, error: { code: raw.code ?? 'NO_JSON_ENVELOPE', message: `${raw.stdout.slice(0, 300)} ${raw.stderr.slice(0, 300)}`.trim() } };
+    return { ok: false, error: { code: raw.code ?? 'NO_JSON_ENVELOPE', errorCode: raw.errorCode ?? null, message: `${raw.stdout.slice(0, 300)} ${raw.stderr.slice(0, 300)}`.trim() } };
   }
   try { return JSON.parse(line.trim()); } catch (err) {
     return { ok: false, error: { code: 'BAD_JSON', message: err.message } };

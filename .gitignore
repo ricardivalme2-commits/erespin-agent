@@ -8,3 +8,4 @@ build/
 reports/*.json
 !reports/.gitkeep
 .DS_Store
+!docs/evidence/*.log

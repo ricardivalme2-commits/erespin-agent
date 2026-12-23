@@ -191,10 +191,13 @@ export async function runReSpin(options = {}) {
         }
         verification.completionNote = 'passed=true 且库引用已切换到目标器件文档（--rebind-library）；SYMBOL 沿用原符号图形，仍需在嘉立创EDA中打开工程执行完整 ERC/DRC 确认。';
         afterGraph = libraryRebind.afterGraph;
-      } else if ((verification.editorDrc?.pendingNetlistSync?.length ?? 0) > 0 || verification.bomCheck?.pendingRebind) {
-        // 元数据阶段把 Netlist Error/Import Changes 或「只存 Device UUID、名称随 DEVICE 文档」的位号暂挂给重绑复验，重绑未成功则不能算通过。
+      } else {
+        // 显式请求了 --rebind-library 但重绑未成功：无论是否存在 pending 项，整体都不能算通过（保留记录级元数据改版）。
+        const hadPending = (verification.editorDrc?.pendingNetlistSync?.length ?? 0) > 0 || Boolean(verification.bomCheck?.pendingRebind);
         verification.passed = false;
-        verification.completionNote = '记录级阶段存在需由器件库重绑完成的同步项（Netlist Error/Import Changes 或只能随 DEVICE 文档更新的器件名称），但器件库重绑未成功，复验不通过。';
+        verification.completionNote = hadPending
+          ? '记录级阶段存在需由器件库重绑完成的同步项（Netlist Error/Import Changes 或只能随 DEVICE 文档更新的器件名称），但器件库重绑未成功，复验不通过。'
+          : '显式请求了 --rebind-library，但器件库重绑未成功（保留记录级元数据改版，库引用未切换），复验不通过。';
       }
     } else {
       libraryRebind = {

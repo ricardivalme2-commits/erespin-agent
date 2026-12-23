@@ -4,6 +4,7 @@ import { loadProject } from './records.mjs';
 import { buildGraph } from './graph.mjs';
 import { harvestDevicePackage } from '../eda/library.mjs';
 import { preparePinCompatiblePackage, applyDeviceRebind, verifyRebind } from './rebind.mjs';
+import { deviceProfile } from './pinmap.mjs';
 import { validateFile, checkResidualReferences } from '../eda/verify.mjs';
 import { collectEditorDrc, buildEditorDrcReport } from '../eda/drc.mjs';
 
@@ -23,7 +24,8 @@ export function runLibraryRebindStage({
   const tasks = [];
   const failures = [];
   for (const rep of replacements) {
-    const lcsc = profiles.devices?.[rep.to]?.supplierPart;
+    const targetProfile = deviceProfile(profiles, rep.to);
+    const lcsc = targetProfile?.supplierPart;
     if (!lcsc) {
       failures.push({ designator: rep.designator, stage: 'profile', reason: `目标器件 ${rep.to} 缺少立创编号` });
       continue;
@@ -111,13 +113,14 @@ export function runLibraryRebindStage({
     } else {
       let afterDrc = collectEditorDrc(outputDir, reboundGraph, { offline });
       if (!afterDrc.ran) {
-        // 编辑器偶发启动/超时：重试一次后再判定。
+        // 编辑器偶发启动/超时：重试一次后再判定（离线/无客户端 skipped 不重试）。
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500);
         afterDrc = collectEditorDrc(outputDir, reboundGraph, { offline });
       }
       editorDrc = buildEditorDrcReport({ enabled: true, baseline: editorDrcBaseline, after: afterDrc, replacements });
-      drcOk = editorDrc.ran === true && editorDrc.passed === true;
     }
+    // 离线/无客户端（SKIPPED，passed=null）不阻断；基线或改后调用失败（passed=false）必须阻断重绑。
+    drcOk = editorDrc.passed !== false;
   }
 
   const residualReferenceCheck = checkResidualReferences(baselineGraph, reboundGraph, { replacements });

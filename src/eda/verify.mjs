@@ -331,7 +331,8 @@ export async function verifyProject({ root, beforeGraph, locks, changeLog, adjud
   if (editorCheck) {
     if (offline) {
       editorDrc = buildEditorDrcReport({ enabled: true, baseline: { skipped: true, reason: '离线模式（ERESPIN_OFFLINE=1），未调用编辑器 ERC/DRC' }, after: null });
-    } else if (!editorDrcBaseline || editorDrcBaseline.available === false) {
+    } else if (!editorDrcBaseline || editorDrcBaseline.available === false || editorDrcBaseline.ran === false) {
+      // 基线不可用（离线/无客户端 → skipped）或基线调用失败（ran:false）都在 buildEditorDrcReport 里区分：失败判 passed=false。
       editorDrc = buildEditorDrcReport({ enabled: true, baseline: editorDrcBaseline ?? { skipped: true, reason: '未获取到基线 DRC' }, after: null });
     } else {
       const afterDrc = collectEditorDrc(root, afterGraph, { offline });

@@ -1,12 +1,12 @@
 import { join } from 'node:path';
-import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { assert, OUT } from './harness.mjs';
+import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { assert, BASELINE, OUT } from './harness.mjs';
 import {
   parseRecordStream, serializeRecordStream, markDirty, documentsOf, loadProject,
 } from '../src/core/records.mjs';
 import { buildGraph } from '../src/core/graph.mjs';
 import { preparePinCompatiblePackage, applyDeviceRebind, verifyRebind } from '../src/core/rebind.mjs';
-import { buildEditorDrcReport } from '../src/eda/drc.mjs';
+import { buildEditorDrcReport, collectEditorDrc } from '../src/eda/drc.mjs';
 import { checkBom } from '../src/eda/verify.mjs';
 
 const rec = (shell, payload) => `${JSON.stringify(shell)}||${JSON.stringify(payload)}|`;
@@ -286,10 +286,103 @@ function checkRebind() {
   const bad = verifyRebind({ originalGraph, beforeRebindGraph: originalGraph, reboundGraph: tamperedGraph, tasks: [task], reboundFiles });
   assert(!bad.passed && bad.violations.some((v) => v.code === 'UNEXPECTED_CHANGE' && v.message.includes('R1')), `非目标器件改动必须被复验抓到：${JSON.stringify(bad.violations)}`);
   assert(bad.changedComponents >= 1, '应统计到非目标语义改动');
+
+  // 回归：同一原理图/PCB 文件里同时换两颗器件，两个任务的改动都必须落盘（不能被后一个任务覆盖）
+  {
+    const dir3 = join(OUT, 'case06-rebind-multi');
+    buildMiniProject(dir3);
+    const schLines = readFileSync(join(dir3, SCH), 'utf8').split('\n');
+    const firstSymbol = schLines.findIndex((l) => l.includes('"docType":"SYMBOL"'));
+    assert(firstSymbol > 0, '合成工程应包含 SYMBOL 文档');
+    schLines.splice(firstSymbol, 0,
+      rec({ type: 'COMPONENT', id: 'c-u2' }, { partId: 'OLDMCU.1', x: 500, y: 200, rotation: 0, attrs: { DeviceName: 'OLDMCU', SymbolName: JSON.stringify({ name: 'OLDMCU', source: '', uuid: 'sym0001' }) } }),
+      rec({ type: 'ATTR' }, { parentId: 'c-u2', key: 'Designator', value: 'U2' }),
+      rec({ type: 'ATTR' }, { parentId: 'c-u2', key: 'Symbol', value: 'sym0001' }),
+      rec({ type: 'ATTR' }, { parentId: 'c-u2', key: 'Device', value: 'dev0001' }),
+      rec({ type: 'ATTR' }, { parentId: 'c-u2', key: 'Manufacturer Part', value: 'OLDMCU' }),
+      rec({ type: 'ATTR' }, { parentId: 'c-u2', key: 'Supplier Part', value: 'C0001' }),
+    );
+    writeFileSync(join(dir3, SCH), schLines.join('\n'), 'utf8');
+    const pcbLines = readFileSync(join(dir3, PCB), 'utf8').split('\n');
+    const firstFpDoc = pcbLines.findIndex((l) => l.includes('"docType":"FOOTPRINT"'));
+    assert(firstFpDoc > 0, '合成工程应包含 FOOTPRINT 文档');
+    pcbLines.splice(firstFpDoc, 0,
+      rec({ type: 'COMPONENT', id: 'pc-u2' }, { x: 50, y: 20, angle: 0, attrs: { DeviceName: JSON.stringify({ name: 'OLDMCU', source: '', uuid: 'dev0001' }) } }),
+      rec({ type: 'ATTR' }, { parentId: 'pc-u2', key: 'Designator', value: 'U2' }),
+      rec({ type: 'ATTR' }, { parentId: 'pc-u2', key: 'Device', value: 'dev0001' }),
+      rec({ type: 'ATTR' }, { parentId: 'pc-u2', key: 'Footprint', value: 'fp0001' }),
+    );
+    writeFileSync(join(dir3, PCB), pcbLines.join('\n'), 'utf8');
+
+    const files3 = loadProject(dir3);
+    const graph3 = buildGraph(files3);
+    const prepA = preparePinCompatiblePackage({ files: files3, schRel: SCH, designator: 'U1', harvested: harvestedDevice() });
+    const baseHarvest = harvestedDevice();
+    const prepB = preparePinCompatiblePackage({
+      files: files3, schRel: SCH, designator: 'U2',
+      harvested: {
+        ...baseHarvest, name: 'NEWMCU2', uuid: 'newdev0002', deviceUuid: 'newdev0002',
+        deviceAttributes: { ...baseHarvest.deviceAttributes, 'Manufacturer Part': 'NEWMCU2', 'Supplier Part': 'C9998', Value: 'NEWMCU2' },
+      },
+    });
+    assert(prepA.ok && prepB.ok, `两颗器件的兼容包都应构造成功：${prepA.reason ?? ''} ${prepB.reason ?? ''}`);
+    const tasks3 = [
+      { designator: 'U1', from: 'OLDMCU', to: 'NEWMCU', lcsc: 'C9999', schRel: SCH, pkg: prepA.pkg },
+      { designator: 'U2', from: 'OLDMCU', to: 'NEWMCU2', lcsc: 'C9998', schRel: SCH, pkg: prepB.pkg },
+    ];
+    const applied3 = applyDeviceRebind(dir3, files3, tasks3);
+    assert(applied3.ok && applied3.written.includes(SCH) && applied3.written.includes(PCB), `同文件多器件重绑应成功写回：${JSON.stringify(applied3.results)}`);
+    const rebound3 = loadProject(dir3);
+    const graph3b = buildGraph(rebound3);
+    const u1b3 = [...graph3b.components.values()].find((c) => c.designator === 'U1' && c.domain === 'sch');
+    const u2b3 = [...graph3b.components.values()].find((c) => c.designator === 'U2' && c.domain === 'sch');
+    assert(u1b3?.partId === 'NEWMCU.1' && u2b3?.partId === 'NEWMCU2.1', `同一原理图里两颗器件的 partId 都应切换，实际 U1=${u1b3?.partId} U2=${u2b3?.partId}`);
+    const pcbU1b3 = [...graph3b.components.values()].find((c) => c.designator === 'U1' && c.domain === 'pcb');
+    const pcbU2b3 = [...graph3b.components.values()].find((c) => c.designator === 'U2' && c.domain === 'pcb');
+    assert(pcbU1b3?.device === 'newdev0001' && pcbU2b3?.device === 'newdev0002', `同一 PCB 里两颗器件的 Device 引用都应切换，实际 U1=${pcbU1b3?.device} U2=${pcbU2b3?.device}`);
+    const check3 = verifyRebind({ originalGraph: graph3, beforeRebindGraph: graph3, reboundGraph: graph3b, tasks: tasks3, reboundFiles: rebound3 });
+    assert(check3.passed, `同文件多器件重绑语义复验应通过：${JSON.stringify(check3.violations)}`);
+  }
+
+  // 回归：带焊盘重映射（记录级阶段已改 PAD_NET）的换型，重绑复验应对比「重绑前图」而不是改版前基线图，不能误报 PAD_NET_CHANGED
+  {
+    const dir4 = join(OUT, 'case06-rebind-padremap');
+    buildMiniProject(dir4);
+    const baseFiles = loadProject(dir4);
+    const baseGraph = buildGraph(baseFiles);
+    const prep = preparePinCompatiblePackage({ files: baseFiles, schRel: SCH, designator: 'U1', harvested: harvestedDevice() });
+    assert(prep.ok, `兼容包构造失败：${prep.reason}`);
+    // 模拟记录级阶段已经做过焊盘重映射：把 U1 的焊盘 1 从 VCC 改到 GND2（重绑前图 = 已重映射状态）
+    const pcbFile = baseFiles.get(PCB);
+    const padRec = pcbFile.records.find((r) => r.shell.type === 'PAD_NET' && JSON.parse(r.shell.id)[1] === 'pc-u1' && JSON.parse(r.shell.id)[2] === '1');
+    padRec.payload = { ...padRec.payload, padNet: 'VCC_NEW' };
+    padRec.dirty = true;
+    writeFileSync(join(dir4, PCB), serializeRecordStream(pcbFile.records, { trailingNewline: true }), 'utf8');
+    const preRebindFiles = loadProject(dir4);
+    const preRebindGraph = buildGraph(preRebindFiles);
+    const task4 = { designator: 'U1', from: 'OLDMCU', to: 'NEWMCU', lcsc: 'C9999', schRel: SCH, pkg: prep.pkg };
+    const applied4 = applyDeviceRebind(dir4, preRebindFiles, [task4]);
+    assert(applied4.ok, `重绑写入失败：${JSON.stringify(applied4.results)}`);
+    const rebound4 = loadProject(dir4);
+    const reboundGraph4 = buildGraph(rebound4);
+    const check4 = verifyRebind({ originalGraph: baseGraph, beforeRebindGraph: preRebindGraph, reboundGraph: reboundGraph4, tasks: [task4], reboundFiles: rebound4 });
+    assert(check4.passed, `带焊盘重映射的换型在重绑复验时不得误报 PAD_NET_CHANGED：${JSON.stringify(check4.violations)}`);
+    // 负例：重绑若真的改动了焊盘-网络映射，仍必须被抓住
+    const padRec2 = rebound4.get(PCB).records.find((r) => r.shell.type === 'PAD_NET' && JSON.parse(r.shell.id)[1] === 'pc-u1' && JSON.parse(r.shell.id)[2] === '2');
+    padRec2.payload = { ...padRec2.payload, padNet: 'HACKED' };
+    padRec2.dirty = true;
+    writeFileSync(join(dir4, PCB), serializeRecordStream(rebound4.get(PCB).records, { trailingNewline: true }), 'utf8');
+    const tampered4 = buildGraph(loadProject(dir4));
+    const bad4 = verifyRebind({ originalGraph: baseGraph, beforeRebindGraph: preRebindGraph, reboundGraph: tampered4, tasks: [task4], reboundFiles: rebound4 });
+    assert(!bad4.passed && bad4.violations.some((v) => v.code === 'PAD_NET_CHANGED'), `重绑改动焊盘-网络映射必须被复验抓到：${JSON.stringify(bad4.violations)}`);
+  }
+
   return [
     '兼容包：克隆旧符号图形（WIRE 原样保留）并更换 DOCHEAD UUID / META 标题 / PART id；工程内无同封装文档时嵌入目标 FOOTPRINT 文档',
     '重绑写入：原理图 partId、Symbol/Device/Footprint 引用与载荷 DeviceName 切换，旧器件独有属性整条删除（不留 null）；PCB DeviceName(JSON)/Device 切换且保持原封装几何，只把板上封装 META（title/tags/source）指向原理图新嵌入的目标 FOOTPRINT 文档；原理图/PCB 均插入 SYMBOL/DEVICE/FOOTPRINT 目标文档',
     '语义复验：通过时无误报；人为改动非目标器件 R1 的 Value 会被抓为非目标改动',
+    '回归：同一原理图/PCB 文件里换两颗器件，两个任务的改动都落盘且语义复验通过（不再被后一个任务覆盖）',
+    '回归：记录级阶段做过焊盘重映射时重绑复验仍通过（对比重绑前图）；重绑真的改了焊盘-网络映射仍报 PAD_NET_CHANGED',
   ];
 }
 
@@ -334,7 +427,23 @@ function checkDrcSemantics() {
   assert(pageGap.passed && pageGap.unopenedPages.length === 1 && pageGap.invokeErrors.length === 0 && pageGap.baseline.itemCount === 1, `基线与改后都打不开的页面应列为存量覆盖缺口，不能算新增阻断也不计入 DRC 项：${JSON.stringify(pageGap)}`);
   const newGap = buildEditorDrcReport({ enabled: true, baseline: { items: [warnA], invokeErrors: [] }, after: { ran: true, items: [warnA], invokeErrors: [gap] } });
   assert(!newGap.passed && newGap.invokeErrors.length === 1, '改版后新增打不开的页面必须判失败');
-  return ['编辑器 DRC 报告语义：调用超时判失败（非跳过）、离线记 SKIPPED 不计为通过、新增警告不阻断、新增错误阻断；存量基线按类型分类、按位号边界标注相关基线项及是否消除；单页打不开单列未打开页面（存量缺口不阻断、新增失败）'];
+  const baseFailed = buildEditorDrcReport({ enabled: true, baseline: { ran: false, skipped: false, error: 'open timed out' }, after: null });
+  assert(baseFailed.ran === false && baseFailed.skipped === false && baseFailed.passed === false && /open timed out/.test(baseFailed.reason), `基线编辑器 DRC 调用失败必须判复验失败，不能当作跳过：${JSON.stringify(baseFailed)}`);
+
+  // 回归：collectEditorDrc 只在「真的没有可用 EDA CLI」时才返回 skipped；CLI 存在但打开失败/异常必须返回 ran:false（失败），不得伪装成跳过。
+  const savedCli = process.env.LCEDA_CLI;
+  try {
+    process.env.LCEDA_CLI = '__erespin_missing_eda_cli__';
+    const skipped = collectEditorDrc(BASELINE, buildGraph(loadProject(BASELINE)), { offline: false });
+    assert(skipped.available === false && skipped.skipped === true && skipped.ran !== false, `没有可用 EDA CLI 时才应记为不可用（SKIPPED）：${JSON.stringify(skipped)}`);
+    process.env.LCEDA_CLI = process.execPath; // 存在但不是 EDA CLI：命令无 JSON 信封，属于调用失败
+    const failed = collectEditorDrc(BASELINE, buildGraph(loadProject(BASELINE)), { offline: false });
+    assert(failed.available === true && failed.skipped === false && failed.ran === false && /编辑器打开工程失败/.test(failed.error ?? ''), `CLI 存在但打开失败必须判 ran:false 失败而不是 SKIPPED：${JSON.stringify(failed)}`);
+  } finally {
+    if (savedCli === undefined) delete process.env.LCEDA_CLI; else process.env.LCEDA_CLI = savedCli;
+  }
+  return ['编辑器 DRC 报告语义：调用超时判失败（非跳过）、离线记 SKIPPED 不计为通过、新增警告不阻断、新增错误阻断；存量基线按类型分类、按位号边界标注相关基线项及是否消除；单页打不开单列未打开页面（存量缺口不阻断、新增失败）；基线调用失败同样判失败',
+    'collectEditorDrc 分类：没有可用 EDA CLI → SKIPPED；CLI 存在但打开失败 → ran:false 调用失败（不得当作跳过放行）'];
 }
 
 /** BOM 校验：多块 PCB 逐块核对；无名称字段可写的实例在启用重绑时标 pendingRebind。 */

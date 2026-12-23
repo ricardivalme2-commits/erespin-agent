@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, relative, sep } from 'node:path';
-import { runCli } from './cli.mjs';
+import { runCli, cliExecutable } from './cli.mjs';
 
 /** 找到 .eprj3 文件夹工程的入口文件。 */
 export function findProjectEntry(root) {
@@ -200,13 +200,13 @@ export function collectEditorDrc(projectRoot, graph, options = {}) {
   }
   const entry = findProjectEntry(projectRoot);
   if (!entry) {
-    return { available: false, skipped: true, reason: `未在 ${projectRoot} 找到 .eprj3 工程入口文件`, items: [] };
+    return { available: true, skipped: false, ran: false, error: `未在 ${projectRoot} 找到 .eprj3 工程入口文件`, items: [] };
   }
   const docs = Array.isArray(graph?.documents) ? graph.documents : [];
   const schDocs = docs.filter((d) => d.docType === 'SCH_PAGE').map((d) => ({ uuid: d.uuid, path: d.path }));
   const pcbDocs = docs.filter((d) => ['PCB', 'PCB_PAGE', 'BOARD'].includes(d.docType)).map((d) => ({ uuid: d.uuid, path: d.path }));
   if (!schDocs.length && !pcbDocs.length) {
-    return { available: false, skipped: true, reason: '工程中没有可运行 DRC 的原理图页或 PCB 文档', items: [] };
+    return { available: true, skipped: false, ran: false, error: '工程中没有可运行 DRC 的原理图页或 PCB 文档', items: [] };
   }
 
   const runOnce = () => {
@@ -216,13 +216,20 @@ export function collectEditorDrc(projectRoot, graph, options = {}) {
     try {
       copyForEditor(projectRoot, projectCopy);
       const copyEntry = findProjectEntry(projectCopy);
-      if (!copyEntry) return { available: false, skipped: true, reason: '复制后的工程缺少入口文件', items: [] };
+      if (!copyEntry) return { available: true, skipped: false, ran: false, items: [], error: '复制后的工程缺少入口文件' };
       const open = runCli(['open', '--path', copyEntry, '--headless', 'true'], { timeout: 120000 });
       if (!open.ok) {
-        return { available: false, skipped: true, reason: `编辑器打开工程失败：${open.error?.message ?? 'unknown'}`, items: [] };
+        // 只有「没有可用的 EDA CLI / 未安装客户端」才记为不可用（SKIPPED）；打开失败、超时、异常一律按调用失败处理，交由复验判失败。
+        const noClient = open.error?.code === 'SPAWN_FAILED' && ['ENOENT', 'EACCES', 'ENOTFOUND'].includes(String(open.error?.errorCode ?? ''));
+        if (noClient) {
+          return { available: false, skipped: true, reason: `未找到可用的嘉立创EDA CLI（${cliExecutable()}），未调用编辑器 DRC：${open.error?.message ?? 'unknown'}`, items: [] };
+        }
+        return { available: true, skipped: false, ran: false, items: [], error: `编辑器打开工程失败：${open.error?.message ?? 'unknown'}`, pages: { sch: schDocs, pcb: pcbDocs } };
       }
       sessionId = open.value?.sessionId ?? null;
-      if (!sessionId) return { available: false, skipped: true, reason: '编辑器未返回会话 ID', items: [] };
+      if (!sessionId) {
+        return { available: true, skipped: false, ran: false, items: [], error: '编辑器未返回会话 ID', pages: { sch: schDocs, pcb: pcbDocs } };
+      }
       const code = buildDrcCode(schDocs, pcbDocs);
       const inv = runCli(['invoke', '--session', sessionId, '--timeout', '240000', '--code', code], { timeout: 260000 });
       if (!inv.ok) {
@@ -243,7 +250,8 @@ export function collectEditorDrc(projectRoot, graph, options = {}) {
         invokeErrors: invokeErrors.map((it) => ({ page: it.page, error: it.error })),
       };
     } catch (err) {
-      return { available: false, skipped: true, reason: `编辑器 DRC 异常：${err.message}`, items: [] };
+      // 调用过程中的异常同样属于「调用失败」，不能伪装成跳过（skipped）放行。
+      return { available: true, skipped: false, ran: false, items: [], error: `编辑器 DRC 异常：${err.message}`, pages: { sch: schDocs, pcb: pcbDocs } };
     } finally {
       if (sessionId) {
         try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* 会话已关闭 */ }

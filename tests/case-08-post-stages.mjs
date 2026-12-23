@@ -1,5 +1,5 @@
 import { assert } from './harness.mjs';
-import { triageDrcItem, summarizeDrcTriage, runAutorouteStage, runSwapFootprintStage } from '../src/eda/stage-tools.mjs';
+import { triageDrcItem, summarizeDrcTriage, runAutorouteStage, runSwapFootprintStage, runImportChangesFixStage } from '../src/eda/stage-tools.mjs';
 
 /** 案例 8：提交后可选阶段（自动布线 / 换封装 / 修复存量 / DRC 分诊）的离线逻辑与安全门控。 */
 export default async function run() {
@@ -34,6 +34,11 @@ export default async function run() {
     assert(swap.requested === true && swap.ran === false && swap.status === 'skipped' && swap.passed === false, '未启用 DRC 门控的换封装应直接跳过');
     assert(/editor-check/.test(swap.reason), '换封装跳过原因应说明需要 --editor-check');
     checks.push('换封装：必须经 --editor-check 的 DRC 增量门控，未启用时拒绝盲切且不调用编辑器');
+    // 修复存量同理：未启用 --editor-check 时拒绝执行 importChanges，不能未经 DRC 门控保留改动；且跳过必须 passed=false（不能算通过）
+    const fix = runImportChangesFixStage({ outputDir: '', beforeGraph: null, editorCheck: false });
+    assert(fix.requested === true && fix.ran === false && fix.status === 'skipped' && fix.passed === false, `未启用 DRC 门控的修复存量应直接跳过且 passed=false：${JSON.stringify(fix)}`);
+    assert(/editor-check/.test(fix.reason), '修复存量跳过原因应说明需要 --editor-check');
+    checks.push('修复存量：必须经 --editor-check 的 DRC 增量门控，未启用时拒绝执行且 passed=false（不再报 passed=true）');
   } finally {
     if (savedOffline === undefined) delete process.env.ERESPIN_OFFLINE;
     else process.env.ERESPIN_OFFLINE = savedOffline;
