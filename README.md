@@ -2,7 +2,7 @@
 
 参赛话题：#嘉立创EDA AI生态热身赛
 
-[参赛目标验收表](docs/acceptance.md) · [验证记录](docs/verification-log.md) · [复现与报告指南](docs/reproduction.md)
+[参赛目标验收表](docs/acceptance.md) · [验证记录](docs/verification-log.md) · [复现与报告指南](docs/reproduction.md) · [故障排查](docs/troubleshooting.md) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md)
 
 ReSpin 对嘉立创EDA专业版 `.eprj3` 工程做记录级改版：按自然语言诉求替换器件型号，同步原理图与 PCB 上的 BOM 属性，必要时按离线器件档案重映射焊盘号；可选地调用本机编辑器把目标器件的库文档写入工程并切换库引用（`--rebind-library`）。除被授权的修改行与新增的库文档外，其余字节保持原样。
 
@@ -157,9 +157,11 @@ node src/cli.mjs export ../MusicPlayer --out out/export-music
 
 ## 模型接入
 
-配置写在 `.env`（模板见 `.env.example`），凭据只从环境变量或 `.env` 读取，不写入提示词、日志或仓库。**只使用 OpenAI Chat Completions 兼容协议**（`/chat/completions` + `Authorization: Bearer`），适配国内三家实测厂商及任何 OpenAI 兼容端点；默认配置为 DeepSeek，`.env.example` 给出通义千问（`https://dashscope.aliyuncs.com/compatible-mode/v1`，`qwen3.8-max`）与 Kimi（`https://api.moonshot.cn/v1`，`kimi-k3`，需 `ERESPIN_TEMPERATURE=1`）示例。未配置 Key 时默认使用录制回放（`ERESPIN_PROVIDER=replay`）仅供自测。不包含其他厂商私有协议适配，也不需要其他平台的 Key。
+配置写在 `.env`（模板见 `.env.example`），凭据只从环境变量或 `.env` 读取，不写入提示词、日志或仓库。**只使用 OpenAI Chat Completions 兼容协议**（`/chat/completions` + `Authorization: Bearer`），适配国内三家实测厂商及任何 OpenAI 兼容端点；默认配置为 DeepSeek，`.env.example` 给出通义千问（`https://dashscope.aliyuncs.com/compatible-mode/v1`，`qwen3.8-max`）与 Kimi（`https://api.moonshot.cn/v1`，`kimi-k3`，需 `ERESPIN_TEMPERATURE=1`）示例。未配置 Key 时默认选择回放模式，须显式设置 `ERESPIN_REPLAY_FILE=fixtures/scenarios/replay-plan.json` 才能运行回放，仅供自测。也可用 `--plan-file` 直接提供计划。不包含其他厂商私有协议适配。
 
 真实模型调用需要用户自行在 `.env` 配置有效 Key；仓库不保存任何 Key。协议层由案例 7 的本机 mock 验证；仓库证据包含三家国内厂商的真实模型运行报告（`docs/evidence/real-deepseek-stm32ruler/`、`real-qwen-music-u4/`、`real-kimi-passkey-ldo1/`），Key 不保存，模型耗时与 token 用量记录在各报告 `llm` 字段。`docs/model-compat.md` 记录配置方式、mock 覆盖与失败行为。
+
+同一测试集的模型比较方法见[复现与报告指南](docs/reproduction.md#模型测试集)，实测数据见[三模型汇总](docs/model-results-2026-12-24.json)。模型实测仅覆盖元数据改版，编辑器与电气验证需单独执行。
 
 ## 目录结构
 

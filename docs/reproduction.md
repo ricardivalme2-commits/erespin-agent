@@ -33,11 +33,25 @@ npm run compare:suite -- docs/model-comparison.example.json docs/model-suite.jso
 
 输出 `suite-results.json` 和每次运行的报告。成功项核对目标位号与型号，拒绝项检查拒绝阶段。汇总包含成功率、耗时和 Token 用量。该测试默认执行元数据范围的检查，完整编辑器验收需单独运行真实工程流程。缺少凭据会记为跳过并返回非零退出码。
 
+2026-12-24 的三模型复测各运行六个案例一次，均为 6/6。结果与逐案例耗时、Token 见[汇总 JSON](model-results-2026-12-24.json)。其中三个案例预期拒绝，拒绝阶段符合预期即计为通过。记录的耗时为案例执行时间之和，包含 CLI 开销，不含案例间等待。单次运行不足以评价模型稳定性。首次运行发现空替换计划的报告生成问题，修复后复测；Kimi 复测设置了案例间隔。
+
+模型配置可用 `minIntervalMs` 设置两次案例启动的最短间隔。单个案例内的模型纠错仍可能额外发起请求。遇到 HTTP 429 时请检查厂商额度与频率限制。失败调用不计为预期拒绝。汇总中的 Token 仅统计服务端返回用量的调用，缺失用量不代表零消耗。
+
+将本机结果整理为不含本机路径与厂商错误正文的记录。
+
+```bash
+node tools/summarize-model-suite.mjs out/model-suite-001/suite-results.json docs/model-results.json
+```
+
+记录包含源文件指纹和生成时的 Git 基线。运行测试后应保持源码和测试集不变再生成记录。基线提交可能包含尚未提交的工作区改动，指纹用于核对实际输入。完整逐次报告保留在本机输出目录。
+
 ## CLI 诊断与报告
 
 `apply` 的 JSON 输出包含 `diagnostics`，每项给出代码、阶段、原因和建议。异常默认输出简明提示，添加 `--json-errors` 可将顶层异常输出为 JSON。设置 `ERESPIN_DEBUG=1` 可附加调用栈。
 
 报告契约位于 `schemas/eco-report.schema.json`，采用 JSON Schema 2020-12。`tools/validate-report.mjs` 校验本项目契约使用的关键字子集。`completion` 描述检查范围，`verification.finalChecks` 在后处理实际修改工程后记录最终格式与 ERC/DRC 增量检查。检查跳过时不会标为完整完成。
+
+早期 `docs/evidence/real-*` 的部分原始报告生成于 `completion` 与 `postStages` 字段加入之前，保留原件供追溯。当前契约校验面向新报告，示例为 `docs/evidence/review-music-live/report.json`。
 
 ## 持续集成
 

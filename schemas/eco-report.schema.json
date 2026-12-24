@@ -12,13 +12,42 @@
     "finishedAt": { "type": "string" },
     "durationMs": { "type": "number", "minimum": 0 },
     "outputDir": { "type": ["string", "null"] },
-    "llm": { "type": ["object", "null"] },
+    "llm": {
+      "type": ["object", "null"],
+      "properties": {
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "version": { "type": ["string", "null"] },
+        "latencyMs": { "type": "number", "minimum": 0 },
+        "temperature": { "type": "number" },
+        "simulated": { "type": "boolean" },
+        "usage": { "type": ["object", "null"], "properties": { "prompt_tokens": { "type": "number", "minimum": 0 }, "completion_tokens": { "type": "number", "minimum": 0 }, "total_tokens": { "type": "number", "minimum": 0 } } },
+        "repair": { "type": ["object", "null"] },
+        "error": { "type": ["string", "null"] }
+      }
+    },
     "plan": { "description": "成功时为 ChangePlan；拒绝无效计划时保留原始 JSON 值。" },
-    "adjudication": { "type": ["object", "null"] },
+    "adjudication": { "type": ["object", "null"], "properties": { "accepted": { "type": "boolean" }, "reasons": { "type": "array" }, "warnings": { "type": "array" }, "signalChecks": { "type": "array" }, "electricalChecks": { "type": "array" } } },
     "changeCount": { "type": "integer", "minimum": 0 },
-    "changes": { "type": "array", "items": { "type": "object" } },
-    "semanticDiff": { "type": ["object", "null"] },
-    "verification": { "type": ["object", "null"] },
+    "changes": { "type": "array", "items": { "type": "object", "properties": { "path": { "type": "string" }, "lineNo": { "type": "integer", "minimum": 1 }, "kind": { "type": "string" }, "designator": { "type": ["string", "null"] }, "field": { "type": ["string", "null"] }, "reason": { "type": "string" } } } },
+    "semanticDiff": { "type": ["object", "null"], "properties": { "changes": { "type": "array" }, "addedNets": { "type": "array" }, "removedNets": { "type": "array" }, "changedCount": { "type": "integer", "minimum": 0 } } },
+    "verification": {
+      "type": ["object", "null"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "scope": { "type": "string" },
+        "mode": { "type": "string" },
+        "libraryRebindRequired": { "type": "boolean" },
+        "cliValidation": { "type": "array", "items": { "type": "object" } },
+        "lockCheck": { "type": ["object", "null"], "properties": { "passed": { "type": "boolean" }, "violations": { "type": "array" } } },
+        "netlistCheck": { "type": ["object", "null"], "properties": { "passed": { "type": "boolean" }, "addedNets": { "type": "array" }, "removedNets": { "type": "array" } } },
+        "padRemapCheck": { "type": ["object", "null"], "properties": { "passed": { "type": "boolean" }, "items": { "type": "array" } } },
+        "bomCheck": { "type": ["object", "null"], "properties": { "passed": { "type": "boolean" }, "pendingRebind": { "type": "boolean" }, "items": { "type": "array" } } },
+        "residualReferenceCheck": { "type": ["object", "null"], "properties": { "passed": { "type": "boolean" }, "blocking": { "type": "boolean" }, "items": { "type": "array" } } },
+        "editorDrc": { "type": ["object", "null"], "properties": { "enabled": { "type": "boolean" }, "ran": { "type": "boolean" }, "skipped": { "type": "boolean" }, "passed": { "type": ["boolean", "null"] }, "newViolationCount": { "type": "integer", "minimum": 0 }, "newWarningCount": { "type": "integer", "minimum": 0 } } },
+        "finalChecks": { "type": ["object", "null"] }
+      }
+    },
     "completion": {
       "type": "object",
       "required": ["status", "scopePassed", "libraryRebound", "formatComplete", "drcComplete", "edaChecksComplete", "needsFinalChecks", "electricalSignoff"],
@@ -35,8 +64,8 @@
     },
     "scope": { "enum": ["metadata-only", "metadata-only+library-rebind"] },
     "libraryRebindRequired": { "type": "boolean" },
-    "libraryRebind": { "type": "object" },
-    "postStages": { "type": "array", "items": { "type": "object" } },
+    "libraryRebind": { "type": "object", "properties": { "attempted": { "type": "boolean" }, "status": { "type": "string" }, "applied": { "type": "boolean" }, "reason": { "type": ["string", "null"] }, "items": { "type": "array" } } },
+    "postStages": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "passed": { "type": "boolean" }, "status": { "type": "string" } } } },
     "passed": { "type": "boolean" }
   }
 }

@@ -35,7 +35,7 @@ export function buildEcoReport(context) {
     outputDir: outputDir ?? null,
     llm: llmRecord ?? null,
     plan,
-    adjudication: adjudication ? { accepted: adjudication.accepted, reasons: adjudication.reasons, warnings: adjudication.warnings, signalChecks: adjudication.signalChecks, electricalChecks: adjudication.electricalChecks ?? [] } : null,
+    adjudication: adjudication ? { accepted: adjudication.accepted, reasons: adjudication.reasons ?? [], warnings: adjudication.warnings ?? [], signalChecks: adjudication.signalChecks ?? [], electricalChecks: adjudication.electricalChecks ?? [] } : null,
     changeCount: changeLog?.length ?? 0,
     changes: changeLog ?? [],
     semanticDiff: diff,

@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assert, ROOT, OUT, BASELINE, SCENARIOS } from './harness.mjs';
-import { evaluateCase, summarizeRuns } from '../tools/model-suite-lib.mjs';
+import { evaluateCase, summarizeRuns, classifyRunFailure } from '../tools/model-suite-lib.mjs';
 
 export default async function run() {
   const plan = JSON.parse(readFileSync(join(SCENARIOS, 'plan-mcu-swap.json'), 'utf8'));
@@ -29,6 +29,8 @@ export default async function run() {
     assert(results.status === 'passed' && results.summary.total === 4 && results.summary.successRate === 1, '重复模型测试汇总');
     assert(results.summary.promptTokens === 40 && results.summary.completionTokens === 20, 'Token 汇总');
     assert(!evaluateCase({ outcome: 'rejected' }, { stage: 'plan' }, { passed: false, llm: { error: 'timeout' } }, 1).passed, '调用失败不能算预期拒绝');
+    assert(classifyRunFailure({ passed: false }, { stage: 'plan' }, { llm: { error: 'HTTP 429: rate limit' } }).status === 429, '记录厂商状态码');
+    assert(classifyRunFailure({ passed: true }, {}, {}) === null, '通过项无失败类别');
     assert(summarizeRuns([]).successRate === null, '空测试集不产生成功率');
   } finally { await new Promise((resolve) => server.close(resolve)); }
   return { name: '案例 12 · 模型测试集本机模拟', checks: ['本机 mock 验证接受、锁定拒绝与重复运行', '成功率、Token 汇总与调用失败判定'] };

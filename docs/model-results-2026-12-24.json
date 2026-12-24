@@ -1,0 +1,331 @@
+{
+  "schema": "erespin-model-suite-summary/1",
+  "generatedAt": "2026-12-24T09:51:58.794Z",
+  "source": {
+    "baseRevision": "837f59cd2131c1ed096b1950db93519fa635e8f3",
+    "inputSha256": "26449304b4d2df93f8e6faae8263a3f62bed94fcb136572176e8be0c735c01b7",
+    "fingerprintScope": "src, schemas, profiles, fixtures/baseline, suite and runner configuration"
+  },
+  "scope": "metadata-only; EDA offline",
+  "repeat": 1,
+  "results": [
+    {
+      "model": "deepseek-v4-pro",
+      "provider": "DeepSeek",
+      "status": "passed",
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "successRate": 1,
+        "elapsedMs": 83634,
+        "promptTokens": 26663,
+        "completionTokens": 5751
+      },
+      "runs": [
+        {
+          "case": "mcu",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 16672,
+          "usage": {
+            "prompt_tokens": 4448,
+            "completion_tokens": 1169
+          },
+          "modelVersion": "deepseek-v4-pro"
+        },
+        {
+          "case": "ldo",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 18384,
+          "usage": {
+            "prompt_tokens": 4451,
+            "completion_tokens": 1206
+          },
+          "modelVersion": "deepseek-v4-pro"
+        },
+        {
+          "case": "multi",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 23118,
+          "usage": {
+            "prompt_tokens": 4450,
+            "completion_tokens": 1764
+          },
+          "modelVersion": "deepseek-v4-pro"
+        },
+        {
+          "case": "unknown",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 6094,
+          "usage": {
+            "prompt_tokens": 4438,
+            "completion_tokens": 373
+          },
+          "modelVersion": "deepseek-v4-pro"
+        },
+        {
+          "case": "missing",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 8396,
+          "usage": {
+            "prompt_tokens": 4443,
+            "completion_tokens": 556
+          },
+          "modelVersion": "deepseek-v4-pro"
+        },
+        {
+          "case": "locked",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝",
+          "failure": null,
+          "stage": "rollback",
+          "exitCode": 1,
+          "elapsedMs": 10970,
+          "usage": {
+            "prompt_tokens": 4433,
+            "completion_tokens": 683
+          },
+          "modelVersion": "deepseek-v4-pro"
+        }
+      ]
+    },
+    {
+      "model": "qwen3.8-max",
+      "provider": "通义千问",
+      "status": "passed",
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "successRate": 1,
+        "elapsedMs": 75618,
+        "promptTokens": 30135,
+        "completionTokens": 3362
+      },
+      "runs": [
+        {
+          "case": "mcu",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 12686,
+          "usage": {
+            "prompt_tokens": 5028,
+            "completion_tokens": 568
+          },
+          "modelVersion": "qwen3.8-max"
+        },
+        {
+          "case": "ldo",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 15046,
+          "usage": {
+            "prompt_tokens": 5031,
+            "completion_tokens": 704
+          },
+          "modelVersion": "qwen3.8-max"
+        },
+        {
+          "case": "multi",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 16294,
+          "usage": {
+            "prompt_tokens": 5030,
+            "completion_tokens": 760
+          },
+          "modelVersion": "qwen3.8-max"
+        },
+        {
+          "case": "unknown",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 10604,
+          "usage": {
+            "prompt_tokens": 5014,
+            "completion_tokens": 427
+          },
+          "modelVersion": "qwen3.8-max"
+        },
+        {
+          "case": "missing",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 6888,
+          "usage": {
+            "prompt_tokens": 5022,
+            "completion_tokens": 271
+          },
+          "modelVersion": "qwen3.8-max"
+        },
+        {
+          "case": "locked",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝",
+          "failure": null,
+          "stage": "rollback",
+          "exitCode": 1,
+          "elapsedMs": 14100,
+          "usage": {
+            "prompt_tokens": 5010,
+            "completion_tokens": 632
+          },
+          "modelVersion": "qwen3.8-max"
+        }
+      ]
+    },
+    {
+      "model": "kimi-k3",
+      "provider": "Kimi",
+      "status": "passed",
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "successRate": 1,
+        "elapsedMs": 63581,
+        "promptTokens": 25752,
+        "completionTokens": 2596
+      },
+      "runs": [
+        {
+          "case": "mcu",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 10872,
+          "usage": {
+            "prompt_tokens": 4296,
+            "completion_tokens": 406
+          },
+          "modelVersion": "kimi-k3"
+        },
+        {
+          "case": "ldo",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 10591,
+          "usage": {
+            "prompt_tokens": 4300,
+            "completion_tokens": 489
+          },
+          "modelVersion": "kimi-k3"
+        },
+        {
+          "case": "multi",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 12035,
+          "usage": {
+            "prompt_tokens": 4299,
+            "completion_tokens": 555
+          },
+          "modelVersion": "kimi-k3"
+        },
+        {
+          "case": "unknown",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 7308,
+          "usage": {
+            "prompt_tokens": 4285,
+            "completion_tokens": 330
+          },
+          "modelVersion": "kimi-k3"
+        },
+        {
+          "case": "missing",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 8913,
+          "usage": {
+            "prompt_tokens": 4291,
+            "completion_tokens": 249
+          },
+          "modelVersion": "kimi-k3"
+        },
+        {
+          "case": "locked",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝",
+          "failure": null,
+          "stage": "rollback",
+          "exitCode": 1,
+          "elapsedMs": 13862,
+          "usage": {
+            "prompt_tokens": 4281,
+            "completion_tokens": 567
+          },
+          "modelVersion": "kimi-k3"
+        }
+      ]
+    }
+  ]
+}

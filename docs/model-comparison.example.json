@@ -1,5 +1,5 @@
 [
   { "name": "DeepSeek", "model": "deepseek-v4-pro", "baseURL": "https://api.deepseek.com", "keyEnv": "DEEPSEEK_API_KEY", "temperature": 0 },
   { "name": "通义千问", "model": "qwen3.8-max", "baseURL": "https://dashscope.aliyuncs.com/compatible-mode/v1", "keyEnv": "QWEN_API_KEY", "temperature": 0 },
-  { "name": "Kimi", "model": "kimi-k3", "baseURL": "https://api.moonshot.cn/v1", "keyEnv": "KIMI_API_KEY", "temperature": 1 }
+  { "name": "Kimi", "model": "kimi-k3", "baseURL": "https://api.moonshot.cn/v1", "keyEnv": "KIMI_API_KEY", "temperature": 1, "minIntervalMs": 25000 }
 ]

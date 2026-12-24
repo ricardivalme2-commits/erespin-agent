@@ -24,6 +24,16 @@ export function totalUsage(llm) {
     completion_tokens: usages.reduce((n, u) => n + (u.completion_tokens ?? 0), 0) };
 }
 
+// 汇总只保留错误类别与 HTTP 状态，避免把厂商返回的账户信息写入汇总。
+export function classifyRunFailure(verdict, cli, report) {
+  if (verdict.passed) return null;
+  const http = String(report?.llm?.error ?? '').match(/HTTP (\d{3})/);
+  if (http) return { kind: 'provider-http', status: Number(http[1]) };
+  if (report?.llm?.error) return { kind: 'provider-error' };
+  if (!report || !cli) return { kind: 'process-or-report' };
+  return { kind: cli.stage === 'plan' ? 'plan-validation' : 'unexpected-outcome' };
+}
+
 export function summarizeRuns(runs) {
   const passed = runs.filter((r) => r.passed).length;
   return { total: runs.length, passed, failed: runs.length - passed, successRate: runs.length ? passed / runs.length : null,
