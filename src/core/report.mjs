@@ -3,7 +3,7 @@ import { semanticDiff } from './graph.mjs';
 export function buildEcoReport(context) {
   const {
     request, plan, adjudication, changeLog, verification, llmRecord,
-    beforeGraph, afterGraph, startedAt, finishedAt, outputDir, libraryRebind, postStages,
+    beforeGraph, afterGraph, startedAt, finishedAt, outputDir, libraryRebind, postStages, dryRun, requireEdaChecks,
   } = context;
   const diff = afterGraph ? semanticDiff(beforeGraph, afterGraph) : null;
   // 记录图只在内存中用于比对，不写入报告文件（单份就达数 MB 的逐条记录快照）。
@@ -13,6 +13,18 @@ export function buildEcoReport(context) {
     return rest;
   };
   const rebindApplied = libraryRebind?.status === 'applied';
+  const scopePassed = Boolean(verification?.passed) && !(postStages ?? []).some((s) => s.passed === false);
+  const formats = rebindApplied ? libraryRebind?.verification?.cliValidation : verification?.cliValidation;
+  const drc = rebindApplied ? libraryRebind?.verification?.editorDrc : verification?.editorDrc;
+  const formatComplete = Boolean(formats?.length && formats.every((x) => x.ok && !x.skipped));
+  const drcComplete = Boolean(drc?.ran && drc.passed === true && !drc.pendingNetlistSync?.length && !drc.unopenedPages?.length && !drc.baselineUnopenedPages?.length);
+  const needsFinalChecks = (postStages ?? []).some((s) => ['applied', 'completed'].includes(s.status));
+  const edaChecksComplete = Boolean(!dryRun && !needsFinalChecks && scopePassed && rebindApplied && !verification?.residualReferenceCheck?.items?.length && formatComplete && drcComplete);
+  const completion = {
+    status: !scopePassed ? 'failed' : dryRun ? 'preview' : edaChecksComplete ? 'eda-checked' : rebindApplied ? 'library-rebound' : 'metadata-only',
+    scopePassed, libraryRebound: rebindApplied, formatComplete, drcComplete, edaChecksComplete, needsFinalChecks,
+    electricalSignoff: 'manual-required',
+  };
   return {
     schema: 'erespin-eco-report/1',
     topic: '#嘉立创EDA AI生态热身赛',
@@ -28,11 +40,12 @@ export function buildEcoReport(context) {
     changes: changeLog ?? [],
     semanticDiff: diff,
     verification: stripGraph(verification),
+    completion,
     scope: rebindApplied ? 'metadata-only+library-rebind' : 'metadata-only',
     libraryRebindRequired: Boolean(verification?.residualReferenceCheck?.items?.length),
     libraryRebind: stripGraph(libraryRebind) ?? { attempted: false, status: 'skipped', applied: false },
     postStages: postStages ?? [],
-    passed: Boolean(verification?.passed) && !(postStages ?? []).some((s) => s.passed === false),
+    passed: scopePassed && (!requireEdaChecks || edaChecksComplete),
   };
 }
 
@@ -47,7 +60,12 @@ export function renderEcoMarkdown(report) {
   L.push(`- 模型：${report.llm ? `${report.llm.provider} / ${report.llm.model}${report.llm.simulated ? '（离线回放，仅用于单元自测）' : ''}` : '未启用（使用预置 ChangePlan）'}`);
   if (report.llm?.error) L.push(`- 模型调用错误：${report.llm.error}`);
   const rebindApplied = report.libraryRebind?.status === 'applied';
-  L.push(`- 结论：**${report.passed ? (rebindApplied ? '记录级元数据改版与器件库重绑复验通过' : '记录级元数据改版复验通过（非完整换型完成）') : '未通过 / 已回滚'}**`);
+  if (report.completion) {
+    L.push(`- 完成状态：\`${report.completion.status}\``);
+    L.push(`- 官方格式检查：${report.completion.formatComplete ? '已完成' : '未完整执行'}，编辑器 ERC/DRC：${report.completion.drcComplete ? '已完成增量检查' : '未完整执行'}`);
+    L.push('- 电气签核仍需人工复核及必要的实板测试。');
+  }
+  L.push(`- 结论：**${report.passed ? (rebindApplied ? '记录级元数据改版与器件库重绑复验通过' : '记录级元数据改版复验通过（非完整换型完成）') : report.completion?.scopePassed ? '所要求的 EDA 检查未完整完成，输出已保留' : '未通过'}**`);
   L.push(`- 改版范围：${rebindApplied
     ? '记录级元数据 + 器件库重绑（嵌入目标器件的 DEVICE 文档；SYMBOL 文档沿用原符号图形以保证原理图连线位置不变，仅克隆文档并改写 partId）'
     : `记录级元数据（型号 / 料号 / 值 / 焊盘号）；不自动重绑器件库引用${report.libraryRebindRequired ? '，需在嘉立创EDA中人工重绑目标器件库并执行 ERC/DRC' : ''}`}`);
@@ -119,7 +137,7 @@ export function renderEcoMarkdown(report) {
     const allOk = cli.length > 0 && cli.every((x) => x.ok);
     const skippedCount = cli.filter((x) => x.skipped).length;
     const okOrSkipped = cli.every((x) => x.ok || x.skipped);
-    const cliSummary = allOk ? '全部通过' : (okOrSkipped && skippedCount > 0 ? `通过（${skippedCount} 个 SKIPPED）` : '存在失败');
+    const cliSummary = allOk ? '全部通过' : (okOrSkipped && skippedCount > 0 ? `未完整执行（${skippedCount} 个 SKIPPED）` : '存在失败');
     const inherited = cli.reduce((n, x) => n + (x.inheritedErrorCount ?? 0), 0);
     const newErrs = cli.reduce((n, x) => n + (x.newErrorCount ?? 0), 0);
     L.push(`- 官方 \`lceda-pro format validate\`：${cli.length} 个记录流文件，${cliSummary}（mode=${v.mode ?? '-'}；新增错误 ${newErrs}，继承基线错误 ${inherited}；该校验只验证单文档格式，不交叉验证器件库引用）`);

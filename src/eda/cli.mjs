@@ -50,6 +50,11 @@ export function formatValidate(filePath, options = {}) {
   const abs = resolve(filePath);
   const args = ['format', 'validate', '--file', abs];
   if (options.lenient) args.push('--lenient');
+  if (process.env.ERESPIN_OFFLINE === '1') {
+    return { ok: false, unavailable: true, envelopeOk: false, validatorOk: null,
+      reason: '离线模式，未调用官方格式校验', problems: [], errorCount: 0, warningCount: 0, infoCount: 0,
+      command: `${cliExecutable()} ${args.join(' ')}` };
+  }
   const envelope = runCli(args);
   if (!envelope.ok && envelope.error && ['SPAWN_FAILED', 'NO_JSON_ENVELOPE'].includes(envelope.error.code)) {
     return {

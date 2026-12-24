@@ -1,0 +1,3234 @@
+{
+  "schema": "erespin-eco-report/1",
+  "topic": "#嘉立创EDA AI生态热身赛",
+  "request": "将 U4 的 3.3V LDO 换成 LP5907MFX-3.3/NOPB",
+  "startedAt": "2026-12-24T08:19:57.515Z",
+  "finishedAt": "2026-12-24T08:24:39.463Z",
+  "durationMs": 281948,
+  "outputDir": "D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\review-music-live",
+  "llm": null,
+  "plan": {
+    "intent": "将 U4 的 3.3V LDO 更换为低噪声且引脚兼容的 LP5907MFX-3.3/NOPB，保持其余设计不变",
+    "replacements": [
+      {
+        "designator": "U4",
+        "from": "ME6211C33M5G-N",
+        "to": "LP5907MFX-3.3/NOPB",
+        "reason": "用户指定低噪声替代；两者均为 SOT-23-5、3.3V 输出且引脚兼容，保留原布局与网络"
+      }
+    ],
+    "preserve": [
+      "boardOutline",
+      "layers",
+      "netNames",
+      "traces",
+      "positions",
+      "designators"
+    ],
+    "risks": [
+      "LP5907MFX-3.3/NOPB 最大输出电流为 0.25A，低于原器件 0.5A，需确认 3.3V 轨负载电流余量",
+      "LP5907 输入电压上限为 5.5V，需确认 VIN 或输入电源不超过该范围",
+      "LP5907 具有输出放电特性且对输出电容有要求，需复核使能与输出电容兼容性"
+    ]
+  },
+  "adjudication": {
+    "accepted": true,
+    "reasons": [],
+    "warnings": [
+      "U4: 输入电压范围 2V–6V → 2.2V–5.5V，需确认上级供电落在新范围内",
+      "U4: 最大输出电流由 0.5A 降至 0.25A，需确认负载电流不超过 0.25A",
+      "U4: 工作温度范围由 -40–150°C 收窄为 -40–125°C，需确认实际环境温度",
+      "U4: 目标标注 输出放电（源器件档案未标注或没有），需确认 EN 驱动与关断时序",
+      "U4: VOUT 网络 3V3 上 PCB 电容合计 0µF（C7=?、C8=?、C9=?、C10=?、C12=?、C14=?、C15=?、C16=?、C17=?、C18=?），低于 LP5907MFX-3.3/NOPB 要求的 ≥ 1µF，需调整输出电容（设计提示，不阻断）"
+    ],
+    "signalChecks": [
+      {
+        "designator": "U4",
+        "from": "ME6211C33M5G-N",
+        "to": "LP5907MFX-3.3/NOPB",
+        "signalCount": 5
+      }
+    ],
+    "electricalChecks": [
+      {
+        "designator": "U4",
+        "kind": "output-voltage",
+        "passed": true,
+        "detail": "输出电压 3.3V 与板载网络 3V3 一致",
+        "toV": 3.3,
+        "net": "3V3",
+        "railV": 3.3
+      },
+      {
+        "designator": "U4",
+        "kind": "input-range",
+        "passed": true,
+        "detail": "U4: 输入电压范围 2V–6V → 2.2V–5.5V，需确认上级供电落在新范围内",
+        "fromRange": [
+          2,
+          6
+        ],
+        "toRange": [
+          2.2,
+          5.5
+        ],
+        "narrowed": true
+      },
+      {
+        "designator": "U4",
+        "kind": "output-current",
+        "passed": true,
+        "detail": "U4: 最大输出电流由 0.5A 降至 0.25A，需确认负载电流不超过 0.25A",
+        "fromA": 0.5,
+        "toA": 0.25,
+        "derated": true
+      },
+      {
+        "designator": "U4",
+        "kind": "temperature-range",
+        "passed": true,
+        "detail": "U4: 工作温度范围由 -40–150°C 收窄为 -40–125°C，需确认实际环境温度",
+        "fromRange": [
+          -40,
+          150
+        ],
+        "toRange": [
+          -40,
+          125
+        ],
+        "narrowed": true
+      },
+      {
+        "designator": "U4",
+        "kind": "dropout-compare",
+        "passed": null,
+        "detail": "ME6211C33M5G-N 或 LP5907MFX-3.3/NOPB 档案未提供标称压差，未比较"
+      },
+      {
+        "designator": "U4",
+        "kind": "dropout-headroom",
+        "passed": null,
+        "detail": "未能从 U4 的 VIN 网络（VIN） 解析输入电压，未校验压差余量（需输入 ≥ 3.42V）",
+        "net": "VIN",
+        "requiredVinV": 3.42
+      },
+      {
+        "designator": "U4",
+        "kind": "quiescent-current",
+        "passed": true,
+        "detail": "静态电流 60µA → 12µA",
+        "fromA": 0.00006,
+        "toA": 0.000012,
+        "increased": false
+      },
+      {
+        "designator": "U4",
+        "kind": "psrr",
+        "passed": true,
+        "detail": "PSRR 70dB → 82dB",
+        "fromDb": 70,
+        "toDb": 82,
+        "reduced": false
+      },
+      {
+        "designator": "U4",
+        "kind": "output-noise",
+        "passed": true,
+        "detail": "输出噪声 50µVrms → 10µVrms",
+        "fromUvRms": 50,
+        "toUvRms": 10,
+        "increased": false
+      },
+      {
+        "designator": "U4",
+        "kind": "enable-behavior",
+        "passed": true,
+        "detail": "U4: 目标标注 输出放电（源器件档案未标注或没有），需确认 EN 驱动与关断时序",
+        "gained": [
+          "输出放电"
+        ],
+        "lost": []
+      },
+      {
+        "designator": "U4",
+        "kind": "output-cap",
+        "passed": false,
+        "detail": "U4: VOUT 网络 3V3 上 PCB 电容合计 0µF（C7=?、C8=?、C9=?、C10=?、C12=?、C14=?、C15=?、C16=?、C17=?、C18=?），低于 LP5907MFX-3.3/NOPB 要求的 ≥ 1µF，需调整输出电容（设计提示，不阻断）",
+        "net": "3V3",
+        "totalUf": 0,
+        "requiredUf": 1,
+        "caps": [
+          {
+            "designator": "C7",
+            "value": null,
+            "uF": null
+          },
+          {
+            "designator": "C8",
+            "value": null,
+            "uF": null
+          },
+          {
+            "designator": "C9",
+            "value": null,
+            "uF": null
+          },
+          {
+            "designator": "C10",
+            "value": null,
+            "uF": null
+          },
+          {
+            "designator": "C12",
+            "value": null,
+            "uF": null
+          },
+          {
+            "designator": "C14",
+            "value": null,
+            "uF": null
+          },
+          {
+            "designator": "C15",
+            "value": null,
+            "uF": null
+          },
+          {
+            "designator": "C16",
+            "value": null,
+            "uF": null
+          },
+          {
+            "designator": "C17",
+            "value": null,
+            "uF": null
+          },
+          {
+            "designator": "C18",
+            "value": null,
+            "uF": null
+          }
+        ]
+      }
+    ]
+  },
+  "changeCount": 3,
+  "changes": [
+    {
+      "path": "sch/Schematic1_1/P8.esch2",
+      "lineNo": 861,
+      "kind": "schematic-bom-attr",
+      "before": {
+        "x": null,
+        "y": null,
+        "rotation": null,
+        "color": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "fontWeight": null,
+        "italic": null,
+        "underline": null,
+        "align": null,
+        "value": null,
+        "keyVisible": null,
+        "valueVisible": null,
+        "key": "Supplier Part",
+        "fillColor": null,
+        "parentId": "6410854f0358a0e8",
+        "zIndex": 10,
+        "yAxisDirection": "up"
+      },
+      "after": {
+        "x": null,
+        "y": null,
+        "rotation": null,
+        "color": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "fontWeight": null,
+        "italic": null,
+        "underline": null,
+        "align": null,
+        "value": "C80670",
+        "keyVisible": null,
+        "valueVisible": null,
+        "key": "Supplier Part",
+        "fillColor": null,
+        "parentId": "6410854f0358a0e8",
+        "zIndex": 10,
+        "yAxisDirection": "up"
+      },
+      "reason": "Supplier Part",
+      "designator": "U4",
+      "field": "Supplier Part"
+    },
+    {
+      "path": "sch/Schematic1_1/P8.esch2",
+      "lineNo": 863,
+      "kind": "schematic-bom-attr",
+      "before": {
+        "x": null,
+        "y": null,
+        "rotation": null,
+        "color": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "fontWeight": null,
+        "italic": null,
+        "underline": null,
+        "align": null,
+        "value": null,
+        "keyVisible": null,
+        "valueVisible": null,
+        "key": "Manufacturer Part",
+        "fillColor": null,
+        "parentId": "6410854f0358a0e8",
+        "zIndex": 12,
+        "yAxisDirection": "up"
+      },
+      "after": {
+        "x": null,
+        "y": null,
+        "rotation": null,
+        "color": null,
+        "fontFamily": null,
+        "fontSize": null,
+        "fontWeight": null,
+        "italic": null,
+        "underline": null,
+        "align": null,
+        "value": "LP5907MFX-3.3/NOPB",
+        "keyVisible": null,
+        "valueVisible": null,
+        "key": "Manufacturer Part",
+        "fillColor": null,
+        "parentId": "6410854f0358a0e8",
+        "zIndex": 12,
+        "yAxisDirection": "up"
+      },
+      "reason": "Manufacturer Part",
+      "designator": "U4",
+      "field": "Manufacturer Part"
+    },
+    {
+      "path": "pcb/PCB1.epcb2",
+      "lineNo": 3481,
+      "kind": "pcb-component",
+      "before": {
+        "partitionId": "",
+        "groupId": 0,
+        "layerId": 1,
+        "x": 2480.315,
+        "y": 1614.173,
+        "angle": 0,
+        "attrs": {
+          "Reuse Block": "",
+          "Group ID": "",
+          "Channel ID": "$2I5",
+          "Unique ID": "gge65",
+          "DeviceName": "{\"name\":\"ME6211C33M5G-N\",\"source\":\"\",\"uuid\":\"119594a02067d5d7\"}"
+        },
+        "locked": false,
+        "zIndex": -1,
+        "specialColor": null,
+        "pinSwap": false,
+        "pinSwapInfo": {
+          "98402c635b516c02e4": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "98402c635b516c02e5": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "98402c635b516c02e6": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "98402c635b516c02e7": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "98402c635b516c02e8": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          }
+        },
+        "footprintPrimitives": true
+      },
+      "after": {
+        "partitionId": "",
+        "groupId": 0,
+        "layerId": 1,
+        "x": 2480.315,
+        "y": 1614.173,
+        "angle": 0,
+        "attrs": {
+          "Reuse Block": "",
+          "Group ID": "",
+          "Channel ID": "$2I5",
+          "Unique ID": "gge65",
+          "DeviceName": "{\"name\":\"LP5907MFX-3.3/NOPB\",\"source\":\"\",\"uuid\":\"119594a02067d5d7\"}"
+        },
+        "locked": false,
+        "zIndex": -1,
+        "specialColor": null,
+        "pinSwap": false,
+        "pinSwapInfo": {
+          "98402c635b516c02e4": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "98402c635b516c02e5": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "98402c635b516c02e6": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "98402c635b516c02e7": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          },
+          "98402c635b516c02e8": {
+            "pinClass": "",
+            "differentialPairClass": ""
+          }
+        },
+        "footprintPrimitives": true
+      },
+      "reason": "三端联动",
+      "designator": "U4"
+    }
+  ],
+  "semanticDiff": {
+    "changes": [
+      {
+        "kind": "component-changed",
+        "key": "pcb/PCB1.epcb2::U4::98402c635b516c02",
+        "designator": "U4",
+        "field": "deviceName",
+        "from": "{\"name\":\"ME6211C33M5G-N\",\"source\":\"\",\"uuid\":\"119594a02067d5d7\"}",
+        "to": "{\"name\":\"LP5907MFX-3.3/NOPB\",\"source\":\"\",\"uuid\":\"4ce58a8bbf1dc115\"}"
+      },
+      {
+        "kind": "component-changed",
+        "key": "pcb/PCB1.epcb2::U4::98402c635b516c02",
+        "designator": "U4",
+        "field": "device",
+        "from": "119594a02067d5d7",
+        "to": "4ce58a8bbf1dc115"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Schematic1_1/P8.esch2::U4::6410854f0358a0e8",
+        "designator": "U4",
+        "field": "deviceName",
+        "from": "ME6211C33M5G-N",
+        "to": "LP5907MFX-3.3/NOPB"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Schematic1_1/P8.esch2::U4::6410854f0358a0e8",
+        "designator": "U4",
+        "field": "manufacturerPart",
+        "from": null,
+        "to": "LP5907MFX-3.3/NOPB"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Schematic1_1/P8.esch2::U4::6410854f0358a0e8",
+        "designator": "U4",
+        "field": "supplierPart",
+        "from": null,
+        "to": "C80670"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Schematic1_1/P8.esch2::U4::6410854f0358a0e8",
+        "designator": "U4",
+        "field": "partId",
+        "from": "ME6211C33M5G-N.1",
+        "to": "LP5907MFX-3.3/NOPB.1"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Schematic1_1/P8.esch2::U4::6410854f0358a0e8",
+        "designator": "U4",
+        "field": "symbol",
+        "from": "36c328f88ef912bc",
+        "to": "ea996940ec2083af"
+      },
+      {
+        "kind": "component-changed",
+        "key": "sch/Schematic1_1/P8.esch2::U4::6410854f0358a0e8",
+        "designator": "U4",
+        "field": "device",
+        "from": "119594a02067d5d7",
+        "to": "4ce58a8bbf1dc115"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3126,
+        "from": null,
+        "to": "VSYS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3127,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3132,
+        "from": null,
+        "to": "VIN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3133,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3138,
+        "from": null,
+        "to": "VIN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3139,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3144,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3145,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3150,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3151,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3156,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3157,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3162,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3163,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3168,
+        "from": null,
+        "to": "V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3169,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3174,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3175,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3180,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3181,
+        "from": null,
+        "to": "EN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3186,
+        "from": "HSPI_MOSI",
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3187,
+        "from": "HSPI_SCK",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3192,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3193,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3198,
+        "from": "GND",
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3199,
+        "from": "",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3205,
+        "from": "SD_MOSI",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3210,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3211,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3216,
+        "from": null,
+        "to": "VBAT_ADC"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3217,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3222,
+        "from": "EN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3228,
+        "from": "GND",
+        "to": "VBAT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3229,
+        "from": "IO0",
+        "to": "VSYS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3234,
+        "from": "BL_B"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3235,
+        "from": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3247,
+        "from": null,
+        "to": "$2N25"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3248,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3253,
+        "from": "DTR_B"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3254,
+        "from": "DTR"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3259,
+        "from": "RTS_B"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3260,
+        "from": "RTS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3265,
+        "from": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3266,
+        "from": "EN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3282,
+        "from": null,
+        "to": "LCD_BL_P"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3283,
+        "from": null,
+        "to": "LCD_CS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3284,
+        "from": null,
+        "to": "LCD_DC"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3285,
+        "from": null,
+        "to": "LCD_RST"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3286,
+        "from": null,
+        "to": "HSPI_MOSI"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3287,
+        "from": null,
+        "to": "HSPI_SCK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3288,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3289,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3294,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3295,
+        "from": "$2N25",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3296,
+        "from": "3V3",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3297,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3298,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3299,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3300,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3301,
+        "from": "3V3",
+        "to": "SD_MISO"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3302,
+        "from": "FLASH_CS",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3303,
+        "from": null,
+        "to": "SD_SCK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3304,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3305,
+        "from": null,
+        "to": "SD_MOSI"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3306,
+        "from": null,
+        "to": "SD_CS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3307,
+        "from": "BL_B",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3312,
+        "from": null,
+        "to": "SPK_N"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3313,
+        "from": "VBAT_ADC",
+        "to": "SPK_P"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3314,
+        "from": "VBAT",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3315,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3320,
+        "from": "GND",
+        "to": "RTS_B"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3321,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3322,
+        "from": null,
+        "to": "EN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3327,
+        "from": "",
+        "to": "DTR_B"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3328,
+        "from": "",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3329,
+        "from": "",
+        "to": "IO0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3334,
+        "from": null,
+        "to": "BL_B"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3335,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3336,
+        "from": "EN",
+        "to": "LCD_BL_P"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3347,
+        "from": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3353,
+        "from": "",
+        "to": "DTR_B"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3354,
+        "from": "GND",
+        "to": "DTR"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3359,
+        "from": null,
+        "to": "RTS_B"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3360,
+        "from": "BTN_NEXT",
+        "to": "RTS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3365,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3366,
+        "from": null,
+        "to": "EN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3371,
+        "from": "",
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3372,
+        "from": null,
+        "to": "IO0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3377,
+        "from": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3378,
+        "from": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3384,
+        "from": "BTN_VOLM"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3395,
+        "from": "GND",
+        "to": "$2N25"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3396,
+        "from": "GND",
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3401,
+        "from": "GND",
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3402,
+        "from": "SD_MOSI",
+        "to": "FLASH_CS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3407,
+        "from": "",
+        "to": "BL_B"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3408,
+        "from": "SD_MISO",
+        "to": "LCD_BL"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3413,
+        "from": "LCD_RST",
+        "to": "VBAT_ADC"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3414,
+        "from": "IO0",
+        "to": "VBAT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3419,
+        "from": "",
+        "to": "VBAT_ADC"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3420,
+        "from": "",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3425,
+        "from": "HSPI_MISO",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3426,
+        "from": "HSPI_SCK",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3427,
+        "from": "I2S_DOUT",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3428,
+        "from": "I2S_BCLK",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3429,
+        "from": "I2S_LRCK",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3430,
+        "from": "BTN_NEXT",
+        "to": "VSYS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3431,
+        "from": "BTN_PREV",
+        "to": "VIN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3437,
+        "from": "3V3",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3439,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3444,
+        "from": "UART_RX",
+        "to": "IO0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3445,
+        "from": "UART_TX",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3446,
+        "from": "V3",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3447,
+        "from": "USB_DP",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3452,
+        "from": "",
+        "to": "BTN_PREV"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3453,
+        "from": "RTS",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3454,
+        "from": "DTR",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3460,
+        "from": null,
+        "to": "BTN_NEXT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3461,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3462,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3463,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3468,
+        "from": null,
+        "to": "BTN_PLAY"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3469,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3470,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3471,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3476,
+        "from": "VIN",
+        "to": "BTN_VOLP"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3477,
+        "from": "GND",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3478,
+        "from": "VIN",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3484,
+        "from": null,
+        "to": "BTN_VOLM"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3485,
+        "from": "FLASH_CS",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3486,
+        "from": "HSPI_MISO",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3487,
+        "from": "3V3",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3492,
+        "from": "HSPI_MOSI",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3493,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3494,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3495,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3496,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3497,
+        "from": "I2S_DOUT",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3498,
+        "from": "",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3500,
+        "from": "AMP_SD",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3501,
+        "from": "",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3502,
+        "from": "",
+        "to": "SD_MOSI"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3503,
+        "from": "3V3",
+        "to": "AMP_SD"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3504,
+        "from": "3V3",
+        "to": "UART_TX"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3505,
+        "from": "SPK_P",
+        "to": "UART_RX"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3506,
+        "from": "SPK_N",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3507,
+        "from": "GND",
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3508,
+        "from": "",
+        "to": "SD_MISO"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3509,
+        "from": "",
+        "to": "SD_SCK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3510,
+        "from": "I2S_LRCK",
+        "to": "SD_CS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3511,
+        "from": "GND",
+        "to": "FLASH_CS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3512,
+        "from": "I2S_BCLK",
+        "to": "LCD_BL"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3513,
+        "from": "GND",
+        "to": "LCD_RST"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3514,
+        "from": null,
+        "to": "IO0"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3515,
+        "from": null,
+        "to": "LCD_DC"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3516,
+        "from": null,
+        "to": "LCD_CS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3517,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3518,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3519,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3520,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3521,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3522,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3523,
+        "from": null,
+        "to": "HSPI_MOSI"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3524,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3525,
+        "from": null,
+        "to": "HSPI_MISO"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3526,
+        "from": null,
+        "to": "HSPI_SCK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3527,
+        "from": null,
+        "to": "I2S_DOUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3528,
+        "from": null,
+        "to": "I2S_BCLK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3529,
+        "from": null,
+        "to": "I2S_LRCK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3530,
+        "from": null,
+        "to": "BTN_NEXT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3531,
+        "from": null,
+        "to": "BTN_PREV"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3532,
+        "from": null,
+        "to": "BTN_VOLM"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3533,
+        "from": null,
+        "to": "BTN_VOLP"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3534,
+        "from": null,
+        "to": "BTN_PLAY"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3535,
+        "from": null,
+        "to": "VBAT_ADC"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3536,
+        "from": null,
+        "to": "EN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3537,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3538,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3543,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3544,
+        "from": null,
+        "to": "UART_RX"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3545,
+        "from": null,
+        "to": "UART_TX"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3546,
+        "from": null,
+        "to": "V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3547,
+        "from": null,
+        "to": "USB_DP"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3548,
+        "from": null,
+        "to": "USB_DM"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3549,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3550,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3551,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3552,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3553,
+        "from": null,
+        "to": "RTS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3554,
+        "from": null,
+        "to": "DTR"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3555,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3556,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3557,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3558,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3576,
+        "from": null,
+        "to": "VIN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3577,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3578,
+        "from": null,
+        "to": "VIN"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3579,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3580,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3585,
+        "from": null,
+        "to": "FLASH_CS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3586,
+        "from": null,
+        "to": "HSPI_MISO"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3587,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3588,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3589,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3590,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3591,
+        "from": null,
+        "to": "HSPI_SCK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3592,
+        "from": null,
+        "to": "HSPI_MOSI"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3597,
+        "from": null,
+        "to": "I2S_DOUT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3598,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3599,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3600,
+        "from": null,
+        "to": "AMP_SD"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3601,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3602,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3603,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3604,
+        "from": null,
+        "to": "3V3"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3605,
+        "from": null,
+        "to": "SPK_P"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3606,
+        "from": null,
+        "to": "SPK_N"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3607,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3608,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3609,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3610,
+        "from": null,
+        "to": "I2S_LRCK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3611,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3612,
+        "from": null,
+        "to": "I2S_BCLK"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 3613,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12382,
+        "from": "VBAT",
+        "to": "VBUS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12383,
+        "from": "STDBY_N",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12388,
+        "from": null,
+        "to": "VBUS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12389,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12394,
+        "from": "USB_DM",
+        "to": "VBAT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12395,
+        "from": "VBUS",
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12400,
+        "from": null,
+        "to": "VBUS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12401,
+        "from": null,
+        "to": "VSYS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12406,
+        "from": null,
+        "to": "$7N48"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12407,
+        "from": null,
+        "to": "VBUS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12413,
+        "from": null,
+        "to": "VBUS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12414,
+        "from": null,
+        "to": "$7N49"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12419,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12420,
+        "from": null,
+        "to": "VBUS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12421,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12422,
+        "from": null,
+        "to": "CC1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12423,
+        "from": null,
+        "to": "USB_DM"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12424,
+        "from": null,
+        "to": "USB_DP"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12425,
+        "from": null,
+        "to": "USB_DM"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12426,
+        "from": null,
+        "to": "USB_DP"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12427,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12428,
+        "from": null,
+        "to": "CC2"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12429,
+        "from": null,
+        "to": "VBUS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12430,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12431,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12432,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12433,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12434,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12440,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12441,
+        "from": null,
+        "to": "VBAT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12442,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12443,
+        "from": null,
+        "to": ""
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12448,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12449,
+        "from": null,
+        "to": "CC1"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12454,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12455,
+        "from": null,
+        "to": "CC2"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12460,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12461,
+        "from": null,
+        "to": "PROG"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12466,
+        "from": null,
+        "to": "$7N48"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12467,
+        "from": null,
+        "to": "CHRG_N"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12472,
+        "from": null,
+        "to": "$7N49"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12473,
+        "from": null,
+        "to": "STDBY_N"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12478,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12479,
+        "from": null,
+        "to": "PROG"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12480,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12481,
+        "from": null,
+        "to": "VBUS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12482,
+        "from": null,
+        "to": "VBAT"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12483,
+        "from": null,
+        "to": "STDBY_N"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12484,
+        "from": null,
+        "to": "CHRG_N"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12485,
+        "from": null,
+        "to": "VBUS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12486,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12491,
+        "from": null,
+        "to": "USB_DP"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12492,
+        "from": null,
+        "to": "GND"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12493,
+        "from": null,
+        "to": "USB_DM"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12494,
+        "from": null,
+        "to": "USB_DM"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12495,
+        "from": null,
+        "to": "VBUS"
+      },
+      {
+        "kind": "pad-net-changed",
+        "path": "pcb/PCB1.epcb2",
+        "lineNo": 12496,
+        "from": null,
+        "to": "USB_DP"
+      }
+    ],
+    "addedNets": [],
+    "removedNets": [],
+    "changedCount": 289
+  },
+  "verification": {
+    "passed": true,
+    "scope": "metadata-only",
+    "libraryRebindRequired": false,
+    "completionNote": "passed=true 且库引用已切换到目标器件文档（--rebind-library）；SYMBOL 沿用原符号图形，仍需在嘉立创EDA中打开工程执行完整 ERC/DRC 确认。",
+    "mode": "live",
+    "cliValidation": [
+      {
+        "file": "panel/Panel1.epan2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": true,
+        "errorCount": 0,
+        "baselineErrorCount": 0,
+        "inheritedErrorCount": 0,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 0,
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\.erespin-tmp-27572-1798100483804\\panel\\Panel1.epan2",
+        "errors": []
+      },
+      {
+        "file": "pcb/PCB1.epcb2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": false,
+        "errorCount": 4,
+        "baselineErrorCount": 4,
+        "inheritedErrorCount": 4,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 1,
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\.erespin-tmp-27572-1798100483804\\pcb\\PCB1.epcb2",
+        "errors": []
+      },
+      {
+        "file": "sch/Schematic1_1/P10.esch2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": true,
+        "errorCount": 0,
+        "baselineErrorCount": 0,
+        "inheritedErrorCount": 0,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 1,
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\.erespin-tmp-27572-1798100483804\\sch\\Schematic1_1\\P10.esch2",
+        "errors": []
+      },
+      {
+        "file": "sch/Schematic1_1/P11.esch2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": true,
+        "errorCount": 0,
+        "baselineErrorCount": 0,
+        "inheritedErrorCount": 0,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 1,
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\.erespin-tmp-27572-1798100483804\\sch\\Schematic1_1\\P11.esch2",
+        "errors": []
+      },
+      {
+        "file": "sch/Schematic1_1/P12.esch2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": true,
+        "errorCount": 0,
+        "baselineErrorCount": 0,
+        "inheritedErrorCount": 0,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 1,
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\.erespin-tmp-27572-1798100483804\\sch\\Schematic1_1\\P12.esch2",
+        "errors": []
+      },
+      {
+        "file": "sch/Schematic1_1/P13.esch2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": true,
+        "errorCount": 0,
+        "baselineErrorCount": 0,
+        "inheritedErrorCount": 0,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 1,
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\.erespin-tmp-27572-1798100483804\\sch\\Schematic1_1\\P13.esch2",
+        "errors": []
+      },
+      {
+        "file": "sch/Schematic1_1/P4.esch2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": true,
+        "errorCount": 0,
+        "baselineErrorCount": 0,
+        "inheritedErrorCount": 0,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 1,
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\.erespin-tmp-27572-1798100483804\\sch\\Schematic1_1\\P4.esch2",
+        "errors": []
+      },
+      {
+        "file": "sch/Schematic1_1/P8.esch2",
+        "ok": true,
+        "skipped": false,
+        "unavailable": false,
+        "envelopeOk": true,
+        "validatorOk": true,
+        "errorCount": 0,
+        "baselineErrorCount": 0,
+        "inheritedErrorCount": 0,
+        "newErrorCount": 0,
+        "newErrors": [],
+        "resolvedErrorCount": 0,
+        "infoCount": 1,
+        "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\.erespin-tmp-27572-1798100483804\\sch\\Schematic1_1\\P8.esch2",
+        "errors": []
+      }
+    ],
+    "lockCheck": {
+      "passed": true,
+      "violations": [],
+      "changedLines": [
+        "pcb/PCB1.epcb2:3481",
+        "sch/Schematic1_1/P8.esch2:861",
+        "sch/Schematic1_1/P8.esch2:863"
+      ],
+      "authorizedLines": [
+        "sch/Schematic1_1/P8.esch2:861",
+        "sch/Schematic1_1/P8.esch2:863",
+        "pcb/PCB1.epcb2:3481"
+      ]
+    },
+    "netlistCheck": {
+      "passed": true,
+      "addedNets": [],
+      "removedNets": [],
+      "padNetCheck": {
+        "passed": true,
+        "added": [],
+        "removed": [],
+        "changed": [],
+        "comparedPads": 331
+      }
+    },
+    "padRemapCheck": {
+      "passed": true,
+      "items": [],
+      "unexpected": 0
+    },
+    "bomCheck": {
+      "passed": true,
+      "pendingRebind": false,
+      "pendingNote": null,
+      "scope": "按基线实际存在的字段校验：原理图型号必检，厂商料号/立创编号/值存在则校验；PCB 每块板均必检型号，立创编号/值/厂商料号存在则校验",
+      "items": [
+        {
+          "designator": "U4",
+          "expected": {
+            "device": "LP5907MFX-3.3/NOPB",
+            "manufacturerPart": "LP5907MFX-3.3/NOPB",
+            "supplierPart": "C80670",
+            "value": "3.3V LDO"
+          },
+          "sch": {
+            "count": 1,
+            "actual": {
+              "device": "LP5907MFX-3.3/NOPB",
+              "manufacturerPart": "LP5907MFX-3.3/NOPB",
+              "supplierPart": "C80670",
+              "value": null
+            },
+            "ok": true,
+            "fieldsChecked": [
+              "device"
+            ],
+            "pendingRebind": false
+          },
+          "pcb": {
+            "count": 1,
+            "actual": {
+              "device": "LP5907MFX-3.3/NOPB",
+              "manufacturerPart": null,
+              "supplierPart": null,
+              "value": null
+            },
+            "ok": true,
+            "fieldsChecked": [
+              "device"
+            ],
+            "manufacturerPartPresent": false,
+            "pendingRebind": false,
+            "items": [
+              {
+                "path": "pcb/PCB1.epcb2",
+                "id": "98402c635b516c02",
+                "key": "pcb/PCB1.epcb2::U4::98402c635b516c02",
+                "actual": {
+                  "device": "LP5907MFX-3.3/NOPB",
+                  "manufacturerPart": null,
+                  "supplierPart": null,
+                  "value": null
+                },
+                "ok": true,
+                "pendingRebind": false,
+                "fieldsChecked": [
+                  "device"
+                ],
+                "manufacturerPartPresent": false
+              }
+            ]
+          },
+          "ok": true,
+          "pendingRebind": false
+        }
+      ]
+    },
+    "residualReferenceCheck": {
+      "passed": true,
+      "blocking": false,
+      "items": [],
+      "note": "换型位号的 partId、Symbol、Device 引用均已指向目标器件或新文档，没有残留旧器件引用。"
+    },
+    "editorDrc": {
+      "enabled": true,
+      "ran": true,
+      "skipped": false,
+      "passed": true,
+      "baseline": {
+        "itemCount": 2,
+        "byType": {
+          "sch:warn/ATTRMATCHCODE": 1,
+          "pcb:Netlist Error/Import Changes": 1
+        },
+        "clean": false,
+        "sample": [
+          {
+            "domain": "sch",
+            "type": "warn",
+            "rule": "ATTRMATCHCODE",
+            "signature": "sch|warn|ATTRMATCHCODE|043af44df6b7d603:C12($3I4),0adc1a362b32b348:C16($4I7),244ee0d5a90279aa:C11($3I3),3a776dbc9fa61764:C10($1I4),43cd6af1ba4b5481:C19($2I11),4dd92f13bf9ee6b9:C6($2I7),597f940248774e0b:R13($2I10),908d0a0904038d65:C14($4I4),9245ddd53fc76726:C8($2I9),a4ab367627bc2912:U1($1I2),b0b7cc2a0f32ca2d:C18($5I7),cb779a87fc31cefb:C1($6I6),e6cdee33f8f583a3:R14($2I12)",
+            "page": "sch/Schematic1_1/P10.esch2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Netlist Error",
+            "rule": "Import Changes",
+            "signature": "pcb|Netlist Error|Import Changes|Netlist Error|||PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+            "page": "pcb/PCB1.epcb2"
+          }
+        ]
+      },
+      "after": {
+        "itemCount": 2,
+        "byType": {
+          "sch:warn/ATTRMATCHCODE": 1,
+          "pcb:Netlist Error/Import Changes": 1
+        },
+        "clean": false,
+        "sample": [
+          {
+            "domain": "sch",
+            "type": "warn",
+            "rule": "ATTRMATCHCODE",
+            "signature": "sch|warn|ATTRMATCHCODE|043af44df6b7d603:C12($3I4),0adc1a362b32b348:C16($4I7),244ee0d5a90279aa:C11($3I3),3a776dbc9fa61764:C10($1I4),43cd6af1ba4b5481:C19($2I11),4dd92f13bf9ee6b9:C6($2I7),597f940248774e0b:R13($2I10),6410854f0358a0e8:U4($2I5),908d0a0904038d65:C14($4I4),9245ddd53fc76726:C8($2I9),a4ab367627bc2912:U1($1I2),b0b7cc2a0f32ca2d:C18($5I7),cb779a87fc31cefb:C1($6I6),e6cdee33f8f583a3:R14($2I12)",
+            "page": "sch/Schematic1_1/P10.esch2"
+          },
+          {
+            "domain": "pcb",
+            "type": "Netlist Error",
+            "rule": "Import Changes",
+            "signature": "pcb|Netlist Error|Import Changes|Netlist Error|||PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+            "page": "pcb/PCB1.epcb2"
+          }
+        ]
+      },
+      "inherited": {
+        "itemCount": 1,
+        "byType": {
+          "pcb:Netlist Error/Import Changes": 1
+        },
+        "clean": false,
+        "sample": [
+          {
+            "domain": "pcb",
+            "type": "Netlist Error",
+            "rule": "Import Changes",
+            "signature": "pcb|Netlist Error|Import Changes|Netlist Error|||PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+            "page": "pcb/PCB1.epcb2"
+          }
+        ]
+      },
+      "baselineTouchedCount": 0,
+      "baselineTouched": [],
+      "newViolationCount": 0,
+      "newViolations": [],
+      "pendingNetlistSyncCount": 0,
+      "pendingNetlistSync": [],
+      "allowPendingNetlistSync": true,
+      "newWarningCount": 1,
+      "newWarnings": [
+        {
+          "domain": "sch",
+          "type": "warn",
+          "rule": "ATTRMATCHCODE",
+          "page": "sch/Schematic1_1/P10.esch2",
+          "signature": "sch|warn|ATTRMATCHCODE|043af44df6b7d603:C12($3I4),0adc1a362b32b348:C16($4I7),244ee0d5a90279aa:C11($3I3),3a776dbc9fa61764:C10($1I4),43cd6af1ba4b5481:C19($2I11),4dd92f13bf9ee6b9:C6($2I7),597f940248774e0b:R13($2I10),6410854f0358a0e8:U4($2I5),908d0a0904038d65:C14($4I4),9245ddd53fc76726:C8($2I9),a4ab367627bc2912:U1($1I2),b0b7cc2a0f32ca2d:C18($5I7),cb779a87fc31cefb:C1($6I6),e6cdee33f8f583a3:R14($2I12)"
+        }
+      ],
+      "resolvedCount": 1,
+      "resolvedItems": [
+        {
+          "domain": "sch",
+          "type": "warn",
+          "rule": "ATTRMATCHCODE",
+          "signature": "sch|warn|ATTRMATCHCODE|043af44df6b7d603:C12($3I4),0adc1a362b32b348:C16($4I7),244ee0d5a90279aa:C11($3I3),3a776dbc9fa61764:C10($1I4),43cd6af1ba4b5481:C19($2I11),4dd92f13bf9ee6b9:C6($2I7),597f940248774e0b:R13($2I10),908d0a0904038d65:C14($4I4),9245ddd53fc76726:C8($2I9),a4ab367627bc2912:U1($1I2),b0b7cc2a0f32ca2d:C18($5I7),cb779a87fc31cefb:C1($6I6),e6cdee33f8f583a3:R14($2I12)"
+        }
+      ],
+      "invokeErrors": [],
+      "unopenedPages": [],
+      "baselineUnopenedPages": [],
+      "baselineClean": false,
+      "note": "编辑器 ERC/DRC 增量检查：阻断判定为改版后不新增 error/fatal 类违规，也不新增打不开的页面；新增 warn 单列不阻断；单页 openDocument 失败单独列为 unopenedPages（基线与改后都打不开的页面属存量覆盖缺口，不冒充已检查）；基线存量违规（inherited）原样列出、不阻断，也不改写未授权记录去消除；与换型位号相关的基线项列在 baselineTouched 并标注重绑后是否消除（resolved）。增量比较不等同于电气重新验证。"
+    },
+    "semanticDiff": {
+      "changes": [
+        {
+          "kind": "component-changed",
+          "key": "pcb/PCB1.epcb2::U4::98402c635b516c02",
+          "designator": "U4",
+          "field": "deviceName",
+          "from": "{\"name\":\"ME6211C33M5G-N\",\"source\":\"\",\"uuid\":\"119594a02067d5d7\"}",
+          "to": "{\"name\":\"LP5907MFX-3.3/NOPB\",\"source\":\"\",\"uuid\":\"119594a02067d5d7\"}"
+        },
+        {
+          "kind": "component-changed",
+          "key": "sch/Schematic1_1/P8.esch2::U4::6410854f0358a0e8",
+          "designator": "U4",
+          "field": "deviceName",
+          "from": "ME6211C33M5G-N",
+          "to": "LP5907MFX-3.3/NOPB"
+        },
+        {
+          "kind": "component-changed",
+          "key": "sch/Schematic1_1/P8.esch2::U4::6410854f0358a0e8",
+          "designator": "U4",
+          "field": "manufacturerPart",
+          "from": null,
+          "to": "LP5907MFX-3.3/NOPB"
+        },
+        {
+          "kind": "component-changed",
+          "key": "sch/Schematic1_1/P8.esch2::U4::6410854f0358a0e8",
+          "designator": "U4",
+          "field": "supplierPart",
+          "from": null,
+          "to": "C80670"
+        }
+      ],
+      "addedNets": [],
+      "removedNets": [],
+      "changedCount": 4
+    }
+  },
+  "completion": {
+    "status": "eda-checked",
+    "scopePassed": true,
+    "libraryRebound": true,
+    "formatComplete": true,
+    "drcComplete": true,
+    "edaChecksComplete": true,
+    "needsFinalChecks": false,
+    "electricalSignoff": "manual-required"
+  },
+  "scope": "metadata-only+library-rebind",
+  "libraryRebindRequired": false,
+  "libraryRebind": {
+    "attempted": true,
+    "status": "applied",
+    "applied": true,
+    "reason": null,
+    "items": [
+      {
+        "designator": "U4",
+        "to": "LP5907MFX-3.3/NOPB",
+        "lcsc": "C80670",
+        "schRel": "sch/Schematic1_1/P8.esch2",
+        "changedLines": 28,
+        "addedDocs": [
+          {
+            "file": "sch/Schematic1_1/P8.esch2",
+            "docType": "FOOTPRINT",
+            "uuid": "c369a7c02f5597ef",
+            "lines": 61
+          },
+          {
+            "file": "sch/Schematic1_1/P8.esch2",
+            "docType": "SYMBOL",
+            "uuid": "ea996940ec2083af",
+            "lines": 37
+          },
+          {
+            "file": "sch/Schematic1_1/P8.esch2",
+            "docType": "DEVICE",
+            "uuid": "4ce58a8bbf1dc115",
+            "lines": 2
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "docType": "SYMBOL",
+            "uuid": "ea996940ec2083af",
+            "lines": 37
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "docType": "FOOTPRINT",
+            "uuid": "c369a7c02f5597ef",
+            "lines": 61
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "docType": "DEVICE",
+            "uuid": "4ce58a8bbf1dc115",
+            "lines": 2
+          }
+        ],
+        "clonedSymbol": {
+          "from": "36c328f88ef912bc",
+          "to": "ea996940ec2083af",
+          "fromPartId": "ME6211C33M5G-N.1",
+          "toPartId": "LP5907MFX-3.3/NOPB.1"
+        },
+        "footprintReused": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR"
+      }
+    ],
+    "written": [
+      "sch/Schematic1_1/P8.esch2",
+      "pcb/PCB1.epcb2"
+    ],
+    "verification": {
+      "rebind": {
+        "passed": true,
+        "violations": [],
+        "designatorChecks": [
+          {
+            "designator": "U4",
+            "ok": true,
+            "expected": {
+              "manufacturerPart": "LP5907MFX-3.3/NOPB",
+              "supplierPart": "C80670",
+              "symbol": "ea996940ec2083af",
+              "device": "4ce58a8bbf1dc115",
+              "footprint": "c369a7c02f5597ef",
+              "partId": "LP5907MFX-3.3/NOPB.1"
+            },
+            "sch": {
+              "deviceName": "LP5907MFX-3.3/NOPB",
+              "manufacturerPart": "LP5907MFX-3.3/NOPB",
+              "supplierPart": "C80670",
+              "symbol": "ea996940ec2083af",
+              "device": "4ce58a8bbf1dc115",
+              "footprint": null,
+              "footprintRef": null,
+              "partId": "LP5907MFX-3.3/NOPB.1"
+            },
+            "pcb": {
+              "path": "pcb/PCB1.epcb2",
+              "id": "98402c635b516c02",
+              "deviceName": "LP5907MFX-3.3/NOPB",
+              "deviceUuid": "4ce58a8bbf1dc115",
+              "deviceAttr": "4ce58a8bbf1dc115",
+              "footprint": "7f67614a2823d1c1",
+              "ok": true
+            },
+            "pcbChecks": [
+              {
+                "path": "pcb/PCB1.epcb2",
+                "id": "98402c635b516c02",
+                "deviceName": "LP5907MFX-3.3/NOPB",
+                "deviceUuid": "4ce58a8bbf1dc115",
+                "deviceAttr": "4ce58a8bbf1dc115",
+                "footprint": "7f67614a2823d1c1",
+                "ok": true
+              }
+            ]
+          }
+        ],
+        "docStats": {
+          "added": [
+            {
+              "path": "pcb/PCB1.epcb2",
+              "docType": "SYMBOL",
+              "uuid": "ea996940ec2083af",
+              "records": 37
+            },
+            {
+              "path": "pcb/PCB1.epcb2",
+              "docType": "FOOTPRINT",
+              "uuid": "c369a7c02f5597ef",
+              "records": 61
+            },
+            {
+              "path": "pcb/PCB1.epcb2",
+              "docType": "DEVICE",
+              "uuid": "4ce58a8bbf1dc115",
+              "records": 2
+            },
+            {
+              "path": "sch/Schematic1_1/P8.esch2",
+              "docType": "SYMBOL",
+              "uuid": "ea996940ec2083af",
+              "records": 37
+            },
+            {
+              "path": "sch/Schematic1_1/P8.esch2",
+              "docType": "FOOTPRINT",
+              "uuid": "c369a7c02f5597ef",
+              "records": 61
+            },
+            {
+              "path": "sch/Schematic1_1/P8.esch2",
+              "docType": "DEVICE",
+              "uuid": "4ce58a8bbf1dc115",
+              "records": 2
+            }
+          ],
+          "removed": []
+        },
+        "changedComponents": 5,
+        "recordCount": 24257
+      },
+      "cliValidation": [
+        {
+          "file": "panel/Panel1.epan2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": true,
+          "errorCount": 0,
+          "baselineErrorCount": 0,
+          "inheritedErrorCount": 0,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 0,
+          "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\review-music-live\\panel\\Panel1.epan2",
+          "errors": []
+        },
+        {
+          "file": "pcb/PCB1.epcb2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": false,
+          "errorCount": 4,
+          "baselineErrorCount": 4,
+          "inheritedErrorCount": 4,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 1,
+          "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\review-music-live\\pcb\\PCB1.epcb2",
+          "errors": []
+        },
+        {
+          "file": "sch/Schematic1_1/P10.esch2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": true,
+          "errorCount": 0,
+          "baselineErrorCount": 0,
+          "inheritedErrorCount": 0,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 1,
+          "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\review-music-live\\sch\\Schematic1_1\\P10.esch2",
+          "errors": []
+        },
+        {
+          "file": "sch/Schematic1_1/P11.esch2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": true,
+          "errorCount": 0,
+          "baselineErrorCount": 0,
+          "inheritedErrorCount": 0,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 1,
+          "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\review-music-live\\sch\\Schematic1_1\\P11.esch2",
+          "errors": []
+        },
+        {
+          "file": "sch/Schematic1_1/P12.esch2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": true,
+          "errorCount": 0,
+          "baselineErrorCount": 0,
+          "inheritedErrorCount": 0,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 1,
+          "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\review-music-live\\sch\\Schematic1_1\\P12.esch2",
+          "errors": []
+        },
+        {
+          "file": "sch/Schematic1_1/P13.esch2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": true,
+          "errorCount": 0,
+          "baselineErrorCount": 0,
+          "inheritedErrorCount": 0,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 1,
+          "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\review-music-live\\sch\\Schematic1_1\\P13.esch2",
+          "errors": []
+        },
+        {
+          "file": "sch/Schematic1_1/P4.esch2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": true,
+          "errorCount": 0,
+          "baselineErrorCount": 0,
+          "inheritedErrorCount": 0,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 1,
+          "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\review-music-live\\sch\\Schematic1_1\\P4.esch2",
+          "errors": []
+        },
+        {
+          "file": "sch/Schematic1_1/P8.esch2",
+          "ok": true,
+          "skipped": false,
+          "unavailable": false,
+          "envelopeOk": true,
+          "validatorOk": true,
+          "errorCount": 0,
+          "baselineErrorCount": 0,
+          "inheritedErrorCount": 0,
+          "newErrorCount": 0,
+          "newErrors": [],
+          "resolvedErrorCount": 0,
+          "infoCount": 1,
+          "command": "D:\\lceda-pro\\lceda-pro.exe format validate --file D:\\Users\\Admin（无密码）\\Documents\\Codex\\2026-12-24\\ai-2026-12-3-2027-2\\erespin-review\\out\\review-music-live\\sch\\Schematic1_1\\P8.esch2",
+          "errors": []
+        }
+      ],
+      "editorDrc": {
+        "enabled": true,
+        "ran": true,
+        "skipped": false,
+        "passed": true,
+        "baseline": {
+          "itemCount": 2,
+          "byType": {
+            "sch:warn/ATTRMATCHCODE": 1,
+            "pcb:Netlist Error/Import Changes": 1
+          },
+          "clean": false,
+          "sample": [
+            {
+              "domain": "sch",
+              "type": "warn",
+              "rule": "ATTRMATCHCODE",
+              "signature": "sch|warn|ATTRMATCHCODE|043af44df6b7d603:C12($3I4),0adc1a362b32b348:C16($4I7),244ee0d5a90279aa:C11($3I3),3a776dbc9fa61764:C10($1I4),43cd6af1ba4b5481:C19($2I11),4dd92f13bf9ee6b9:C6($2I7),597f940248774e0b:R13($2I10),908d0a0904038d65:C14($4I4),9245ddd53fc76726:C8($2I9),a4ab367627bc2912:U1($1I2),b0b7cc2a0f32ca2d:C18($5I7),cb779a87fc31cefb:C1($6I6),e6cdee33f8f583a3:R14($2I12)",
+              "page": "sch/Schematic1_1/P10.esch2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Netlist Error",
+              "rule": "Import Changes",
+              "signature": "pcb|Netlist Error|Import Changes|Netlist Error|||PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+              "page": "pcb/PCB1.epcb2"
+            }
+          ]
+        },
+        "after": {
+          "itemCount": 2,
+          "byType": {
+            "sch:warn/ATTRMATCHCODE": 1,
+            "pcb:Netlist Error/Import Changes": 1
+          },
+          "clean": false,
+          "sample": [
+            {
+              "domain": "sch",
+              "type": "warn",
+              "rule": "ATTRMATCHCODE",
+              "signature": "sch|warn|ATTRMATCHCODE|043af44df6b7d603:C12($3I4),0adc1a362b32b348:C16($4I7),244ee0d5a90279aa:C11($3I3),3a776dbc9fa61764:C10($1I4),43cd6af1ba4b5481:C19($2I11),4dd92f13bf9ee6b9:C6($2I7),597f940248774e0b:R13($2I10),908d0a0904038d65:C14($4I4),9245ddd53fc76726:C8($2I9),a4ab367627bc2912:U1($1I2),b0b7cc2a0f32ca2d:C18($5I7),cb779a87fc31cefb:C1($6I6),e6cdee33f8f583a3:R14($2I12)",
+              "page": "sch/Schematic1_1/P10.esch2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Netlist Error",
+              "rule": "Import Changes",
+              "signature": "pcb|Netlist Error|Import Changes|Netlist Error|||PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+              "page": "pcb/PCB1.epcb2"
+            }
+          ]
+        },
+        "inherited": {
+          "itemCount": 2,
+          "byType": {
+            "sch:warn/ATTRMATCHCODE": 1,
+            "pcb:Netlist Error/Import Changes": 1
+          },
+          "clean": false,
+          "sample": [
+            {
+              "domain": "sch",
+              "type": "warn",
+              "rule": "ATTRMATCHCODE",
+              "signature": "sch|warn|ATTRMATCHCODE|043af44df6b7d603:C12($3I4),0adc1a362b32b348:C16($4I7),244ee0d5a90279aa:C11($3I3),3a776dbc9fa61764:C10($1I4),43cd6af1ba4b5481:C19($2I11),4dd92f13bf9ee6b9:C6($2I7),597f940248774e0b:R13($2I10),908d0a0904038d65:C14($4I4),9245ddd53fc76726:C8($2I9),a4ab367627bc2912:U1($1I2),b0b7cc2a0f32ca2d:C18($5I7),cb779a87fc31cefb:C1($6I6),e6cdee33f8f583a3:R14($2I12)",
+              "page": "sch/Schematic1_1/P10.esch2"
+            },
+            {
+              "domain": "pcb",
+              "type": "Netlist Error",
+              "rule": "Import Changes",
+              "signature": "pcb|Netlist Error|Import Changes|Netlist Error|||PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+              "page": "pcb/PCB1.epcb2"
+            }
+          ]
+        },
+        "baselineTouchedCount": 0,
+        "baselineTouched": [],
+        "newViolationCount": 0,
+        "newViolations": [],
+        "pendingNetlistSyncCount": 0,
+        "pendingNetlistSync": [],
+        "allowPendingNetlistSync": false,
+        "newWarningCount": 0,
+        "newWarnings": [],
+        "resolvedCount": 0,
+        "resolvedItems": [],
+        "invokeErrors": [],
+        "unopenedPages": [],
+        "baselineUnopenedPages": [],
+        "baselineClean": false,
+        "note": "编辑器 ERC/DRC 增量检查：阻断判定为改版后不新增 error/fatal 类违规，也不新增打不开的页面；新增 warn 单列不阻断；单页 openDocument 失败单独列为 unopenedPages（基线与改后都打不开的页面属存量覆盖缺口，不冒充已检查）；基线存量违规（inherited）原样列出、不阻断，也不改写未授权记录去消除；与换型位号相关的基线项列在 baselineTouched 并标注重绑后是否消除（resolved）。增量比较不等同于电气重新验证。"
+      },
+      "residualReferenceCheck": {
+        "passed": true,
+        "blocking": false,
+        "items": [],
+        "note": "换型位号的 partId、Symbol、Device 引用均已指向目标器件或新文档，没有残留旧器件引用。"
+      }
+    },
+    "residualReferenceCheck": {
+      "passed": true,
+      "blocking": false,
+      "items": [],
+      "note": "换型位号的 partId、Symbol、Device 引用均已指向目标器件或新文档，没有残留旧器件引用。"
+    }
+  },
+  "postStages": [],
+  "passed": true
+}

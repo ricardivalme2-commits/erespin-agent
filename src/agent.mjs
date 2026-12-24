@@ -22,6 +22,8 @@ export async function runReSpin(options = {}) {
     outDir,
     planFile = null,
     dryRun = false,
+    replaceOutput = false,
+    requireEdaChecks = false,
     lockedDesignators = [],
     profilesPath = null,
     editorCheck = process.env.ERESPIN_EDITOR_CHECK === '1',
@@ -153,7 +155,7 @@ export async function runReSpin(options = {}) {
       rollback: !verification.passed,
       rollbackReason: verification.passed ? undefined : '闭环复验未通过，事务已回滚',
     };
-  }, { dryRun });
+  }, { dryRun, replaceOutput });
 
   const verification = tx.verification ?? null;
   let afterGraph = verification?.afterGraph ?? null;
@@ -253,15 +255,15 @@ export async function runReSpin(options = {}) {
     request, plan, adjudication: decision, changeLog: tx.changeLog ?? [], verification,
     llmRecord, beforeGraph, afterGraph, startedAt, finishedAt: new Date().toISOString(),
     outputDir: tx.committed ? tx.outputDir : null,
-    libraryRebind, postStages,
+    libraryRebind, postStages, dryRun: tx.dryRun, requireEdaChecks,
   });
   return {
-    passed: Boolean(verification?.passed && !tx.rolledBack && !postFailed),
+    passed: Boolean(report.passed && !tx.rolledBack && !postFailed),
     stage: tx.rolledBack ? 'rollback' : tx.dryRun ? 'dry-run' : 'apply',
-    transaction: { committed: tx.committed, rolledBack: Boolean(tx.rolledBack), dryRun: Boolean(tx.dryRun), reason: tx.reason ?? null, outputDir: tx.outputDir ?? null },
+    transaction: { committed: tx.committed, rolledBack: Boolean(tx.rolledBack), dryRun: Boolean(tx.dryRun), reason: tx.reason ?? null, outputDir: tx.outputDir ?? null, backupDir: tx.backupDir ?? null },
     libraryRebind: { attempted: Boolean(libraryRebind?.attempted), status: libraryRebind?.status ?? 'skipped', applied: Boolean(libraryRebind?.applied), reason: libraryRebind?.reason ?? null },
     postStages: postStages.map((x) => ({ stage: x.stage, status: x.status, passed: x.passed ?? null, reason: x.reason ?? null })),
-    reasons: decision.reasons.length ? decision.reasons : (tx.rolledBack && tx.reason ? [tx.reason] : []),
+    reasons: decision.reasons.length ? decision.reasons : tx.rolledBack && tx.reason ? [tx.reason] : requireEdaChecks && !report.completion.edaChecksComplete ? ['要求完整 EDA 检查，但库重绑或格式/ERC/DRC 检查未完整完成；已生成的输出仍保留'] : [],
     warnings: [...schemaWarnings, ...decision.warnings],
     signalChecks: decision.signalChecks,
     report,

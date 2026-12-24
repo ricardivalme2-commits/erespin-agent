@@ -28,7 +28,7 @@ const rmrf = (path) => withFsRetry(() => rmSync(path, { recursive: true, force: 
 
 /** 写入先发生在临时副本上；复验不通过或抛异常时删除副本，原工程不动。 */
 export async function withTransaction(sourceRoot, targetRoot, work, options = {}) {
-  const { dryRun = false, keepWorkDir = false } = options;
+  const { dryRun = false, keepWorkDir = false, replaceOutput = false } = options;
   const sourceAbs = resolve(sourceRoot);
   const targetAbs = resolve(targetRoot);
   const isInside = (parent, child) => {
@@ -44,6 +44,9 @@ export async function withTransaction(sourceRoot, targetRoot, work, options = {}
       changeLog: [],
       verification: null,
     };
+  }
+  if (!dryRun && existsSync(targetAbs) && !replaceOutput) {
+    return { committed: false, rolledBack: true, reason: '输出目录已存在，请选择新目录或显式启用 --replace-output', changeLog: [], verification: null };
   }
   const tmp = join(dirname(targetAbs), `.erespin-tmp-${process.pid}-${Date.now()}`);
   let result;
@@ -65,7 +68,9 @@ export async function withTransaction(sourceRoot, targetRoot, work, options = {}
     mkdirSync(dirname(targetRoot), { recursive: true });
     let archived = null;
     if (existsSync(targetRoot)) {
+      if (!replaceOutput) throw new Error('提交时输出目录已存在，已停止写入');
       archived = `${targetRoot}.erespin-old-${Date.now()}`;
+      if (existsSync(archived)) throw new Error('输出备份目录已存在，请稍后重试');
       renameWithRetry(targetRoot, archived);
     }
     try {
@@ -75,8 +80,7 @@ export async function withTransaction(sourceRoot, targetRoot, work, options = {}
       if (archived && existsSync(archived) && !existsSync(targetRoot)) renameWithRetry(archived, targetRoot);
       throw err;
     }
-    if (archived) rmrf(archived);
-    return { committed: true, outputDir: targetRoot, ...result };
+    return { committed: true, outputDir: targetRoot, backupDir: archived, ...result };
   } catch (err) {
     try { rmrf(tmp); } catch { /* 临时副本留给系统清理 */ }
     return { committed: false, rolledBack: true, reason: err.message, error: err };

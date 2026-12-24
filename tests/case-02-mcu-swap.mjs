@@ -26,7 +26,7 @@ export default async function run() {
   assert(v.lockCheck.changedLines.length === result.report.changeCount, '每一处字节改动都必须登记在 ECO 清单中');
   assert(v.netlistCheck.passed, '网络名集合不得变化');
   assert(v.bomCheck.passed, 'BOM 型号与立创编号须与目标档案一致');
-  checks.push(`官方校验 ${v.cliValidation.length} 份文件；授权改动 ${v.lockCheck.changedLines.length} 行；违规 0 条`);
+  checks.push(`官方校验通过 ${v.cliValidation.filter((x) => x.ok).length} 份，跳过 ${v.cliValidation.filter((x) => x.skipped).length} 份；授权改动 ${v.lockCheck.changedLines.length} 行`);
 
   const geo = v.semanticDiff.changes.filter((c) => c.kind === 'geometry-changed');
   assert(geo.length === 0, `禁止重新布局，检测到 ${geo.length} 处坐标/角度变化`);

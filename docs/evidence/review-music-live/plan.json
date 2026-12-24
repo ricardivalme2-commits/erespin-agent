@@ -1,0 +1,24 @@
+{
+  "intent": "将 U4 的 3.3V LDO 更换为低噪声且引脚兼容的 LP5907MFX-3.3/NOPB，保持其余设计不变",
+  "replacements": [
+    {
+      "designator": "U4",
+      "from": "ME6211C33M5G-N",
+      "to": "LP5907MFX-3.3/NOPB",
+      "reason": "用户指定低噪声替代；两者均为 SOT-23-5、3.3V 输出且引脚兼容，保留原布局与网络"
+    }
+  ],
+  "preserve": [
+    "boardOutline",
+    "layers",
+    "netNames",
+    "traces",
+    "positions",
+    "designators"
+  ],
+  "risks": [
+    "LP5907MFX-3.3/NOPB 最大输出电流为 0.25A，低于原器件 0.5A，需确认 3.3V 轨负载电流余量",
+    "LP5907 输入电压上限为 5.5V，需确认 VIN 或输入电源不超过该范围",
+    "LP5907 具有输出放电特性且对输出电容有要求，需复核使能与输出电容兼容性"
+  ]
+}

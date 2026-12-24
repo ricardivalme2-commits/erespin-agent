@@ -172,6 +172,8 @@ async function main() {
       outDir,
       planFile,
       dryRun: Boolean(boolFlag(f['dry-run'])),
+      replaceOutput: Boolean(boolFlag(f['replace-output'])),
+      requireEdaChecks: Boolean(boolFlag(f['require-eda-checks'])),
       editorCheck: boolFlag(f['editor-check']),
       rebindLibrary: boolFlag(f['rebind-library']),
       autoroute: parseAutorouteFlag(f.autoroute),
@@ -189,6 +191,7 @@ async function main() {
       passed: result.passed,
       stage: result.stage,
       scope: result.report?.scope ?? null,
+      completion: result.report?.completion ?? null,
       libraryRebindRequired: result.report?.libraryRebindRequired ?? null,
       transaction: result.transaction ?? null,
       reasons: result.reasons,
@@ -278,15 +281,17 @@ function printUsage() {
   node src/cli.mjs apply <工程目录> "<改版诉求>" [选项]
       --plan-file <json>   使用给定的 ChangePlan（无需模型 API，用于可复现验证）
       --out <目录>         改版后工程输出目录
+      --replace-output     允许替换已有输出；原目录保留为时间戳备份
+      --require-eda-checks 要求库重绑、官方格式及编辑器 ERC/DRC 完整执行，否则返回失败
       --report <路径>      输出 ECO 报告（JSON + 同名 Markdown）
-      --dry-run            只预览，不落盘
+      --dry-run            不提交工程；显式指定的报告仍会写入
       --editor-check       额外调用本机嘉立创EDA运行 ERC/DRC，对比改版前后新增违规项
       --rebind-library     提交后调用本机嘉立创EDA库检索，把目标器件文档写入输出并切换器件库引用
       --swap-footprint     提交后尝试把 PCB 器件 Footprint 引用切到目标封装文档；需配合 --editor-check，DRC 新增阻断即回滚
       --fix-drc            提交后调用编辑器原生 importChanges 尝试修复网表同步类存量告警；需配合 --editor-check，无变化/变差则保持原输出
       --autoroute [nets]   提交后调用编辑器原生自动布线（可只布逗号分隔的网络，如 3V3,GND）；轮询到 completed 才保存，超时/失败/新增阻断不回写
       --autoroute-max-ms N 自动布线作业轮询上限（默认 180000）
-  node src/cli.mjs case 1|2|3|4|5|6|7|8|9|all    运行内置测试案例
+  node src/cli.mjs case <1-10|all>                运行内置测试案例
   npm test                                      运行全部测试案例
 `);
 }

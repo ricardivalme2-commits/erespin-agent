@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const BASELINE = join(ROOT, 'fixtures', 'baseline');
 export const SCENARIOS = join(ROOT, 'fixtures', 'scenarios');
-export const OUT = join(ROOT, 'out');
+// 每次测试使用独立目录，避免覆盖已有工程输出。
+export const OUT = join(ROOT, 'out', `test-${process.pid}-${Date.now()}`);
 
 export function assert(condition, message) {
   if (!condition) throw new Error(`断言失败：${message}`);

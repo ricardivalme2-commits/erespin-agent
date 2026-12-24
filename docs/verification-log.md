@@ -1,5 +1,12 @@
 # 验证记录
 
+## 2026-12-24 回归与真实工程复验
+
+- 10 个离线案例通过。离线模式跳过官方格式与编辑器检查。
+- 使用 `iyangming/esp32-music-player` 的 `dedf86c9390adb3f396346bea97fa5c5d0d9a530`，按预置计划将 MusicPlayer 的 U4 换为 LP5907。调用 `--editor-check --rebind-library --require-eda-checks`，官方格式校验与编辑器增量检查完成，重绑 `applied`，最终新增阻断违规 0。报告见 `evidence/review-music-live/`。
+- 此次使用预置计划，未调用真实模型。合成基线的编辑器重绑因工程索引不完整未通过，严格模式返回失败。真实模型同样例对照需用户提供各厂商凭据，运行方法见 `acceptance.md`。
+- 编辑器增量通过仍需复核存量违规及实板电气表现。
+
 本文件记录开发机上实际执行过的验证，原始输出在 `docs/evidence/`。可用 `npm test` 在本机重跑；`docs/evidence/SHA256SUMS` 可用 `npm run evidence:verify` 校验。
 
 ## 环境

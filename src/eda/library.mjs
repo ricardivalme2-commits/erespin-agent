@@ -59,6 +59,8 @@ export function harvestDevicePackage({ projectRoot, schRel, lcsc, position = { x
   const originalFiles = loadProject(projectRoot);
   const schFile = originalFiles.get(schRel);
   if (!schFile) return { ok: false, reason: `工程中不存在 ${schRel}` };
+  const pageUuid = documentsOf(schFile.records, schRel).find((d) => d.docType === 'SCH_PAGE')?.uuid;
+  if (!pageUuid) return { ok: false, reason: `${schRel} 缺少原理图图页 UUID` };
 
   const tempRoot = mkdtempSync(join(tmpdir(), 'erespin-lib-'));
   const scratch = join(tempRoot, 'project');
@@ -88,14 +90,20 @@ for (let i=0;i<20;i++) {
   await sleep(500);
 }
 if (!info || !info.uuid) return { ok:false, stage:'project', error:lastErr || '无法获取当前工程信息' };
-const opts={ projectId: info.uuid, schematicName:${JSON.stringify(loc.schematicName)}, pageName:${JSON.stringify(loc.pageName)}, libraryUuid: dev.libraryUuid, name: dev.name, x: ${Number(position.x)}, y: ${Number(position.y)}, designator: ${JSON.stringify(designator)} };
+await eda.dmt_Project.waitForReady(info.uuid);
+const pages=await eda.dmt_Schematic.getAllSchematicPagesInfo();
+const schematics=await eda.dmt_Schematic.getAllSchematicsInfo();
+const page=Array.isArray(pages) && pages.find(p=>p.uuid===${JSON.stringify(pageUuid)});
+const schematic=page && Array.isArray(schematics) && schematics.find(s=>s.uuid===page.parentSchematicUuid);
+if (!page || !schematic) return {ok:false,stage:'page',error:'工程树中找不到目标图页 UUID；合成夹具可能不含完整工程索引'};
+const opts={ projectId: info.uuid, schematicName: schematic.name, pageName: page.name, libraryUuid: dev.libraryUuid, name: dev.name, x: ${Number(position.x)}, y: ${Number(position.y)}, designator: ${JSON.stringify(designator)} };
 let added=null;
 try { added=await eda.sch_SourcePrimitiveComponent.add(opts); } catch(e) { return { ok:false, stage:'add', error:String(e&&e.message||e) }; }
 if (!added || added.ok===false) return { ok:false, stage:'add', error: added && added.error ? JSON.stringify(added.error) : 'add 返回失败' };
 let persisted=null;
 for (let i=0;i<15;i++) {
   try {
-    persisted=await eda.sch_SourceDocument.waitForPersistReady({ projectId: info.uuid, schematicName:${JSON.stringify(loc.schematicName)}, pageName:${JSON.stringify(loc.pageName)} });
+    persisted=await eda.sch_SourceDocument.waitForPersistReady({ projectId: info.uuid, schematicName:schematic.name, pageName:page.name });
     if (persisted && persisted.ok && Array.isArray(persisted.value && persisted.value.pendingDocs) && persisted.value.pendingDocs.length===0) break;
   } catch(e) { lastErr=String(e&&e.message||e); }
   await sleep(500);

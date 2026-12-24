@@ -371,8 +371,8 @@ export default async function run() {
       assert(r.status !== 0 && pattern.test(r.stderr || '') && !/TypeError/.test(r.stderr || ''), `${args.slice(-1)[0]} 缺值时应明确报错而非抛 TypeError：status=${r.status} stderr=${(r.stderr || '').slice(0, 160)}`);
     }
     const help = runCli(['help']);
-    assert(help.status === 0 && /case 1\|2\|3\|4\|5\|6\|7\|8\|9\|all/.test(help.stdout || ''), `帮助应列出案例 1-9：${(help.stdout || '').slice(0, 160)}`);
-    checks.push('回归：--out / --plan-file / --autoroute-max-ms 缺值明确报错（不抛 TypeError）；帮助列出案例 1-9');
+    assert(help.status === 0 && (help.stdout || '').includes('case <1-10|all>'), `帮助应列出案例 1-10：${(help.stdout || '').slice(0, 160)}`);
+    checks.push('回归：--out / --plan-file / --autoroute-max-ms 缺值明确报错；帮助列出案例 1-10');
   }
 
   const d = doctor();
