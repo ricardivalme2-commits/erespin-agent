@@ -14,11 +14,11 @@ export function buildEcoReport(context) {
   };
   const rebindApplied = libraryRebind?.status === 'applied';
   const scopePassed = Boolean(verification?.passed) && !(postStages ?? []).some((s) => s.passed === false);
-  const formats = rebindApplied ? libraryRebind?.verification?.cliValidation : verification?.cliValidation;
-  const drc = rebindApplied ? libraryRebind?.verification?.editorDrc : verification?.editorDrc;
+  const formats = verification?.finalChecks?.formats ?? (rebindApplied ? libraryRebind?.verification?.cliValidation : verification?.cliValidation);
+  const drc = verification?.finalChecks?.editorDrc ?? (rebindApplied ? libraryRebind?.verification?.editorDrc : verification?.editorDrc);
   const formatComplete = Boolean(formats?.length && formats.every((x) => x.ok && !x.skipped));
   const drcComplete = Boolean(drc?.ran && drc.passed === true && !drc.pendingNetlistSync?.length && !drc.unopenedPages?.length && !drc.baselineUnopenedPages?.length);
-  const needsFinalChecks = (postStages ?? []).some((s) => ['applied', 'completed'].includes(s.status));
+  const needsFinalChecks = (postStages ?? []).some((s) => ['applied', 'completed'].includes(s.status)) && !verification?.finalChecks?.complete;
   const edaChecksComplete = Boolean(!dryRun && !needsFinalChecks && scopePassed && rebindApplied && !verification?.residualReferenceCheck?.items?.length && formatComplete && drcComplete);
   const completion = {
     status: !scopePassed ? 'failed' : dryRun ? 'preview' : edaChecksComplete ? 'eda-checked' : rebindApplied ? 'library-rebound' : 'metadata-only',

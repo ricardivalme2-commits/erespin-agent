@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ricardivalme2-commits/erespin-agent/blob/main/schemas/eco-report.schema.json",
+  "title": "ReSpin ECO report",
+  "type": "object",
+  "required": ["schema", "topic", "request", "startedAt", "finishedAt", "durationMs", "outputDir", "llm", "plan", "adjudication", "changeCount", "changes", "semanticDiff", "verification", "completion", "scope", "libraryRebindRequired", "libraryRebind", "postStages", "passed"],
+  "properties": {
+    "schema": { "const": "erespin-eco-report/1" },
+    "topic": { "type": "string" },
+    "request": { "type": "string" },
+    "startedAt": { "type": "string" },
+    "finishedAt": { "type": "string" },
+    "durationMs": { "type": "number", "minimum": 0 },
+    "outputDir": { "type": ["string", "null"] },
+    "llm": { "type": ["object", "null"] },
+    "plan": { "description": "成功时为 ChangePlan；拒绝无效计划时保留原始 JSON 值。" },
+    "adjudication": { "type": ["object", "null"] },
+    "changeCount": { "type": "integer", "minimum": 0 },
+    "changes": { "type": "array", "items": { "type": "object" } },
+    "semanticDiff": { "type": ["object", "null"] },
+    "verification": { "type": ["object", "null"] },
+    "completion": {
+      "type": "object",
+      "required": ["status", "scopePassed", "libraryRebound", "formatComplete", "drcComplete", "edaChecksComplete", "needsFinalChecks", "electricalSignoff"],
+      "properties": {
+        "status": { "enum": ["failed", "preview", "eda-checked", "library-rebound", "metadata-only"] },
+        "scopePassed": { "type": "boolean" },
+        "libraryRebound": { "type": "boolean" },
+        "formatComplete": { "type": "boolean" },
+        "drcComplete": { "type": "boolean" },
+        "edaChecksComplete": { "type": "boolean" },
+        "needsFinalChecks": { "type": "boolean" },
+        "electricalSignoff": { "const": "manual-required" }
+      }
+    },
+    "scope": { "enum": ["metadata-only", "metadata-only+library-rebind"] },
+    "libraryRebindRequired": { "type": "boolean" },
+    "libraryRebind": { "type": "object" },
+    "postStages": { "type": "array", "items": { "type": "object" } },
+    "passed": { "type": "boolean" }
+  }
+}

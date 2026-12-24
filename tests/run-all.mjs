@@ -10,13 +10,15 @@ import case7 from './case-07-protocol-and-profiles.mjs';
 import case8 from './case-08-post-stages.mjs';
 import case9 from './case-09-export.mjs';
 import case10 from './case-10-completion-and-output.mjs';
+import case11 from './case-11-contract-and-diagnostics.mjs';
+import case12 from './case-12-model-suite.mjs';
 
-const cases = [case1, case2, case3, case4, case5, case6, case7, case8, case9, case10];
+const cases = [case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12];
 
 export async function runCases(which = 'all') {
   const selected = which === 'all' ? cases : cases.filter((_, i) => String(i + 1) === String(which));
   if (!selected.length) {
-    process.stdout.write(`没有编号为 ${which} 的案例（可选 1-10 或 all）\n`);
+    process.stdout.write(`没有编号为 ${which} 的案例（可选 1-12 或 all）\n`);
     return false;
   }
   let allPassed = true;

@@ -14,6 +14,11 @@
     "doctor": "node src/cli.mjs doctor",
     "analyze": "node src/cli.mjs analyze fixtures/baseline",
     "case": "node src/cli.mjs case",
+    "test:offline": "node tools/run-offline-tests.mjs",
+    "demo": "node tools/run-offline-tests.mjs 2",
+    "reproduce:music": "node tools/reproduce-music.mjs",
+    "compare:suite": "node tools/run-model-suite.mjs",
+    "report:validate": "node tools/validate-report.mjs",
     "evidence:update": "node tools/evidence-hash.mjs --write",
     "evidence:verify": "node tools/evidence-hash.mjs --verify"
   },

@@ -7,6 +7,7 @@ import { applyAdjudicated } from './core/eco.mjs';
 import { withTransaction } from './core/transaction.mjs';
 import { verifyProject, collectFormatBaseline } from './eda/verify.mjs';
 import { collectEditorDrc } from './eda/drc.mjs';
+import { checkFinalOutput } from './eda/final-checks.mjs';
 import { chat, describeModel } from './llm/client.mjs';
 import { validateChangePlan, extractJson } from './llm/schema.mjs';
 import { SYSTEM_PROMPT, buildUserPrompt, buildRepairPrompt } from './llm/prompt.mjs';
@@ -250,6 +251,11 @@ export async function runReSpin(options = {}) {
     }
   }
   const postFailed = postStages.some((s) => s.passed === false);
+  if (tx.committed && verification && postStages.some((s) => ['applied', 'completed'].includes(s.status))) {
+    verification.finalChecks = checkFinalOutput({ root: tx.outputDir, cliBaseline, editorDrcBaseline,
+      editorCheck, replacements: decision.adjudicated.replacements });
+    if (!verification.finalChecks.passed) verification.passed = false;
+  }
 
   const report = buildEcoReport({
     request, plan, adjudication: decision, changeLog: tx.changeLog ?? [], verification,
@@ -263,7 +269,7 @@ export async function runReSpin(options = {}) {
     transaction: { committed: tx.committed, rolledBack: Boolean(tx.rolledBack), dryRun: Boolean(tx.dryRun), reason: tx.reason ?? null, outputDir: tx.outputDir ?? null, backupDir: tx.backupDir ?? null },
     libraryRebind: { attempted: Boolean(libraryRebind?.attempted), status: libraryRebind?.status ?? 'skipped', applied: Boolean(libraryRebind?.applied), reason: libraryRebind?.reason ?? null },
     postStages: postStages.map((x) => ({ stage: x.stage, status: x.status, passed: x.passed ?? null, reason: x.reason ?? null })),
-    reasons: decision.reasons.length ? decision.reasons : tx.rolledBack && tx.reason ? [tx.reason] : requireEdaChecks && !report.completion.edaChecksComplete ? ['要求完整 EDA 检查，但库重绑或格式/ERC/DRC 检查未完整完成；已生成的输出仍保留'] : [],
+    reasons: decision.reasons.length ? decision.reasons : tx.rolledBack && tx.reason ? [tx.reason] : verification?.finalChecks?.passed === false ? ['后处理后的最终复验失败；输出已保留，请检查 finalChecks'] : requireEdaChecks && !report.completion.edaChecksComplete ? ['要求完整 EDA 检查，但库重绑或格式/ERC/DRC 检查未完整完成；已生成的输出仍保留'] : [],
     warnings: [...schemaWarnings, ...decision.warnings],
     signalChecks: decision.signalChecks,
     report,

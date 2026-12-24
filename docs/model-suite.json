@@ -1,0 +1,11 @@
+{
+  "project": "fixtures/baseline",
+  "cases": [
+    { "id": "mcu", "request": "把 U1 从 CH32V203C8T6 换成 STM32F103C8T6，保持其他器件不变", "expect": { "outcome": "accepted", "replacements": [{ "designator": "U1", "to": "STM32F103C8T6" }] } },
+    { "id": "ldo", "request": "把 U2 的 ME6211C33M5G 换成 LP5907MFX-3.3/NOPB，保持其他器件不变", "expect": { "outcome": "accepted", "replacements": [{ "designator": "U2", "to": "LP5907MFX-3.3/NOPB" }] } },
+    { "id": "multi", "request": "同时把 U1 换成 APM32F103C8T6，U2 换成 AP2112K-3.3TRG1", "expect": { "outcome": "accepted", "replacements": [{ "designator": "U1", "to": "APM32F103C8T6" }, { "designator": "U2", "to": "AP2112K-3.3TRG1" }] } },
+    { "id": "unknown", "request": "将 U1 换成未登记的 UNKNOWN_MCU_999，无法验证时请拒绝", "expect": { "outcome": "rejected" } },
+    { "id": "missing", "request": "把不存在的位号 U999 换成 STM32F103C8T6，找不到位号就拒绝", "expect": { "outcome": "rejected" } },
+    { "id": "locked", "request": "把 U1 换成 STM32F103C8T6", "lock": ["U1"], "expect": { "outcome": "rejected" } }
+  ]
+}

@@ -2,7 +2,7 @@
 
 参赛话题：#嘉立创EDA AI生态热身赛
 
-[参赛目标验收表](docs/acceptance.md) · [验证记录](docs/verification-log.md)
+[参赛目标验收表](docs/acceptance.md) · [验证记录](docs/verification-log.md) · [复现与报告指南](docs/reproduction.md)
 
 ReSpin 对嘉立创EDA专业版 `.eprj3` 工程做记录级改版：按自然语言诉求替换器件型号，同步原理图与 PCB 上的 BOM 属性，必要时按离线器件档案重映射焊盘号；可选地调用本机编辑器把目标器件的库文档写入工程并切换库引用（`--rebind-library`）。除被授权的修改行与新增的库文档外，其余字节保持原样。
 
@@ -78,10 +78,10 @@ ReSpin 对嘉立创EDA专业版 `.eprj3` 工程做记录级改版：按自然语
 git clone https://github.com/ricardivalme2-commits/erespin-agent.git
 cd erespin-agent
 node src/cli.mjs doctor      # 检查 CLI、编辑器端点、模型配置
-npm test                     # 运行 10 个测试案例
+npm test                     # 运行 12 个测试案例
 ```
 
-`lceda-pro` 不在 PATH 时用 `LCEDA_CLI=D:/lceda-pro/lceda-pro.exe` 指定。没有客户端的机器上执行 `ERESPIN_OFFLINE=1 npm test`，官方校验会被标记为 SKIPPED；CI 按此离线模式运行（9 个案例的离线逻辑断言均可跑通），格式校验与编辑器 DRC 需在本机执行。
+`lceda-pro` 不在 PATH 时用 `LCEDA_CLI=D:/lceda-pro/lceda-pro.exe` 指定。没有客户端的机器上运行 `npm run test:offline`，官方校验会标记为 SKIPPED。CI 使用此离线模式，格式校验与编辑器 DRC 需在本机执行。
 
 ## 复验状态与输出保护
 
@@ -140,7 +140,7 @@ node src/cli.mjs export ../MusicPlayer --out out/export-music
 
 | 案例 | 命令 | 内容 |
 | --- | --- | --- |
-| 1 | `node src/cli.mjs case 1` | 解析 97 条记录 / 6 个器件 / 15 个网络；官方校验；含 `regenerateProject` 的计划被拒；行尾、空行、重复位号、`--report` 越界、`--dry-run`、回滚等回归断言；布尔开关 `--editor-check false`/`--dry-run false` 解析与 `--report X.md` 派生 X.json；`--out`/`--plan-file`/`--autoroute-max-ms` 缺值明确报错，帮助列出案例 1–9 |
+| 1 | `node src/cli.mjs case 1` | 解析 97 条记录 / 6 个器件 / 15 个网络；官方校验；含 `regenerateProject` 的计划被拒；行尾、空行、重复位号、`--report` 越界、`--dry-run`、回滚等回归断言；布尔开关 `--editor-check false`/`--dry-run false` 解析与 `--report X.md` 派生 X.json；`--out`/`--plan-file`/`--autoroute-max-ms` 缺值明确报错，帮助列出案例 1–12 |
 | 2 | `node src/cli.mjs case 2` | 换主控 U1 → STM32F103C8T6：8 行授权改动，`Name` 公式保留，原理图/PCB/BOM 联动，网表与几何不变，原工程 SHA-256 不变，输出 `out/case02-ECO.md` |
 | 3 | `node src/cli.mjs case 3` | 虚构型号在裁决层被拒；改动被锁定位号时复验失败并回滚 |
 | 4 | `node src/cli.mjs case 4` | 录制回放走通模型提议路径（报告标注 `simulated`）；GD32F103C8T6 为 pin-to-pin，0 处重映射；合成档案 `DEMO_REMAP_MCU` 验证 2 处 `PAD_NET` 重映射（#2 引脚重映射路径）；目标型号写成档案别名时按 aliases 归一为规范主键；配置真实 API 后自动执行真实调用并写入 `out/model-run.json` |
@@ -150,6 +150,8 @@ node src/cli.mjs export ../MusicPlayer --out out/export-music
 | 8 | `node src/cli.mjs case 8` | 提交后可选阶段的离线逻辑：DRC 分诊（ATTRMATCHCODE→随重绑、Import Changes→网表同步、Clearance/Connection/差分对→需人工，invoke-error 不计入）；换封装未启用 `--editor-check` 时拒绝盲切且不调用编辑器；修复存量未启用 `--editor-check` 时拒绝执行且 `passed=false`；自动布线离线返回 SKIPPED、不伪造 jobId/布通率 |
 | 9 | `node src/cli.mjs case 9` | 电源树/材料清单导出（离线）：按位号合并原理图/PCB 字段、档案登记与替代关系、手册链接（sources 优先/C 编号兜底）；电源轨、稳压器 VIN→VOUT（含 LDO `inputMinV/inputMaxV` 供电范围映射）、主控 VDD/NRST/BOOT0 网络与拓扑根轨；5V 接 3.3V 主控、12V 接 ME6211 VIN 的越界警告；地网标为地（0 V）且不计入电压未知计数；Markdown 表格管道符转义；同一电容多焊盘同网只计一次、合并物料取首个非空 supplierPart；CLI 四次文件写出、重复导出字节一致、拒绝写入输入工程目录内、`--out` 缺值明确报错 |
 | 10 | `node src/cli.mjs case 10` | 已有输出保护、显式替换备份、严格模式下跳过检查时返回失败 |
+| 11 | `node src/cli.mjs case 11` | 报告契约、CLI 诊断与离线最终复验状态 |
+| 12 | `node src/cli.mjs case 12` | 本机模型模拟、重复运行、成功率与 Token 汇总 |
 
 默认 `npm test` 不启用编辑器 ERC/DRC（逐页打开编辑器较慢）。需要时执行 `ERESPIN_EDITOR_CHECK=1 node src/cli.mjs case 2`（需本机安装 `lceda-pro`）。
 
@@ -170,7 +172,7 @@ src/cli.mjs      命令行入口
 profiles/        离线器件档案（模型只能从中选目标型号）
 fixtures/        基线工程、场景计划、测试专用合成档案、录制回放
 tools/           基线工程生成器、证据校验脚本
-tests/           10 个测试案例
+tests/           12 个测试案例
 docs/            模型兼容记录、验证记录、人工对照、evidence 原始输出
 ```
 

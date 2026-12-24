@@ -1,0 +1,44 @@
+# 仓库复现与报告使用
+
+## 快速入口
+
+```bash
+npm run test:offline
+npm run demo
+npm run evidence:verify
+npm run report:validate -- docs/evidence/review-music-live/report.json
+```
+
+离线测试覆盖 12 个案例。`demo` 运行 U1 元数据换型案例，官方格式和编辑器检查会跳过。测试输出位于 `out/test-*`。
+
+## 真实工程
+
+安装 Node.js 20 或以上、Git 和嘉立创EDA专业版，确保 `lceda-pro` 可执行。可用 `LCEDA_CLI` 指定其完整路径。库检索需要编辑器能访问目标器件。使用以下命令会下载公开的 [MusicPlayer 工程](https://github.com/iyangming/esp32-music-player)，固定到 `dedf86c9390adb3f396346bea97fa5c5d0d9a530`。原项目的许可状态以其仓库为准，本仓库不收录该工程源文件。
+
+```bash
+npm run reproduce:music
+# 指定新目录，或仅准备工程
+node tools/reproduce-music.mjs out/music-prepared --prepare-only
+```
+
+完整运行会执行 U4 的预置计划、库重绑、格式和 ERC/DRC 增量检查，可能耗时数分钟。输出目录含 `provenance.json`、`report.json`、`report.md` 和 `modified/`。查看 `completion.edaChecksComplete`。存量违规可能保留，电气签核仍需人工完成。此入口使用预置计划，无模型调用。
+
+## 模型测试集
+
+`docs/model-suite.json` 定义 MCU、LDO、多器件、未知型号、不存在位号和锁定位号六类诉求。模型须支持 OpenAI 兼容接口。先根据 `docs/model-comparison.example.json` 准备配置，并在环境变量中提供相应凭据。以下命令对每家模型重复运行两次，会产生 API 用量。
+
+```bash
+npm run compare:suite -- docs/model-comparison.example.json docs/model-suite.json out/model-suite-001 2
+```
+
+输出 `suite-results.json` 和每次运行的报告。成功项核对目标位号与型号，拒绝项检查拒绝阶段。汇总包含成功率、耗时和 Token 用量。该测试默认执行元数据范围的检查，完整编辑器验收需单独运行真实工程流程。缺少凭据会记为跳过并返回非零退出码。
+
+## CLI 诊断与报告
+
+`apply` 的 JSON 输出包含 `diagnostics`，每项给出代码、阶段、原因和建议。异常默认输出简明提示，添加 `--json-errors` 可将顶层异常输出为 JSON。设置 `ERESPIN_DEBUG=1` 可附加调用栈。
+
+报告契约位于 `schemas/eco-report.schema.json`，采用 JSON Schema 2020-12。`tools/validate-report.mjs` 校验本项目契约使用的关键字子集。`completion` 描述检查范围，`verification.finalChecks` 在后处理实际修改工程后记录最终格式与 ERC/DRC 增量检查。检查跳过时不会标为完整完成。
+
+## 持续集成
+
+GitHub Actions 在 Windows、Ubuntu 与 Node.js 20、22 的组合上重建基线、校验证据哈希和报告并运行离线测试。真实编辑器与付费模型测试需在具备相应环境的机器上执行。

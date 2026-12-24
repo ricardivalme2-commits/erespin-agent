@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname, join, relative, isAbsolute } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runReSpin } from './agent.mjs';
 import { loadProject, listProjectFiles } from './core/records.mjs';
 import { buildGraph, projectSummary } from './core/graph.mjs';
@@ -8,9 +9,11 @@ import { doctor, cliVersion, formatValidate } from './eda/cli.mjs';
 import { describeModel } from './llm/client.mjs';
 import { loadProfiles } from './core/pinmap.mjs';
 import { buildMaterialList, buildPowerTree, renderMaterialListMarkdown, renderPowerTreeMarkdown } from './core/export.mjs';
+import { resultDiagnostics, exceptionDiagnostic } from './diagnostics.mjs';
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
+const cliDir = dirname(fileURLToPath(import.meta.url));
 
 function flags(list) {
   const out = { _: [] };
@@ -120,7 +123,7 @@ async function main() {
       process.exitCode = 1;
       return;
     }
-    const outDir = resolve(outFlag ?? join(import.meta.dirname, '../out/respin'));
+    const outDir = resolve(outFlag ?? join(cliDir, '../out/respin'));
     let reportPaths = null;
     if (f.report !== undefined) {
       if (f.report === true || String(f.report).trim() === '') {
@@ -156,6 +159,12 @@ async function main() {
       return;
     }
     if (planFlag !== undefined) planFile = resolve(planFlag);
+    const lockFlag = valueFlag(f, 'lock');
+    if (lockFlag === null) {
+      process.stderr.write('错误：--lock 需要逗号分隔的位号，例如 U1,U2\n');
+      process.exitCode = 1;
+      return;
+    }
     let autorouteMaxMs;
     if (f['autoroute-max-ms'] !== undefined) {
       const raw = f['autoroute-max-ms'];
@@ -171,6 +180,7 @@ async function main() {
       request,
       outDir,
       planFile,
+      lockedDesignators: lockFlag?.split(',').map((s) => s.trim()).filter(Boolean) ?? [],
       dryRun: Boolean(boolFlag(f['dry-run'])),
       replaceOutput: Boolean(boolFlag(f['replace-output'])),
       requireEdaChecks: Boolean(boolFlag(f['require-eda-checks'])),
@@ -195,6 +205,7 @@ async function main() {
       libraryRebindRequired: result.report?.libraryRebindRequired ?? null,
       transaction: result.transaction ?? null,
       reasons: result.reasons,
+      diagnostics: resultDiagnostics(result),
       warnings: result.warnings,
       changeCount: result.report?.changeCount ?? 0,
       verification: result.report?.verification ? {
@@ -223,7 +234,7 @@ async function main() {
       process.exitCode = 1;
       return;
     }
-    const outDir = resolve(outFlag ?? join(import.meta.dirname, '../out/export'));
+    const outDir = resolve(outFlag ?? join(cliDir, '../out/export'));
     if (isInside(projectDir, outDir)) {
       process.stderr.write(`拒绝写入：--out ${outDir} 位于输入工程目录内，会写入工程目录；请改用工程目录之外的输出目录\n`);
       process.exitCode = 1;
@@ -280,6 +291,7 @@ function printUsage() {
       --out <目录>         输出目录（默认 out/export；拒绝写入输入工程目录内）
   node src/cli.mjs apply <工程目录> "<改版诉求>" [选项]
       --plan-file <json>   使用给定的 ChangePlan（无需模型 API，用于可复现验证）
+      --lock <U1,U2>       锁定指定器件位号
       --out <目录>         改版后工程输出目录
       --replace-output     允许替换已有输出；原目录保留为时间戳备份
       --require-eda-checks 要求库重绑、官方格式及编辑器 ERC/DRC 完整执行，否则返回失败
@@ -291,12 +303,15 @@ function printUsage() {
       --fix-drc            提交后调用编辑器原生 importChanges 尝试修复网表同步类存量告警；需配合 --editor-check，无变化/变差则保持原输出
       --autoroute [nets]   提交后调用编辑器原生自动布线（可只布逗号分隔的网络，如 3V3,GND）；轮询到 completed 才保存，超时/失败/新增阻断不回写
       --autoroute-max-ms N 自动布线作业轮询上限（默认 180000）
-  node src/cli.mjs case <1-10|all>                运行内置测试案例
+  node src/cli.mjs case <1-12|all>                运行内置测试案例
   npm test                                      运行全部测试案例
 `);
 }
 
 main().catch((err) => {
-  process.stderr.write(`${err.stack || err.message}\n`);
+  const diagnostic = exceptionDiagnostic(err);
+  process.stderr.write(argv.includes('--json-errors') ? `${JSON.stringify(diagnostic)}\n` :
+    `${diagnostic.code} [${diagnostic.stage}] ${diagnostic.message}\n处理建议：${diagnostic.action}\n`);
+  if (process.env.ERESPIN_DEBUG === '1') process.stderr.write(`${err.stack}\n`);
   process.exitCode = 1;
 });
