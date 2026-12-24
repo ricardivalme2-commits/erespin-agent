@@ -28,6 +28,12 @@ export default async function run() {
     const results = JSON.parse(readFileSync(join(output, 'suite-results.json'), 'utf8')).results[0];
     assert(results.status === 'passed' && results.summary.total === 4 && results.summary.successRate === 1, '重复模型测试汇总');
     assert(results.summary.promptTokens === 40 && results.summary.completionTokens === 20, 'Token 汇总');
+    const single = join(OUT, 'mock-single-comparison');
+    await promisify(execFile)(process.execPath, [join(ROOT, 'tools/compare-models.mjs'), config, BASELINE, '换 U1', single], {
+      env: { ...process.env, ERESPIN_TEST_KEY: 'local-mock', ERESPIN_OFFLINE: '1' }, timeout: 120000,
+    });
+    const comparison = JSON.parse(readFileSync(join(single, 'comparison.json'), 'utf8'));
+    assert(comparison.results[0].status === 'scope-passed' && comparison.results[0].llm.simulated === false, '单诉求兼容入口');
     assert(!evaluateCase({ outcome: 'rejected' }, { stage: 'plan' }, { passed: false, llm: { error: 'timeout' } }, 1).passed, '调用失败不能算预期拒绝');
     assert(classifyRunFailure({ passed: false }, { stage: 'plan' }, { llm: { error: 'HTTP 429: rate limit' } }).status === 429, '记录厂商状态码');
     assert(classifyRunFailure({ passed: true }, {}, {}) === null, '通过项无失败类别');

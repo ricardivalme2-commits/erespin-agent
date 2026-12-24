@@ -45,6 +45,8 @@ node tools/summarize-model-suite.mjs out/model-suite-001/suite-results.json docs
 
 记录包含源文件指纹和生成时的 Git 基线。运行测试后应保持源码和测试集不变再生成记录。基线提交可能包含尚未提交的工作区改动，指纹用于核对实际输入。完整逐次报告保留在本机输出目录。
 
+2026-12-24 汇总生成于模型执行代码合并之前。后续版本将共享调用模块纳入指纹范围，历史结果保留原指纹。
+
 ## CLI 诊断与报告
 
 `apply` 的 JSON 输出包含 `diagnostics`，每项给出代码、阶段、原因和建议。异常默认输出简明提示，添加 `--json-errors` 可将顶层异常输出为 JSON。设置 `ERESPIN_DEBUG=1` 可附加调用栈。

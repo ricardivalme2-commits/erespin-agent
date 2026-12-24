@@ -25,7 +25,7 @@ node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6，�
   --out out/compat-run --report out/compat-run.json
 ```
 
-报告的 `llm` 字段记录 `provider / model / version / latencyMs / temperature / usage / simulated / error`。真实模型调用需要用户自行配置有效 Key；仓库证据不保存 Key，但包含三家国内厂商的真实模型运行报告（`docs/evidence/real-deepseek-stm32ruler/`、`real-qwen-music-u4/`、`real-kimi-passkey-ldo1/`）：DeepSeek `deepseek-v4-pro` 在 STM32Ruler 上 `latencyMs=4681`、tokens 7,387；通义千问 `qwen3.8-max` 在 MusicPlayer 上 `latencyMs=43,221`、tokens 12,873；Kimi `kimi-k3`（`temperature=1`）在 RealPassKeyBand 上 `latencyMs=9,090`、tokens 8,882；三条均 `passed=true`、重绑 `applied`、DRC 新增阻断 0。模型是否可用的唯一依据是在自己工程上实际运行 `apply` 的输出。
+报告的 `llm` 字段记录模型版本、耗时、温度、用量和错误。真实工程历史报告见 [验证记录](verification-log.md)，同一测试集的元数据复测见 [三模型汇总](model-results-2026-12-24.json)。配置与复现步骤见 [复现指南](reproduction.md#模型测试集)。
 
 ## 案例 7 的本机 mock 覆盖
 

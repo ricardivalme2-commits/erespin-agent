@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { runModelCase } from './run-model-case.mjs';
 import { evaluateCase, summarizeRuns, totalUsage, classifyRunFailure } from './model-suite-lib.mjs';
 
 const [configPath, suitePath, output, repeatArg = '1'] = process.argv.slice(2);
@@ -33,18 +33,10 @@ for (const [mi, model] of models.entries()) {
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     const stem = join(out, `model-${mi + 1}-case-${ci + 1}-run-${i + 1}`);
     const reportPath = `${stem}.json`;
-    const args = [join(root, 'src/cli.mjs'), 'apply', resolve(root, suite.project), test.request,
-      '--out', `${stem}-project`, '--report', reportPath];
-    if (test.lock?.length) args.push('--lock', test.lock.join(','));
     const started = Date.now();
     lastStarted = started;
-    const child = spawnSync(process.execPath, args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
-      timeout: model.runTimeoutMs ?? 600000, env: { ...process.env, ERESPIN_PROVIDER: 'openai',
-        ERESPIN_BASE_URL: model.baseURL, ERESPIN_MODEL: model.model, ERESPIN_API_KEY: process.env[model.keyEnv],
-        ERESPIN_TEMPERATURE: String(model.temperature ?? 0) } });
-    let cli = null, report = null;
-    try { cli = JSON.parse(child.stdout); } catch { /* 进程未返回完整 JSON */ }
-    try { if (existsSync(reportPath)) report = JSON.parse(readFileSync(reportPath, 'utf8')); } catch { /* 报告不可解析 */ }
+    const { child, cli, report } = runModelCase({ root, model, project: resolve(root, suite.project),
+      request: test.request, outputDir: `${stem}-project`, reportPath, lock: test.lock });
     const verdict = evaluateCase(test.expect, cli, report, child.status);
     runs.push({ case: test.id, run: i + 1, ...verdict, failure: classifyRunFailure(verdict, cli, report), stage: cli?.stage ?? null, exitCode: child.status,
       elapsedMs: Date.now() - started, usage: totalUsage(report?.llm), modelVersion: report?.llm?.version ?? null,

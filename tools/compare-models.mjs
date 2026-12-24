@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { runModelCase } from './run-model-case.mjs';
 
 const [configFile, project, request, output] = process.argv.slice(2);
 if (!configFile || !project || !request || !output) {
@@ -25,13 +25,8 @@ for (const [index, m] of models.entries()) {
   const name = `model-${index + 1}`;
   const reportPath = join(out, `${name}.json`);
   const started = Date.now();
-  const proc = spawnSync(process.execPath, [join(root, 'src/cli.mjs'), 'apply', resolve(project), request,
-    '--out', join(out, `${name}-project`), '--report', reportPath], {
-    encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
-    env: { ...process.env, ERESPIN_PROVIDER: 'openai', ERESPIN_BASE_URL: m.baseURL,
-      ERESPIN_MODEL: m.model, ERESPIN_API_KEY: process.env[m.keyEnv], ERESPIN_TEMPERATURE: String(m.temperature ?? 0) },
-  });
-  const report = existsSync(reportPath) ? JSON.parse(readFileSync(reportPath, 'utf8')) : null;
+  const { child: proc, report } = runModelCase({ root, model: m, project: resolve(project), request,
+    outputDir: join(out, `${name}-project`), reportPath });
   results.push({ model: m.model, provider: m.name ?? null, status: proc.status === 0 && report?.passed ? 'scope-passed' : 'failed',
     elapsedMs: Date.now() - started, llm: report?.llm ?? null, completion: report?.completion ?? null });
 }

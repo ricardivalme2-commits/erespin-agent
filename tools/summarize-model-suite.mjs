@@ -21,7 +21,7 @@ function include(path) {
   }
 }
 for (const dir of ['src', 'schemas', 'profiles', 'fixtures/baseline']) include(dir);
-for (const file of ['tools/run-model-suite.mjs', 'tools/model-suite-lib.mjs', 'docs/model-suite.json', 'docs/model-comparison.example.json']) {
+for (const file of ['tools/run-model-suite.mjs', 'tools/model-suite-lib.mjs', 'tools/run-model-case.mjs', 'docs/model-suite.json', 'docs/model-comparison.example.json']) {
   hash.update(file).update('\0').update(readFileSync(file)).update('\0');
 }
 let revision = null;

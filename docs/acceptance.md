@@ -15,6 +15,6 @@
 
 `passed` 默认表示所请求范围的流程通过。查看 `completion` 中的格式、ERC/DRC、库重绑状态。`eda-checked` 表示完成本工具定义的 EDA 增量检查，仍需工程师核对存量违规、数据手册、固件与样板。仿真、温升、瞬态和实板性能需要额外模型、负载条件与测量数据。当前不提供这些数据，因此不宣称完成系统电气签核。
 
-真实模型对比应对每家厂商使用同一版本、同一工程和同一诉求，保存模型版本、命令、报告与预期结果。历史实测使用了不同工程，见 `verification-log.md`，不能据此宣称同样例横向对比已完成。
+历史真实工程实测使用了不同工程，见 `verification-log.md`。2026-12-24 已在同一合成工程与六类诉求上完成三模型元数据测试，各为 6/6，包含预期拒绝。结果见 [模型汇总](model-results-2026-12-24.json)，编辑器重绑需另行验证。
 
-可复制 `model-comparison.example.json` 后调整模型名称与端点，把各厂商凭据配置到对应的环境变量。运行 `node tools/compare-models.mjs docs/model-comparison.example.json fixtures/baseline "把主控 U1 换成 STM32F103C8T6" out/model-comparison-001`。脚本对每个模型使用同一输入，输出各自报告及 `comparison.json`。缺少凭据的模型记为跳过，退出码为非零。调用会产生厂商 API 用量。
+可按 [复现指南](reproduction.md#模型测试集) 配置并运行测试集。单诉求对照仍可使用 `node tools/compare-models.mjs docs/model-comparison.example.json fixtures/baseline "把主控 U1 换成 STM32F103C8T6" out/model-comparison-001`，输出各自报告及 `comparison.json`。调用会产生厂商 API 用量。
