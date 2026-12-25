@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>ReSpin · 工程改版审阅</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f5f6;color:#152c39;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+header{color:white;background:#102d3a;padding:24px 0 0;border-bottom:4px solid #19ad94}
+main,.wrap{width:min(1140px,93%);margin:auto}main{padding:22px 0 60px}
+.logo{font-size:24px;font-weight:800;letter-spacing:-.5px}.logo i{color:#57dbc2;font-style:normal}
+small{font-size:13px;color:#536d77}.logo small{font-weight:400;color:#b1cad3;margin-left:14px}
+nav,.bar,.title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav{padding-top:20px;gap:4px}
+button,select,input{font:inherit;border:1px solid #ccdade;border-radius:6px;padding:7px 12px;max-width:100%;background:white}
+button{color:#d6eaef;cursor:pointer;background:#1b4150;border:0;border-radius:6px 6px 0 0;padding:10px 17px}
+button:hover,button[aria-pressed=true]{color:#102d3a;background:#79e5ce}
+h1{font-size:clamp(19px,2.3vw,27px);margin:5px 0;line-height:1.4}h2{font-size:18px;margin:0 0 12px}
+section,.box{background:white;border:1px solid #dce4e6;border-radius:10px;padding:19px;margin:14px 0;overflow-wrap:anywhere}
+.title{justify-content:space-between}.pill{padding:4px 11px;border-radius:5px;font-weight:650;background:#d6f7ed;color:#00664e}
+.no{color:#a24020;background:#fff0df}.bar{justify-content:flex-end}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.box{margin:0;font-size:16px;font-weight:600;border-top:3px solid #618698}.box small{display:block;font-weight:400;margin-bottom:6px}
+.device{font:600 15px/1.7 Consolas,monospace;color:#11675c;margin-top:9px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;min-width:600px}td,th{padding:10px;vertical-align:top;border-bottom:1px solid #e4ebee;overflow-wrap:anywhere;max-width:330px}th{font-weight:550;background:#f2f6f7}
+.scroll{overflow:auto;margin-top:12px}td:nth-child(3){background:#fffbf5}td:nth-child(4){background:#ecfaf6;color:#00654f}td{font:14px/1.5 Consolas,monospace}
+p,ul{margin:8px 0}ul{padding-left:20px}li{margin:6px 0}.warn{border-left:4px solid #e9a64d}details{padding:8px 0}summary{cursor:pointer;font-weight:600}footer{font-size:14px;color:#4b6571;margin:20px 0}
+@media(max-width:600px){section{padding:14px}.grid{grid-template-columns:1fr}.bar{justify-content:flex-start}.logo small{display:block;margin:0}nav{padding-top:10px}button{font-size:14px;padding:8px}}
+</style>
+<header><div class="wrap"><div class="logo">Re<i>Spin</i><small>工程改版审阅　/　ECO</small></div><nav aria-label="案例"></nav></div></header>
+<main></main>
+<script>
+'use strict';
+const cases=/*DATA*/;
+const main=document.querySelector('main');
+function el(parent,tag,text,cls){
+  const item=document.createElement(tag);
+  if(text!=null)item.textContent=text;
+  if(cls)item.className=cls;
+  parent.append(item);return item;
+}
+const ok=x=>x===true?'通过':x===false?'未通过':'未检查';
+function list(p,items){const ul=el(p,'ul');for(const x of items)el(ul,'li',x)}
+function show(i){
+  main.replaceChildren();
+  document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+  const r=cases[i],intro=el(main,'section'),head=el(intro,'div',null,'title');
+  const result=r.passed?({'metadata-only':'仅元数据通过','eda-checked':'EDA 增量检查通过','library-rebound':'已重绑','preview':'仅预览'}[r.status]||r.status):
+    r.output?'未通过 · 已保留输出':r.locked===false?'已回滚':'未通过 · 无输出';
+  el(head,'span',result,'pill'+(r.passed?'':' no'));
+  el(head,'small','检查范围　'+r.status);
+  el(intro,'h1',r.request);
+  for(const [ref,a,b] of r.devices)el(intro,'div',ref+'　'+(a||'—')+'  →  '+b,'device');
+  const cards=el(main,'div',null,'grid');
+  for(const [k,v] of [['元数据改写',r.lines+' 行 · '+r.rows.length+' 个字段'],['库重绑',r.rebind==='applied'?r.rebindLines+' 行 · 新增 '+r.docs.length+' 份文档':r.rebind==='skipped'?'未执行':r.rebind],['官方格式检查',r.format],['ERC / DRC',r.drc]]){
+    const box=el(cards,'div',null,'box');el(box,'small',k);el(box,'div',v);
+  }
+  const diff=el(main,'section'),title=el(diff,'div',null,'title');
+  el(title,'h2',r.output?'元数据字段对照':'提议与试写记录');
+  if(r.rows.length){
+    const bar=el(title,'div',null,'bar'),sel=el(bar,'select'),input=el(bar,'input');
+    sel.setAttribute('aria-label','文件类型');
+    for(const [val,name] of [['','全部文件'],['sch/','原理图'],['pcb/','PCB']])el(sel,'option',name).value=val;
+    input.placeholder='搜索位号、字段、型号';input.type='search';input.setAttribute('aria-label','搜索改动');
+    const count=el(diff,'small'),table=el(el(diff,'div',null,'scroll'),'table'),tr=el(el(table,'thead'),'tr');
+    for(const key of ['来源 / 行号','位号 · 字段','改版前',r.output?'改版后':'提议值'])el(tr,'th',key);
+    const tbody=el(table,'tbody');
+    function filter(){
+      tbody.replaceChildren();
+      for(const row of r.rows){
+        if(!row[0].startsWith(sel.value)||!row.join(' ').toLowerCase().includes(input.value.trim().toLowerCase()))continue;
+        const tr=el(tbody,'tr');
+        for(const text of [row[0]+' #'+row[1],row[2]+' · '+row[3],row[4],row[5]])el(tr,'td',text===''?'（空）':text);
+      }
+      count.textContent='显示 '+tbody.rows.length+' / '+r.rows.length+' 项　·　同一行可修改多个字段';
+    }
+    sel.onchange=input.oninput=filter;filter();
+  }else el(diff,'p','没有记录级改写。请查看下方的裁决信息。');
+  if(r.docs.length){const more=el(diff,'details');el(more,'summary','重绑时嵌入的库文档');list(more,r.docs.map(d=>d.join(' · ')+' 行'))}
+  const checks=el(main,'section');el(checks,'h2','一致性与电气核对');
+  el(checks,'p','BOM '+ok(r.bom)+'　·　网表 '+ok(r.net)+'　·　锁定 '+ok(r.locked));
+  list(checks,r.signals);
+  if(r.drcItems.length)list(checks,r.drcItems.map(([k,n])=>'检查后仍有 '+n+' 项 · '+k));
+  if(r.checks.length)list(checks,r.checks.map(([state,detail])=>(state===true?'✓ ':state===false?'需复核 · ':'未确认 · ')+detail));
+  if(r.notes.length){const notes=el(main,'section',null,'warn');el(notes,'h2','裁决与待办');list(notes,r.notes)}
+  el(main,'footer','此页来自 ECO 报告。增量复验允许保留存量问题。电源负载、有效容值、未覆盖引脚及固件兼容性仍需人工确认。');
+}
+cases.forEach((r,i)=>el(document.querySelector('nav'),'button',r.label).onclick=()=>show(i));show(0);
+</script></html>

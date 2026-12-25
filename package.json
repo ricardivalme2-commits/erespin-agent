@@ -1,6 +1,6 @@
 {
   "name": "erespin-agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "面向嘉立创EDA .eprj3 工程的精准增量改版 AI Agent：模型只负责提议，确定性内核负责裁决、写入与闭环复验",
   "type": "module",
   "engines": {
@@ -15,12 +15,14 @@
     "analyze": "node src/cli.mjs analyze fixtures/baseline",
     "case": "node src/cli.mjs case",
     "test:offline": "node tools/run-offline-tests.mjs",
-    "demo": "node tools/run-offline-tests.mjs 2",
+    "demo": "node tools/demo.mjs",
     "reproduce:music": "node tools/reproduce-music.mjs",
     "compare:suite": "node tools/run-model-suite.mjs",
     "report:validate": "node tools/validate-report.mjs",
     "evidence:update": "node tools/evidence-hash.mjs --write",
-    "evidence:verify": "node tools/evidence-hash.mjs --verify"
+    "evidence:verify": "node tools/evidence-hash.mjs --verify",
+    "test:regressions": "node tools/check-regressions.mjs",
+    "review": "node tools/render-review.mjs"
   },
   "license": "MIT",
   "dependencies": {},
