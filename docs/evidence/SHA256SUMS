@@ -1,4 +1,9 @@
-aba3099fa5fec07972d9dcc8ec134211344e08f1c5b2bf08420f88b790c74855  docs/evidence/README.md
+15e08691894b6bd70193c0bee5eb2c1543726dcae8a3f25f1f7b6a84ba1a5138  docs/evidence/2026-12-25/music-input.json
+2df140f60c219699557891518ff74a8aefdc437879522008c5f4e606f75658de  docs/evidence/2026-12-25/music-report.json
+3d5556ca3b12b2591651eed32227a38d438f89d3da40194e81e2c20f2444f36f  docs/evidence/2026-12-25/offline.txt
+7a97e58d7f7970cff3cedf71fda063eba2290a6b2a26d8ca245dfde4b630ad83  docs/evidence/2026-12-25/regressions.json
+262bdbb0dfe10f460edfb5ae9228c2f280b2f10505f7b41d67933eddabbd2081  docs/evidence/2026-12-25/with-format.txt
+20cc2f2d7f016ed6ab800eb4f8ae69533948ae18fe8e0753678806ad72d3184e  docs/evidence/README.md
 290766ba9f828636db8b36d26d0e9986ca1413272b8e4f095d1a5fad40db9873  docs/evidence/case02-ECO.md
 760696edb0b4919ea98cc06eb048f65a170888ae5cd381c5849454218c47d09e  docs/evidence/case02-report.json
 17cf32d4dd94fe8a2462d1b3b36bc5a9fc7aae2ae860916e8ef9b47a1dd45a85  docs/evidence/editor-check-case2.log

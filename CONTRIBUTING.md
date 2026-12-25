@@ -6,6 +6,8 @@
 
 ```bash
 npm run test:offline
+npm run test:regressions
+npm run demo
 npm run evidence:verify
 npm run report:validate -- docs/evidence/review-music-live/report.json
 ```

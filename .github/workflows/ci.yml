@@ -26,7 +26,10 @@ jobs:
       - name: 校验示例报告契约
         run: node tools/validate-report.mjs docs/evidence/review-music-live/report.json
       - name: 离线回归
-        env:
-          ERESPIN_OFFLINE: '1'
-          LCEDA_CLI: __no_eda_client_in_ci__
-        run: npm test
+        run: node tools/run-offline-tests.mjs
+      - name: 授权、事务和评分回归
+        run: node tools/check-regressions.mjs
+      - name: 离线演示及新报告契约
+        run: |
+          node tools/demo.mjs
+          node tools/validate-report.mjs docs/evidence/2026-12-25/music-report.json

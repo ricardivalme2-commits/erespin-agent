@@ -26,3 +26,10 @@ Node.js 需为 20 或以上。离线测试会跳过编辑器检查。真实编�
 ## 输出目录已存在
 
 换一个 `--out` 路径。确需替换时使用 `--replace-output`，并检查报告中的备份路径。需要复现问题时附上最小工程、命令、版本和已去除凭据的报告。
+
+## 授权和报告
+
+- `SCOPE_MISMATCH` 表示原始诉求、保护项、`--allow` 与计划不一致。先用 `--dry-run` 阅读计划。明确位号后可用 `--allow U1=STM32F103C8T6`，保护要求仍生效。
+- `REPORT_EXISTS` 表示 JSON 或 Markdown 已存在。换用新的输出目录和报告名。确认需要替换时用 `--replace-output` 并检查备份路径。
+- 未安装客户端可用 `--offline --plan-file fixtures/scenarios/plan-mcu-swap.json` 演示。严格验收须完成库重绑、格式和增量规则检查。
+- `--json-errors` 配合 `ERESPIN_DEBUG=1` 时堆栈位于错误对象内部。共享前请清理路径和项目名。

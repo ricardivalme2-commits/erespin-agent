@@ -25,7 +25,7 @@ node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6，�
   --out out/compat-run --report out/compat-run.json
 ```
 
-报告的 `llm` 字段记录模型版本、耗时、温度、用量和错误。真实工程历史报告见 [验证记录](verification-log.md)，同一测试集的元数据复测见 [三模型汇总](model-results-2026-12-24.json)。配置与复现步骤见 [复现指南](reproduction.md#模型测试集)。
+报告的 `llm` 字段记录模型版本、耗时、温度、用量和错误。真实工程历史报告见 [验证记录](verification-log.md)，同一测试集的元数据复测见 [三模型汇总](model-results-2026-12-25.json)。配置与复现步骤见 [复现指南](reproduction.md#模型测试集)。
 
 ## 案例 7 的本机 mock 覆盖
 
@@ -40,7 +40,9 @@ node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6，�
 
 ## 合成夹具上的真实模型调用
 
-`fixtures/baseline` 上的自动真实模型测试在 `npm test` 的案例 4 里：配置了 `ERESPIN_API_KEY` / `ERESPIN_MODEL` 时会自动执行并写入 `out/model-run.json`；未配置时跳过。CI 与 `docs/evidence/test-run.log` 的测试运行未配置模型，案例 4 记为跳过。
+案例 4 默认仅用回放。主动设置 `ERESPIN_LIVE_TEST=1`、模型和凭据，并在非离线环境执行 `node tests/run-all.mjs 4` 时才会测试在线模型。`node tools/run-offline-tests.mjs` 强制关闭该选项并忽略 `.env`。`ERESPIN_OFFLINE=1` 只控制 EDA 层。纯离线换型请用 CLI 的 `--offline --plan-file`。
+
+同题评测的三个变量名为 `DEEPSEEK_API_KEY`、`QWEN_API_KEY`、`KIMI_API_KEY`。仅在本机进程环境内设置。套件使用在线模型，固定跳过 EDA。每次 CLI 子进程按所选配置注入单家凭据。共享报告前请移除本地绝对路径、厂商账户信息及非公开设计内容。
 
 ## 失败时的行为
 

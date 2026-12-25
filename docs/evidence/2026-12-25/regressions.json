@@ -1,0 +1,207 @@
+[
+  {
+    "id": "A",
+    "name": "VIN 高于目标档案上限仍提交",
+    "reproduced": false,
+    "evidence": {
+      "vin": 5.8,
+      "limit": 5.5,
+      "passed": false,
+      "headroom": "输入网络 5V8 为 5.8V，扣除输出 3.3V 与压差 0.12V 后余量 2.38V",
+      "exported": []
+    }
+  },
+  {
+    "id": "B",
+    "name": "BOM 通过但 PCB 独立 DeviceName 属性仍是旧料",
+    "reproduced": false,
+    "evidence": {
+      "bom": true,
+      "oldAttrLines": []
+    }
+  },
+  {
+    "id": "C",
+    "name": "已有输出目录被保护，原报告却被失败重试覆盖",
+    "reproduced": false,
+    "evidence": {
+      "retryExit": 1,
+      "stage": "preflight",
+      "changedJSON": false,
+      "changedMarkdown": false,
+      "reportPassed": true
+    }
+  },
+  {
+    "id": "D",
+    "name": "无法解析的 VOUT 网名被判定为电压一致",
+    "reproduced": false,
+    "evidence": {
+      "designator": "U2",
+      "kind": "output-voltage",
+      "passed": null,
+      "detail": "U2: 未能解析 VOUT 网络 VOUT_A，未校验板载电压与 3.3V 是否一致",
+      "net": "VOUT_A",
+      "railV": null,
+      "toV": 3.3,
+      "path": "pcb/Board1.epcb2"
+    }
+  },
+  {
+    "id": "E",
+    "name": "模拟没有 EDA CLI 时，快速开始中的 apply 失败",
+    "reproduced": false,
+    "evidence": {
+      "exit": 0,
+      "stage": "apply",
+      "reason": []
+    }
+  },
+  {
+    "id": "F",
+    "name": "开启调试后，结构化错误输出不再是单个 JSON",
+    "reproduced": false,
+    "evidence": {
+      "exit": 1,
+      "parseable": true
+    }
+  },
+  {
+    "id": "G",
+    "name": "毫法换算到微法不正确",
+    "reproduced": false,
+    "evidence": {
+      "input": "1mF",
+      "actualUf": 1000,
+      "expectedUf": 1000
+    }
+  },
+  {
+    "id": "H",
+    "name": "锁定测试接受无关的档案拒绝原因",
+    "reproduced": false,
+    "evidence": {
+      "id": "locked",
+      "stage": "adjudicate",
+      "reason": [
+        "目标器件 AI9000_SUPER_MCU 不在离线器件档案中",
+        "U1 要求 STM32F103C8T6，计划却指定 AI9000_SUPER_MCU"
+      ],
+      "countedAsPass": false
+    }
+  },
+  {
+    "id": "I",
+    "name": "本机模拟模型提出了另一个合法位号，改版仍通过",
+    "reproduced": false,
+    "evidence": {
+      "request": "仅把 U2 的 ME6211C33M5G 换成 LP5907MFX-3.3/NOPB，保持 U1 不变",
+      "actual": [
+        [
+          "U1",
+          "STM32F103C8T6"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "J",
+    "name": "离线测试案例 4 仍调用已配置的模型端点",
+    "reproduced": false,
+    "evidence": {
+      "loopbackRequests": 0,
+      "exit": 0
+    }
+  },
+  {
+    "id": "K",
+    "name": "模拟 fix-drc 留下 changed 状态，未做最终检查仍显示 eda-checked",
+    "reproduced": false,
+    "evidence": {
+      "status": "failed",
+      "needsFinalChecks": true,
+      "finalChecks": false
+    }
+  },
+  {
+    "id": "L",
+    "name": "MusicPlayer 的 3V3 对地电容遗漏了 DEVICE 标称容值",
+    "reproduced": false,
+    "evidence": {
+      "toolUf": 40.6,
+      "nominalUf": 40.6,
+      "capacitors": [
+        {
+          "ref": "C7",
+          "instance": null,
+          "device": "10uF",
+          "metaLine": 2779,
+          "uf": 10
+        },
+        {
+          "ref": "C8",
+          "instance": null,
+          "device": "100nF",
+          "metaLine": 2755,
+          "uf": 0.1
+        },
+        {
+          "ref": "C9",
+          "instance": null,
+          "device": "10uF",
+          "metaLine": 2779,
+          "uf": 10
+        },
+        {
+          "ref": "C10",
+          "instance": null,
+          "device": "100nF",
+          "metaLine": 2755,
+          "uf": 0.1
+        },
+        {
+          "ref": "C12",
+          "instance": null,
+          "device": "100nF",
+          "metaLine": 2755,
+          "uf": 0.1
+        },
+        {
+          "ref": "C14",
+          "instance": null,
+          "device": "100nF",
+          "metaLine": 2755,
+          "uf": 0.1
+        },
+        {
+          "ref": "C15",
+          "instance": null,
+          "device": "10uF",
+          "metaLine": 2779,
+          "uf": 10
+        },
+        {
+          "ref": "C16",
+          "instance": null,
+          "device": "100nF",
+          "metaLine": 2755,
+          "uf": 0.1
+        },
+        {
+          "ref": "C17",
+          "instance": null,
+          "device": "10uF",
+          "metaLine": 2779,
+          "uf": 10
+        },
+        {
+          "ref": "C18",
+          "instance": null,
+          "device": "100nF",
+          "metaLine": 2755,
+          "uf": 0.1
+        }
+      ]
+    }
+  }
+]

@@ -13,8 +13,12 @@ ReSpin 对嘉立创EDA专业版 `.eprj3` 工程做记录级改版：按自然语
 
 ## 模型能决定什么
 
+用户原文中的换型动作、位号、保护项和目标型号会独立于模型输出解析。若没有唯一目标，模型方案只适合先 `--dry-run`。核对后用 `--allow U1=STM32F103C8T6,U2=LP5907MFX-3.3/NOPB` 指定允许的目标。只给 `--allow U1` 会授权该位号在兼容档案内选择。`--lock U2` 是单独的写入保护。手工提供的计划本身可授权换型，明确保护项和原文中的换型目标仍须一致。
+
+5 个 LQFP-48 档案各列 12 个关键信号。报告 `adjudication.signalChecks[].coverage` 逐板列出相连焊盘、已核对数与缺项。网络名推断的电压只作标称判断。已知 VIN 越界或压差不足时拒绝，未知值记为 `null`。对地电容按同板同网识别，先取实例值，再取关联 DEVICE 文档。缺值时分别报告已知下界和未识别位号。
+
 - 输出一份 `ChangePlan` JSON：换哪个位号（必须存在于工程中）、从什么型号（必须与工程现状一致）、换成什么型号（必须在 `profiles/devices.json` 中，且替代关系已登记在 `compatibleSubstitutions`）、理由。一次改版可以包含多颗器件。
-- 当前档案有 12 颗器件、12 条已验证替代关系。`ME6211C33M5G` 可选 LP5907MFX-3.3/NOPB、AP2112K-3.3TRG1、TLV70233DBVR、MIC5504-3.3YM5-TR（订货后缀别名 `ME6211C33M5G-N` 归一为档案型号）；`STM32F103C8T6` 可选 GD32F103C8T6 / CKS32F103C8T6 / APM32F103C8T6（LQFP-48 pin-to-pin）；`CH32V203C8T6` 可选 STM32F103C8T6 等；`RT9080-33GJ5`（TSOT-23-5，`altPackages: ["SOT-23-5"]`）→ `ME6211C33M5G`。料号、引脚与标称电气值来源记在档案的 `sources`。
+- 当前档案有 13 颗器件、13 条登记替代关系。`ME6211C33M5G` 可选 LP5907MFX-3.3/NOPB、AP2112K-3.3TRG1、TLV70233DBVR、MIC5504-3.3YM5-TR、TLV75533PDBVR（订货后缀别名 `ME6211C33M5G-N` 归一为档案型号）；`STM32F103C8T6` 可选 GD32F103C8T6 / CKS32F103C8T6 / APM32F103C8T6（LQFP-48 pin-to-pin）；`CH32V203C8T6` 可选 STM32F103C8T6 等；`RT9080-33GJ5`（TSOT-23-5，`altPackages: ["SOT-23-5"]`）→ `ME6211C33M5G`。料号、引脚与标称电气值来源记在档案的 `sources`。
 - 型号不在档案、替代关系未登记、封装不同、信号缺失、器件类别不同、供电/输出电压不符、要求整板重生成，任一情况整单拒绝，零写入。
 - 不接模型也能跑：`--plan-file` 直接传入一份 `ChangePlan`，后面的流程完全相同。
 
@@ -51,6 +55,10 @@ ReSpin 对嘉立创EDA专业版 `.eprj3` 工程做记录级改版：按自然语
 - 不解析 `.eprj3` 索引文件，只按目录扫描读取 `.esch2` / `.epcb2` / `.epan2` 记录流。
 
 ## 在真实工程上的结果
+
+2026-12-25 的[复验报告](evidence/2026-12-25/music-report.json)中，MusicPlayer 的 3V3 对地电容为 4 × 10 µF 加 6 × 100 nF，共 40.6 µF。旧版将缺失的实例值当成零，导致历史报告出现 0 µF。以下表格保留当时的工具输出和耗时，不能用于推断当前容值。
+
+### 早期测试存档
 
 本轮真实工程全部取自开源仓库（嘉立创开源广场/公开 GitHub）。工程文件不重复收录，复现时按下列仓库与 commit 克隆后把工程目录作为 `<project>`。
 
@@ -91,14 +99,12 @@ npm test                     # 运行 12 个测试案例
 默认 `passed` 表示当前请求范围通过。报告的 `completion` 分别列出库重绑、格式检查和 ERC/DRC 状态。需要完整 EDA 增量检查时使用以下命令，并选择尚不存在的输出目录。
 
 ```bash
-node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" \
-  --plan-file fixtures/scenarios/plan-mcu-swap.json --out out/checked-run \
-  --report out/checked-run.json --editor-check --rebind-library --require-eda-checks
+node tools/reproduce-music.mjs
 ```
 
-严格模式在检查缺失时返回非零退出码，已经生成的输出会保留供排查。库重绑需要编辑器可识别的真实工程索引，合成夹具可能无法在编辑器中完成重绑。可用真实工程按相同命令替换输入路径和计划。即使 `edaChecksComplete=true`，仍需人工复核电气与实板表现。
+[真实工程复现](reproduction.md#真实工程)使用固定版本和可识别的工程索引。合成夹具用于离线回归。严格模式在检查缺失时返回非零退出码，已生成的诊断输出可保留。即使 `edaChecksComplete=true`，仍需人工复核电气与实板表现。
 
-已有输出目录默认拒绝覆盖。确需替换时加 `--replace-output`，原目录保留为时间戳备份，路径见 `transaction.backupDir`。`--dry-run` 不提交工程，显式指定的报告仍会写入。
+已有输出目录和同名报告默认保留。加 `--replace-output` 后，原目录和同名报告各自备份，路径见 `transaction.backupDir`、`reportBackups`。`--dry-run` 不提交工程，若明确指定新报告路径仍会生成报告。`--offline` 限定为预置计划或回放，跳过 EDA 和在线调用。普通元数据模式遇到客户端程序不存在时明确标注跳过。已安装的校验程序报错仍按失败处理。
 
 ## 用法
 
@@ -120,8 +126,8 @@ node src/cli.mjs apply fixtures/baseline "把主控 U1 换成 STM32F103C8T6" \
 
 # 真实工程全流程：编辑器 DRC + 器件库重绑
 node src/cli.mjs apply ../MusicPlayer "把 LDO U4 换成 LP5907MFX-3.3/NOPB" \
-  --plan-file out/plan-music-u4.json \
-  --out out/music-u4 --report out/music-u4-report.json --editor-check --rebind-library
+  --plan-file docs/evidence/review-music-live/plan.json \
+  --out out/music-u4 --report out/music-u4-report.json --editor-check --rebind-library --require-eda-checks
 
 # 可选提交后阶段：换封装试切（需 --editor-check）、修复存量尝试、自动布线
 node src/cli.mjs apply <project> "<诉求>" --plan-file <plan.json> \
@@ -137,16 +143,16 @@ node src/cli.mjs export ../MusicPlayer --out out/export-music
 
 `export` 读取工程记录与离线档案，写出 `material-list.{json,md}`（按位号合并字段、档案登记/可替代关系、手册/立创商城链接、缺失字段）与 `power-tree.{json,md}`（电源/地网、稳压器 VIN→VOUT、主控 VDD/NRST/BOOT0/晶振网络、各轨电容与标称值对照警告）；供电/输入范围核对同时覆盖 MCU 的 `supplyMinV/supplyMaxV` 与 LDO 的 `inputMinV/inputMaxV`，GND 标为地（0 V）且不计入网名电压未知计数，同一电容多焊盘同网只计一次容值，Markdown 表格转义 `|`；工程记录里没有的负载电流、上电时序、固件时钟树与实测数据只在文档中列为待人工提供项，不编造。相同输入重复导出字节一致。
 
-`--editor-check` 每次会打开工程副本，逐页串行执行两遍 DRC 并合并去重（基线一次、改版后一次；开启重绑时再多一次；每个提交后阶段若启用也各自前后各一次）。编辑器会话冷启动偶发整场返回空或调用超时：整套结果为空时会换新的编辑器会话确认（最多 3 个会话），调用失败/超时最多换 2 个会话，仍失败则判复验失败。典型完整流程约 2.2–4 分钟。`--editor-check` 在离线或找不到可用 EDA CLI 时记为 SKIPPED；CLI 存在但打开失败、超时或异常一律判复验失败（基线阶段同样判失败，不再伪装成 SKIPPED 放行）。`--rebind-library` 需要本机能打开编辑器并检索到目标料号；未安装 `lceda-pro` 或设置 `ERESPIN_OFFLINE=1` 时重绑失败并保留记录级元数据改版，整体 `passed=false`。
+`--editor-check` 每次会打开工程副本，逐页串行执行两遍 DRC 并合并去重（基线一次、改版后一次；开启重绑时再多一次；每个提交后阶段若启用也各自前后各一次）。编辑器会话冷启动偶发整场返回空或调用超时：整套结果为空时会换新的编辑器会话确认（最多 3 个会话），调用失败/超时最多换 2 个会话，仍失败则判复验失败。典型完整流程约 2.2–4 分钟。显式要求编辑器检查时缺少客户端无法完成 EDA 验收；CLI 存在但打开失败、超时或异常一律判复验失败（基线阶段同样判失败，不再伪装成 SKIPPED 放行）。`--rebind-library` 需要本机能打开编辑器并检索到目标料号；未安装 `lceda-pro` 或设置 `ERESPIN_OFFLINE=1` 时重绑失败并保留记录级元数据改版，整体 `passed=false`。
 
 ## 测试案例
 
 | 案例 | 命令 | 内容 |
 | --- | --- | --- |
 | 1 | `node src/cli.mjs case 1` | 解析 97 条记录 / 6 个器件 / 15 个网络；官方校验；含 `regenerateProject` 的计划被拒；行尾、空行、重复位号、`--report` 越界、`--dry-run`、回滚等回归断言；布尔开关 `--editor-check false`/`--dry-run false` 解析与 `--report X.md` 派生 X.json；`--out`/`--plan-file`/`--autoroute-max-ms` 缺值明确报错，帮助列出案例 1–12 |
-| 2 | `node src/cli.mjs case 2` | 换主控 U1 → STM32F103C8T6：8 行授权改动，`Name` 公式保留，原理图/PCB/BOM 联动，网表与几何不变，原工程 SHA-256 不变，输出 `out/case02-ECO.md` |
+| 2 | `node src/cli.mjs case 2` | 换主控 U1 → STM32F103C8T6：9 行授权改动，`Name` 公式保留，原理图/PCB/BOM 联动，网表与几何不变，原工程 SHA-256 不变，输出 `out/case02-ECO.md` |
 | 3 | `node src/cli.mjs case 3` | 虚构型号在裁决层被拒；改动被锁定位号时复验失败并回滚 |
-| 4 | `node src/cli.mjs case 4` | 录制回放走通模型提议路径（报告标注 `simulated`）；GD32F103C8T6 为 pin-to-pin，0 处重映射；合成档案 `DEMO_REMAP_MCU` 验证 2 处 `PAD_NET` 重映射（#2 引脚重映射路径）；目标型号写成档案别名时按 aliases 归一为规范主键；配置真实 API 后自动执行真实调用并写入 `out/model-run.json` |
+| 4 | `node src/cli.mjs case 4` | 录制回放走通模型提议路径（报告标注 `simulated`）；GD32F103C8T6 为 pin-to-pin，0 处重映射；合成档案 `DEMO_REMAP_MCU` 验证 2 处 `PAD_NET` 重映射（#2 引脚重映射路径）；目标型号写成档案别名时按 aliases 归一为规范主键；额外显式设置 `ERESPIN_LIVE_TEST=1` 并配置 API 后在非离线模式执行真实调用，写入 `out/model-run.json` |
 | 5 | `node src/cli.mjs case 5` | 电气约束：CKS32F103C8T6 换型（3.3V 供电在 2.0–3.6V 内）；LP5907 换 LDO（输出 3.3V 一致，0.5A→0.25A 降额警告；逐项核对输入范围、压差与 VIN 余量、静态电流、PSRR、输出噪声、温度范围、EN/下拉/输出放电、输出电容，缺项如实记未校验）；容值解析（nF/uF/µF/pF/EIA）与 VOUT 网络 PCB 电容统计；U1+U2 同时换型；合成 1.8V 器件、1.8V LDO 分别被供电/输出电压约束拒绝；同计划 LDO 换 1.8V 时联合电源轨拒绝 3.3V MCU |
 | 6 | `node src/cli.mjs case 6` | 离线：同一行拼接两条记录可解析且未改动时逐字节还原；按行定位修改拒绝拼接行、其余行不变；末尾记录漏 `\|`（CRLF）可解析并逐字节还原；无 Designator 的 COMPONENT 不计入器件；只存 `Device` UUID 时按嵌入 `DEVICE` 文档标题还原型号；合成最小工程验证 pin 兼容包与重绑写入（旧属性整条删除、PCB 板载封装 META 跟随、SYMBOL/FOOTPRINT/DEVICE 写入两端）与语义复验；BOM 多块 PCB 逐块核对与 `pendingRebind`；编辑器 DRC 报告语义（超时判失败、离线 SKIPPED、新增警告不阻断、新增错误阻断、`baselineTouched`/`resolved`、`pendingNetlistSync`、`unopenedPages`、基线调用失败判失败）；同一文件多器件重绑互不覆盖；带焊盘重映射换型的重绑复验；collectEditorDrc 分类（无 CLI→SKIPPED，CLI 打开失败→ran:false） |
 | 7 | `node src/cli.mjs case 7` | 本机 `node:http` mock 验证 OpenAI 兼容协议（`/chat/completions`、Bearer 头、temperature、响应/usage 解析、HTTP 400 错误透出）；未支持的 provider 直接报错且不发请求（仅保留 OpenAI 兼容协议）；器件档案：订货后缀别名归一（`ME6211C33M5G-N`）、TSOT-23-5/SOT-23-5 显式共焊盘兼容（`altPackages`）、RT9080-33GJ5 → ME6211C33M5G 引脚映射，封装不同仍拒绝 |
@@ -160,7 +166,7 @@ node src/cli.mjs export ../MusicPlayer --out out/export-music
 
 ## 模型接入
 
-配置、回放与失败处理见 [模型接入指南](model-compat.md)，实测汇总见 [三模型结果](model-results-2026-12-24.json)。
+配置、回放与失败处理见 [模型接入指南](model-compat.md)，实测汇总见 [三模型结果](model-results-2026-12-25.json)。
 
 ## 目录结构
 

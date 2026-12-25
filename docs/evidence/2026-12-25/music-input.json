@@ -1,0 +1,9 @@
+{
+  "source": "https://github.com/iyangming/esp32-music-player.git",
+  "commit": "dedf86c9390adb3f396346bea97fa5c5d0d9a530",
+  "project": "source/MusicPlayer",
+  "verifiedFiles": 11,
+  "input": "local-copy",
+  "plan": "docs/evidence/review-music-live/plan.json",
+  "mode": "full"
+}

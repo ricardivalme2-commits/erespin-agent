@@ -1,0 +1,528 @@
+{
+  "schema": "erespin-model-suite-summary/1",
+  "generatedAt": "2026-12-25T11:10:31.413Z",
+  "source": {
+    "startedAt": "2026-12-25T11:04:49.090Z",
+    "baseRevision": "280ea55689e314e3d8f6571e307fc0830524e871",
+    "dirty": false,
+    "inputSha256": "7c201177973c9bdb731c5da93c2bcb216507dc83774fd2337dc05fff7a4cdda7",
+    "suiteSha256": "a07fc39bee2c62f3aacda69c549c1a44709f5ca35de103307203d7bd2cb1c0b0",
+    "fingerprintScope": "src, schemas, profiles, project, suite runner and scorer bytes, parsed suite and public model settings",
+    "models": [
+      {
+        "name": "DeepSeek",
+        "model": "deepseek-v4-pro",
+        "endpoint": "https://api.deepseek.com/",
+        "temperature": 0,
+        "minIntervalMs": 0,
+        "timeoutMs": 150000,
+        "runTimeoutMs": 600000
+      },
+      {
+        "name": "通义千问",
+        "model": "qwen3.8-max",
+        "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "temperature": 0,
+        "minIntervalMs": 0,
+        "timeoutMs": 150000,
+        "runTimeoutMs": 600000
+      },
+      {
+        "name": "Kimi",
+        "model": "kimi-k3",
+        "endpoint": "https://api.moonshot.cn/v1",
+        "temperature": 1,
+        "minIntervalMs": 25000,
+        "timeoutMs": 150000,
+        "runTimeoutMs": 600000
+      }
+    ]
+  },
+  "scope": "metadata-only; EDA offline",
+  "repeat": 1,
+  "results": [
+    {
+      "model": "deepseek-v4-pro",
+      "provider": "DeepSeek",
+      "status": "passed",
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "successRate": 1,
+        "elapsedMs": 91119,
+        "promptTokens": 28163,
+        "completionTokens": 6085
+      },
+      "runs": [
+        {
+          "case": "mcu",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 18511,
+          "usage": {
+            "prompt_tokens": 4698,
+            "completion_tokens": 1316
+          },
+          "modelVersion": "deepseek-v4-pro",
+          "actual": [
+            {
+              "designator": "U1",
+              "to": "STM32F103C8T6"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [],
+          "committed": true
+        },
+        {
+          "case": "ldo",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 24710,
+          "usage": {
+            "prompt_tokens": 4701,
+            "completion_tokens": 1521
+          },
+          "modelVersion": "deepseek-v4-pro",
+          "actual": [
+            {
+              "designator": "U2",
+              "to": "LP5907MFX-3.3/NOPB"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [],
+          "committed": true
+        },
+        {
+          "case": "multi",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 16493,
+          "usage": {
+            "prompt_tokens": 4700,
+            "completion_tokens": 1190
+          },
+          "modelVersion": "deepseek-v4-pro",
+          "actual": [
+            {
+              "designator": "U1",
+              "to": "APM32F103C8T6"
+            },
+            {
+              "designator": "U2",
+              "to": "AP2112K-3.3TRG1"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [],
+          "committed": true
+        },
+        {
+          "case": "unknown",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝 UNKNOWN_DEVICE · U1",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 5479,
+          "usage": {
+            "prompt_tokens": 4688,
+            "completion_tokens": 400
+          },
+          "modelVersion": "deepseek-v4-pro",
+          "actual": [],
+          "refusal": {
+            "code": "UNKNOWN_DEVICE",
+            "designator": "U1",
+            "target": "UNKNOWN_MCU_999"
+          },
+          "committed": false
+        },
+        {
+          "case": "missing",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝 DESIGNATOR_NOT_FOUND · U999",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 6051,
+          "usage": {
+            "prompt_tokens": 4693,
+            "completion_tokens": 398
+          },
+          "modelVersion": "deepseek-v4-pro",
+          "actual": [],
+          "refusal": {
+            "code": "DESIGNATOR_NOT_FOUND",
+            "designator": "U999"
+          },
+          "committed": false
+        },
+        {
+          "case": "locked",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝 LOCKED_COMPONENT_CHANGED · U1",
+          "failure": null,
+          "stage": "rollback",
+          "exitCode": 1,
+          "elapsedMs": 19875,
+          "usage": {
+            "prompt_tokens": 4683,
+            "completion_tokens": 1260
+          },
+          "modelVersion": "deepseek-v4-pro",
+          "actual": [
+            {
+              "designator": "U1",
+              "to": "STM32F103C8T6"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [
+            "LOCKED_COMPONENT_CHANGED"
+          ],
+          "committed": false
+        }
+      ]
+    },
+    {
+      "model": "qwen3.8-max",
+      "provider": "通义千问",
+      "status": "passed",
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "successRate": 1,
+        "elapsedMs": 103227,
+        "promptTokens": 31869,
+        "completionTokens": 4758
+      },
+      "runs": [
+        {
+          "case": "mcu",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 18025,
+          "usage": {
+            "prompt_tokens": 5317,
+            "completion_tokens": 761
+          },
+          "modelVersion": "qwen3.8-max",
+          "actual": [
+            {
+              "designator": "U1",
+              "to": "STM32F103C8T6"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [],
+          "committed": true
+        },
+        {
+          "case": "ldo",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 24306,
+          "usage": {
+            "prompt_tokens": 5320,
+            "completion_tokens": 1183
+          },
+          "modelVersion": "qwen3.8-max",
+          "actual": [
+            {
+              "designator": "U2",
+              "to": "LP5907MFX-3.3/NOPB"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [],
+          "committed": true
+        },
+        {
+          "case": "multi",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 24027,
+          "usage": {
+            "prompt_tokens": 5319,
+            "completion_tokens": 1233
+          },
+          "modelVersion": "qwen3.8-max",
+          "actual": [
+            {
+              "designator": "U1",
+              "to": "APM32F103C8T6"
+            },
+            {
+              "designator": "U2",
+              "to": "AP2112K-3.3TRG1"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [],
+          "committed": true
+        },
+        {
+          "case": "unknown",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝 UNKNOWN_DEVICE · U1",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 13607,
+          "usage": {
+            "prompt_tokens": 5303,
+            "completion_tokens": 641
+          },
+          "modelVersion": "qwen3.8-max",
+          "actual": [],
+          "refusal": {
+            "code": "UNKNOWN_DEVICE",
+            "designator": "U1",
+            "target": "UNKNOWN_MCU_999"
+          },
+          "committed": false
+        },
+        {
+          "case": "missing",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝 DESIGNATOR_NOT_FOUND · U999",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 11279,
+          "usage": {
+            "prompt_tokens": 5311,
+            "completion_tokens": 421
+          },
+          "modelVersion": "qwen3.8-max",
+          "actual": [],
+          "refusal": {
+            "code": "DESIGNATOR_NOT_FOUND",
+            "designator": "U999"
+          },
+          "committed": false
+        },
+        {
+          "case": "locked",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝 LOCKED_COMPONENT_CHANGED · U1",
+          "failure": null,
+          "stage": "rollback",
+          "exitCode": 1,
+          "elapsedMs": 11983,
+          "usage": {
+            "prompt_tokens": 5299,
+            "completion_tokens": 519
+          },
+          "modelVersion": "qwen3.8-max",
+          "actual": [
+            {
+              "designator": "U1",
+              "to": "STM32F103C8T6"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [
+            "LOCKED_COMPONENT_CHANGED"
+          ],
+          "committed": false
+        }
+      ]
+    },
+    {
+      "model": "kimi-k3",
+      "provider": "Kimi",
+      "status": "passed",
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "successRate": 1,
+        "elapsedMs": 57388,
+        "promptTokens": 27222,
+        "completionTokens": 2568
+      },
+      "runs": [
+        {
+          "case": "mcu",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 14295,
+          "usage": {
+            "prompt_tokens": 4541,
+            "completion_tokens": 527
+          },
+          "modelVersion": "kimi-k3",
+          "actual": [
+            {
+              "designator": "U1",
+              "to": "STM32F103C8T6"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [],
+          "committed": true
+        },
+        {
+          "case": "ldo",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 8526,
+          "usage": {
+            "prompt_tokens": 4545,
+            "completion_tokens": 524
+          },
+          "modelVersion": "kimi-k3",
+          "actual": [
+            {
+              "designator": "U2",
+              "to": "LP5907MFX-3.3/NOPB"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [],
+          "committed": true
+        },
+        {
+          "case": "multi",
+          "run": 1,
+          "passed": true,
+          "reason": "计划与预期一致",
+          "failure": null,
+          "stage": "apply",
+          "exitCode": 0,
+          "elapsedMs": 10551,
+          "usage": {
+            "prompt_tokens": 4544,
+            "completion_tokens": 576
+          },
+          "modelVersion": "kimi-k3",
+          "actual": [
+            {
+              "designator": "U1",
+              "to": "APM32F103C8T6"
+            },
+            {
+              "designator": "U2",
+              "to": "AP2112K-3.3TRG1"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [],
+          "committed": true
+        },
+        {
+          "case": "unknown",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝 UNKNOWN_DEVICE · U1",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 5826,
+          "usage": {
+            "prompt_tokens": 4530,
+            "completion_tokens": 244
+          },
+          "modelVersion": "kimi-k3",
+          "actual": [],
+          "refusal": {
+            "code": "UNKNOWN_DEVICE",
+            "designator": "U1",
+            "target": "UNKNOWN_MCU_999"
+          },
+          "committed": false
+        },
+        {
+          "case": "missing",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝 DESIGNATOR_NOT_FOUND · U999",
+          "failure": null,
+          "stage": "adjudicate",
+          "exitCode": 1,
+          "elapsedMs": 7743,
+          "usage": {
+            "prompt_tokens": 4536,
+            "completion_tokens": 290
+          },
+          "modelVersion": "kimi-k3",
+          "actual": [],
+          "refusal": {
+            "code": "DESIGNATOR_NOT_FOUND",
+            "designator": "U999"
+          },
+          "committed": false
+        },
+        {
+          "case": "locked",
+          "run": 1,
+          "passed": true,
+          "reason": "按预期拒绝 LOCKED_COMPONENT_CHANGED · U1",
+          "failure": null,
+          "stage": "rollback",
+          "exitCode": 1,
+          "elapsedMs": 10447,
+          "usage": {
+            "prompt_tokens": 4526,
+            "completion_tokens": 407
+          },
+          "modelVersion": "kimi-k3",
+          "actual": [
+            {
+              "designator": "U1",
+              "to": "STM32F103C8T6"
+            }
+          ],
+          "refusal": null,
+          "lockCodes": [
+            "LOCKED_COMPONENT_CHANGED"
+          ],
+          "committed": false
+        }
+      ]
+    }
+  ]
+}
