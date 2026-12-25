@@ -59,6 +59,7 @@ export function formatValidate(filePath, options = {}) {
   if (!envelope.ok && envelope.error && ['SPAWN_FAILED', 'NO_JSON_ENVELOPE'].includes(envelope.error.code)) {
     return {
       ok: false, unavailable: true, envelopeOk: false, validatorOk: null,
+      missingClient: envelope.error.code === 'SPAWN_FAILED' && envelope.error.errorCode === 'ENOENT',
       reason: envelope.error.message, problems: [], errorCount: 0, warningCount: 0, infoCount: 0,
       command: `${cliExecutable()} ${args.join(' ')}`,
     };

@@ -9,6 +9,7 @@ let dotenvCache = null;
 
 /** 零依赖读取 .env；只作为环境变量的补充来源，不修改 process.env。 */
 function localEnv() {
+  if (process.env.ERESPIN_IGNORE_DOTENV === '1') return {};
   if (dotenvCache) return dotenvCache;
   dotenvCache = {};
   const file = join(PROJECT_ROOT, '.env');
@@ -61,13 +62,13 @@ async function postJSON(url, headers, body, timeoutMs) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
-      method: 'POST',
+      method: 'POST', redirect: 'error',
       headers: { 'content-type': 'application/json', ...headers },
       body: JSON.stringify(body),
       signal: controller.signal,
     });
     const text = await res.text();
-    if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 400)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.replace(/sk-[\w.-]+/gi, '[redacted]').slice(0, 400)}`);
     return JSON.parse(text);
   } finally {
     clearTimeout(timer);

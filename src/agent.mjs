@@ -1,3 +1,4 @@
+import { authorizePlan, requestScope } from './core/authorization.mjs';
 import { readFileSync } from 'node:fs';
 import { loadProject, writeProject } from './core/records.mjs';
 import { buildGraph, projectSummary } from './core/graph.mjs';
@@ -7,7 +8,7 @@ import { applyAdjudicated } from './core/eco.mjs';
 import { withTransaction } from './core/transaction.mjs';
 import { verifyProject, collectFormatBaseline } from './eda/verify.mjs';
 import { collectEditorDrc } from './eda/drc.mjs';
-import { checkFinalOutput } from './eda/final-checks.mjs';
+import { checkFinalOutput, retainedChanges } from './eda/final-checks.mjs';
 import { chat, describeModel } from './llm/client.mjs';
 import { validateChangePlan, extractJson } from './llm/schema.mjs';
 import { SYSTEM_PROMPT, buildUserPrompt, buildRepairPrompt } from './llm/prompt.mjs';
@@ -25,7 +26,7 @@ export async function runReSpin(options = {}) {
     dryRun = false,
     replaceOutput = false,
     requireEdaChecks = false,
-    lockedDesignators = [],
+    lockedDesignators = [], allowedChanges = [],
     profilesPath = null,
     editorCheck = process.env.ERESPIN_EDITOR_CHECK === '1',
     rebindLibrary = process.env.ERESPIN_REBIND_LIBRARY === '1',
@@ -38,7 +39,9 @@ export async function runReSpin(options = {}) {
   const profiles = loadProfiles(profilesPath ?? undefined);
   const baselineFiles = loadProject(projectDir);
   const beforeGraph = buildGraph(baselineFiles);
-  const locks = buildLocks(baselineFiles, beforeGraph, { lockedDesignators });
+  const scope = requestScope(request, beforeGraph, profiles, allowedChanges);
+  const protectedRefs = [...new Set([...lockedDesignators.map(d => d.toUpperCase()), ...scope.protectedRefs])];
+  const locks = buildLocks(baselineFiles, beforeGraph, { lockedDesignators: protectedRefs });
 
   let plan;
   let llmRecord = null;
@@ -121,7 +124,29 @@ export async function runReSpin(options = {}) {
   }
 
   const decision = adjudicate(plan, beforeGraph, profiles);
+  const authorizationErrors = authorizePlan(plan, scope, profiles, { planFile, dryRun });
+  if (authorizationErrors.length) {
+    decision.accepted = false;
+    decision.reasons.push(...authorizationErrors);
+    decision.refusal = { code: 'SCOPE_MISMATCH' };
+  }
   if (!decision.accepted) {
+    // 对空计划也要根据工程和原始诉求验证具体拒绝原因，不能把任意拒绝算作命中。
+    if (!plan.replacements.length) {
+      const evidence = JSON.stringify([plan.intent, plan.risks, plan.summary]).toUpperCase();
+      if (scope.missing.size === 1 && evidence.includes([...scope.missing][0])) {
+        decision.refusal = { code:'DESIGNATOR_NOT_FOUND', designator:[...scope.missing][0] };
+      } else if (scope.unknown.size === 1 && scope.targets.size === 1 && evidence.includes([...scope.unknown][0])) {
+        const [designator, target] = [...scope.targets][0];
+        if (target && scope.unknown.has(target) && evidence.includes(designator))
+          decision.refusal = { code:'UNKNOWN_DEVICE', designator, target };
+      }
+      if (decision.refusal) decision.reasons.push(`${decision.refusal.code} · ${decision.refusal.designator} ${decision.refusal.target ?? ''}`);
+    } else if (!decision.refusal && plan.replacements.length === 1) {
+      const r = plan.replacements[0];
+      if (scope.unknown.has(r.to.toUpperCase()) && scope.targets.get(r.designator) === r.to.toUpperCase())
+        decision.refusal = { code:'UNKNOWN_DEVICE', designator:r.designator, target:r.to };
+    }
     const report = buildEcoReport({
       request, plan, adjudication: decision, changeLog: [], verification: null,
       llmRecord, beforeGraph, afterGraph: null, startedAt, finishedAt: new Date().toISOString(), outputDir: null,
@@ -133,7 +158,11 @@ export async function runReSpin(options = {}) {
   }
 
   // 官方格式校验基线：改版前先取一次，复验时只把新出现的 error 当失败（真实工程旧版本文件有存量 schema 告警）。
-  const cliBaseline = collectFormatBaseline(projectDir, baselineFiles);
+  const cliBaseline = collectFormatBaseline(projectDir, baselineFiles, {
+    allowMissing: !editorCheck && !requireEdaChecks && !rebindLibrary && !autoroute && !fixDrc && !swapFootprint,
+  });
+  if ([...cliBaseline.values()].some(b => b.allowMissing))
+    decision.warnings.push('找不到 EDA CLI，已跳过官方格式检查，只执行元数据检查。请安装嘉立创 EDA 专业版或配置 LCEDA_CLI。');
 
 
   // 可选的编辑器 ERC/DRC 增量检查：基线在改版前测一次，改版后在事务副本上测一次并比对。
@@ -218,6 +247,7 @@ export async function runReSpin(options = {}) {
   // 可选的提交后阶段（默认不启用）：换封装尝试 → 修复存量 DRC 尝试 → 编辑器原生自动布线。
   // 每个阶段都在输出工程上单独做试验证，失败/出现新增阻断违规时恢复该阶段快照，不影响已验证的记录级改版与重绑结果；
   // 但请求了阶段且未通过时，整体 passed 记为 false 并给出原因。
+  const previousGraph = afterGraph;
   const postStages = [];
   const postRequested = Boolean(autoroute) || Boolean(swapFootprint) || Boolean(fixDrc);
   if (postRequested) {
@@ -251,8 +281,8 @@ export async function runReSpin(options = {}) {
     }
   }
   const postFailed = postStages.some((s) => s.passed === false);
-  if (tx.committed && verification && postStages.some((s) => ['applied', 'completed'].includes(s.status))) {
-    verification.finalChecks = checkFinalOutput({ root: tx.outputDir, cliBaseline, editorDrcBaseline,
+  if (tx.committed && verification && retainedChanges(postStages)) {
+    verification.finalChecks = checkFinalOutput({ previousGraph, lockedDesignators: protectedRefs, root: tx.outputDir, cliBaseline, editorDrcBaseline,
       editorCheck, replacements: decision.adjudicated.replacements });
     if (!verification.finalChecks.passed) verification.passed = false;
   }

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { writeReportFiles } from './core/report-files.mjs';
+import { writeFileSync, mkdirSync, readFileSync, existsSync, lstatSync } from 'node:fs';
 import { resolve, dirname, join, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runReSpin } from './agent.mjs';
@@ -115,6 +116,15 @@ async function main() {
   }
   if (cmd === 'apply') {
     const f = flags(argv.slice(1));
+    if (boolFlag(f.offline)) {
+      process.env.ERESPIN_OFFLINE = '1';
+      process.env.ERESPIN_IGNORE_DOTENV = '1';
+      process.env.ERESPIN_PROVIDER = 'replay';
+      if (!f['plan-file'] && !process.env.ERESPIN_REPLAY_FILE)
+        throw new Error('--offline 需要 --plan-file 或 ERESPIN_REPLAY_FILE，不会请求在线模型');
+    }
+    const allowed = valueFlag(f,'allow');
+    if (allowed === null) throw new Error('--allow 需要指定位号或 位号=目标型号');
     const projectDir = resolve(f._[0] || 'fixtures/baseline');
     const request = f._[1] || '把主控换成国产替代型号';
     const outFlag = valueFlag(f, 'out');
@@ -151,6 +161,17 @@ async function main() {
         }
       }
     }
+    const replace = Boolean(boolFlag(f['replace-output']));
+    if (reportPaths) {
+      const conflict = Object.values(reportPaths).find(p => existsSync(p) && (!replace || !lstatSync(p).isFile()));
+      if (conflict) {
+        const message = `报告路径已存在，未执行改版，原报告保留 ${conflict}`;
+        printJson({ passed:false, stage:'preflight', reasons:[message], transaction:{committed:false},
+          diagnostics:[{ code:'REPORT_EXISTS',stage:'preflight',message,action:'换用新报告名或显式 --replace-output 备份后替换。'}] });
+        process.exitCode = 1;
+        return;
+      }
+    }
     let planFile = null;
     const planFlag = valueFlag(f, 'plan-file');
     if (planFlag === null) {
@@ -180,9 +201,10 @@ async function main() {
       request,
       outDir,
       planFile,
+      allowedChanges: allowed?.split(',') ?? [],
       lockedDesignators: lockFlag?.split(',').map((s) => s.trim()).filter(Boolean) ?? [],
       dryRun: Boolean(boolFlag(f['dry-run'])),
-      replaceOutput: Boolean(boolFlag(f['replace-output'])),
+      replaceOutput: replace,
       requireEdaChecks: Boolean(boolFlag(f['require-eda-checks'])),
       editorCheck: boolFlag(f['editor-check']),
       rebindLibrary: boolFlag(f['rebind-library']),
@@ -191,17 +213,17 @@ async function main() {
       fixDrc: Boolean(boolFlag(f['fix-drc'])),
       autorouteMaxMs,
     });
-    if (reportPaths) {
-      mkdirSync(dirname(reportPaths.jsonPath), { recursive: true });
-      mkdirSync(dirname(reportPaths.mdPath), { recursive: true });
-      writeFileSync(reportPaths.jsonPath, JSON.stringify(result.report, null, 2), 'utf8');
-      writeFileSync(reportPaths.mdPath, result.markdown, 'utf8');
-    }
+    const preserveReports = reportPaths && !result.transaction?.committed && Object.values(reportPaths).some(existsSync);
+    const reportBackups = reportPaths && !preserveReports
+      ? writeReportFiles(reportPaths, result.report, result.markdown, replace) : [];
     printJson({
       passed: result.passed,
+      reportBackups,
+      previousReportsPreserved: Boolean(preserveReports),
       stage: result.stage,
       scope: result.report?.scope ?? null,
       completion: result.report?.completion ?? null,
+      proposedPlan: result.stage === 'dry-run' || result.stage === 'adjudicate' ? result.report.plan : undefined,
       libraryRebindRequired: result.report?.libraryRebindRequired ?? null,
       transaction: result.transaction ?? null,
       reasons: result.reasons,
@@ -291,6 +313,8 @@ function printUsage() {
       --out <目录>         输出目录（默认 out/export；拒绝写入输入工程目录内）
   node src/cli.mjs apply <工程目录> "<改版诉求>" [选项]
       --plan-file <json>   使用给定的 ChangePlan（无需模型 API，用于可复现验证）
+      --allow <U1=型号,U2=型号> 明确允许的目标，省略型号表示授权该位号的档案内选择
+      --offline            禁用在线模型与 EDA，使用 --plan-file 或回放文件
       --lock <U1,U2>       锁定指定器件位号
       --out <目录>         改版后工程输出目录
       --replace-output     允许替换已有输出；原目录保留为时间戳备份
@@ -310,8 +334,9 @@ function printUsage() {
 
 main().catch((err) => {
   const diagnostic = exceptionDiagnostic(err);
+  if (argv.includes('--json-errors') && process.env.ERESPIN_DEBUG === '1') diagnostic.stack = err.stack;
   process.stderr.write(argv.includes('--json-errors') ? `${JSON.stringify(diagnostic)}\n` :
     `${diagnostic.code} [${diagnostic.stage}] ${diagnostic.message}\n处理建议：${diagnostic.action}\n`);
-  if (process.env.ERESPIN_DEBUG === '1') process.stderr.write(`${err.stack}\n`);
+  if (!argv.includes('--json-errors') && process.env.ERESPIN_DEBUG === '1') process.stderr.write(`${err.stack}\n`);
   process.exitCode = 1;
 });

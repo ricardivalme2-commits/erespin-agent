@@ -8,6 +8,9 @@ const advice = {
 
 export function resultDiagnostics(result) {
   const items = [];
+  if (result.report?.verification?.cliValidation?.some(v=>v.unavailable && !v.skipped))
+    items.push({code:'EDA_CLI_UNAVAILABLE',stage:'verification',message:'无法运行嘉立创 EDA 格式检查',
+      action:'安装并检查 lceda-pro，或用 --offline --plan-file 仅执行离线预览和元数据换型。'});
   if (!result.passed) {
     const [code, action] = advice[result.stage] ?? ['OPERATION_FAILED', '检查输入路径与运行参数。'];
     const reasons = [...(result.reasons ?? [])];

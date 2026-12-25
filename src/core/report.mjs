@@ -1,3 +1,4 @@
+import { retainedChanges } from '../eda/final-checks.mjs';
 import { semanticDiff } from './graph.mjs';
 
 export function buildEcoReport(context) {
@@ -13,12 +14,12 @@ export function buildEcoReport(context) {
     return rest;
   };
   const rebindApplied = libraryRebind?.status === 'applied';
-  const scopePassed = Boolean(verification?.passed) && !(postStages ?? []).some((s) => s.passed === false);
+  const scopePassed = Boolean(verification?.passed) && (!retainedChanges(postStages) || verification?.finalChecks?.passed === true) && !(postStages ?? []).some((s) => s.passed === false);
   const formats = verification?.finalChecks?.formats ?? (rebindApplied ? libraryRebind?.verification?.cliValidation : verification?.cliValidation);
   const drc = verification?.finalChecks?.editorDrc ?? (rebindApplied ? libraryRebind?.verification?.editorDrc : verification?.editorDrc);
   const formatComplete = Boolean(formats?.length && formats.every((x) => x.ok && !x.skipped));
   const drcComplete = Boolean(drc?.ran && drc.passed === true && !drc.pendingNetlistSync?.length && !drc.unopenedPages?.length && !drc.baselineUnopenedPages?.length);
-  const needsFinalChecks = (postStages ?? []).some((s) => ['applied', 'completed'].includes(s.status)) && !verification?.finalChecks?.complete;
+  const needsFinalChecks = retainedChanges(postStages) && !verification?.finalChecks?.complete;
   const edaChecksComplete = Boolean(!dryRun && !needsFinalChecks && scopePassed && rebindApplied && !verification?.residualReferenceCheck?.items?.length && formatComplete && drcComplete);
   const completion = {
     status: !scopePassed ? 'failed' : dryRun ? 'preview' : edaChecksComplete ? 'eda-checked' : rebindApplied ? 'library-rebound' : 'metadata-only',
@@ -35,7 +36,7 @@ export function buildEcoReport(context) {
     outputDir: outputDir ?? null,
     llm: llmRecord ?? null,
     plan,
-    adjudication: adjudication ? { accepted: adjudication.accepted, reasons: adjudication.reasons ?? [], warnings: adjudication.warnings ?? [], signalChecks: adjudication.signalChecks ?? [], electricalChecks: adjudication.electricalChecks ?? [] } : null,
+    adjudication: adjudication ? { accepted: adjudication.accepted, refusal: adjudication.refusal ?? null, reasons: adjudication.reasons ?? [], warnings: adjudication.warnings ?? [], signalChecks: adjudication.signalChecks ?? [], electricalChecks: adjudication.electricalChecks ?? [] } : null,
     changeCount: changeLog?.length ?? 0,
     changes: changeLog ?? [],
     semanticDiff: diff,

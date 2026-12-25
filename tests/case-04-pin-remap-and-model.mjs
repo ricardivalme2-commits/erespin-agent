@@ -99,7 +99,7 @@ export default async function run() {
 
   const model = describeModel();
   mkdirSync(OUT, { recursive: true });
-  if (model.available && !model.simulated) {
+  if (process.env.ERESPIN_LIVE_TEST === '1' && process.env.ERESPIN_OFFLINE !== '1' && model.available && !model.simulated) {
     const started = Date.now();
     let record;
     let failure = null;
@@ -130,7 +130,7 @@ export default async function run() {
     writeFileSync(join(OUT, 'model-run.json'), JSON.stringify(record, null, 2), 'utf8');
     if (failure) throw failure;
   } else {
-    checks.push('真实模型调用：未配置 ERESPIN_API_KEY/ERESPIN_MODEL，跳过（配置后自动执行并写入 out/model-run.json）');
+    checks.push('真实模型调用：跳过（需非离线模式、ERESPIN_LIVE_TEST=1 以及模型配置）');
   }
   return { name: '案例 4 · 引脚重映射与多厂商模型接入', checks };
 }

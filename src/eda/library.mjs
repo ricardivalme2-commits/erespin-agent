@@ -90,7 +90,7 @@ for (let i=0;i<20;i++) {
   await sleep(500);
 }
 if (!info || !info.uuid) return { ok:false, stage:'project', error:lastErr || '无法获取当前工程信息' };
-await eda.dmt_Project.waitForReady(info.uuid);
+if (!await eda.dmt_Project.waitForReady(info.uuid)) return {ok:false, stage:'project', error:'工程未就绪'};
 const pages=await eda.dmt_Schematic.getAllSchematicPagesInfo();
 const schematics=await eda.dmt_Schematic.getAllSchematicsInfo();
 const page=Array.isArray(pages) && pages.find(p=>p.uuid===${JSON.stringify(pageUuid)});
@@ -100,15 +100,21 @@ const opts={ projectId: info.uuid, schematicName: schematic.name, pageName: page
 let added=null;
 try { added=await eda.sch_SourcePrimitiveComponent.add(opts); } catch(e) { return { ok:false, stage:'add', error:String(e&&e.message||e) }; }
 if (!added || added.ok===false) return { ok:false, stage:'add', error: added && added.error ? JSON.stringify(added.error) : 'add 返回失败' };
+// 部分版本在成功时只返回就绪标记，具体器件与符号还要在关会话后从磁盘核实。
+const ready = r => r?.ok === true && r.value != null && r.value !== false &&
+  (r.value.pendingDocs === undefined || (Array.isArray(r.value.pendingDocs) && !r.value.pendingDocs.length)) &&
+  (r.value.pendingManifest === undefined || r.value.pendingManifest === false);
 let persisted=null;
 for (let i=0;i<15;i++) {
   try {
     persisted=await eda.sch_SourceDocument.waitForPersistReady({ projectId: info.uuid, schematicName:schematic.name, pageName:page.name });
-    if (persisted && persisted.ok && Array.isArray(persisted.value && persisted.value.pendingDocs) && persisted.value.pendingDocs.length===0) break;
+    if (ready(persisted)) break;
+    if (persisted?.error?.code==='PERSIST_FAILED') return {ok:false,stage:'persist',error:'PERSIST_FAILED'};
   } catch(e) { lastErr=String(e&&e.message||e); }
   await sleep(500);
 }
-await sleep(400);
+if (!ready(persisted))
+  return {ok:false,stage:'persist',error:persisted?.error?.message || lastErr || ('器件文档未确认落盘 '+JSON.stringify(persisted)?.slice(0,160))};
 return { ok:true, designator:${JSON.stringify(designator)}, device:{ name:dev.name, libraryUuid:dev.libraryUuid, uuid:dev.uuid, symbolUuid:dev.symbolUuid, footprintUuid:dev.footprintUuid }, persisted: JSON.stringify(persisted).slice(0,160) };`;
 
     const inv = runCli(['invoke', '--session', sessionId, '--timeout', '90000', '--code', code], { timeout: 120000 });
@@ -116,8 +122,9 @@ return { ok:true, designator:${JSON.stringify(designator)}, device:{ name:dev.na
     const result = inv.value ?? {};
     if (!result.ok) return { ok: false, reason: `编辑器库检索/放置失败：${result.error ?? JSON.stringify(result)}` };
 
+    if (process.env.ERESPIN_DEBUG==='1') process.stderr.write('waitForPersistReady '+result.persisted+'\n');
     // 关闭会话，确保副本文件已落盘。
-    try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* 会话可能已结束 */ }
+    try { runCli(['session', 'close', '--session', sessionId, '--destroy'], { timeout: 30000 }); } catch { /* 会话可能已结束 */ }
     sessionId = null;
 
     // 让出时间给写盘完成；最多等 5 秒直到目标文件出现新文档。
@@ -144,8 +151,13 @@ return { ok:true, designator:${JSON.stringify(designator)}, device:{ name:dev.na
     for (const r of afterSch.records) {
       if (r.shell.type === 'ATTR' && r.payload.parentId === newComp.shell.id) attrs.set(r.payload.key, r.payload.value);
     }
-    const symbolDoc = freshDocs.find((d) => d.docType === 'SYMBOL' && (d.uuid === attrs.get('Symbol') || !attrs.get('Symbol')));
-    const deviceDoc = freshDocs.find((d) => d.docType === 'DEVICE' && (d.uuid === attrs.get('Device') || !attrs.get('Device')));
+    // 已有同一器件的工程可能直接复用库文档，必须按实例引用匹配，不能任取第一个。
+    const deviceId = attrs.get('Device');
+    const deviceDoc = afterDocs.find(d=>d.docType==='DEVICE' && d.uuid===deviceId)
+      ?? (!deviceId ? freshDocs.find(d=>d.docType==='DEVICE') : null);
+    const symbolId = attrs.get('Symbol') ?? deviceDoc?.records.find(r=>r.shell.type==='META')?.payload?.attributes?.Symbol;
+    const symbolDoc = afterDocs.find(d=>d.docType==='SYMBOL' && d.uuid===symbolId)
+      ?? (!symbolId ? freshDocs.find(d=>d.docType==='SYMBOL') : null);
     if (!symbolDoc || !deviceDoc) return { ok: false, reason: '未采集到新嵌入的 SYMBOL / DEVICE 文档' };
     const deviceMeta = deviceDoc.records.find((r) => r.shell.type === 'META');
     const deviceAttributes = deviceMeta?.payload?.attributes ?? {};
@@ -180,7 +192,7 @@ return { ok:true, designator:${JSON.stringify(designator)}, device:{ name:dev.na
     return { ok: false, reason: `采集库器件文档异常：${err.message}` };
   } finally {
     if (sessionId) {
-      try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* 忽略 */ }
+      try { runCli(['session', 'close', '--session', sessionId, '--destroy'], { timeout: 30000 }); } catch { /* 忽略 */ }
     }
     try { rmSync(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 150 }); } catch { /* 留给系统清理 */ }
   }

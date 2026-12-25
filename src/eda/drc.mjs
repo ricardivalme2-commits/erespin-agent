@@ -254,7 +254,7 @@ export function collectEditorDrc(projectRoot, graph, options = {}) {
       return { available: true, skipped: false, ran: false, items: [], error: `编辑器 DRC 异常：${err.message}`, pages: { sch: schDocs, pcb: pcbDocs } };
     } finally {
       if (sessionId) {
-        try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* 会话已关闭 */ }
+        try { runCli(['session', 'close', '--session', sessionId, '--destroy'], { timeout: 30000 }); } catch { /* 会话已关闭 */ }
       }
       try { rmSync(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 }); } catch { /* 临时目录留给系统清理 */ }
     }

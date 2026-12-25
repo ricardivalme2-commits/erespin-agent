@@ -119,8 +119,8 @@ export function assertLocks(beforeGraph, afterGraph, locks, afterFiles, changeLo
     violations.push({ code: 'GEOMETRY_COUNT_CHANGED', message: '布线/几何图元数量发生变化，禁止重新布线' });
   }
   for (const d of locks.lockedDesignators) {
-    const diff = semanticDiff(beforeGraph, afterGraph).changes.filter((c) => c.designator === d);
-    if (diff.length) violations.push({ code: 'LOCKED_COMPONENT_CHANGED', message: `${d} 已被锁定，仍发生 ${diff.length} 项改动` });
+    const diff = semanticDiff(beforeGraph, afterGraph).changes.filter((c) => c.designator?.toUpperCase() === d.toUpperCase());
+    if (diff.length) violations.push({ code: 'LOCKED_COMPONENT_CHANGED', designator: d, message: `${d} 已被锁定，仍发生 ${diff.length} 项改动` });
   }
 
   return {

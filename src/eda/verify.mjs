@@ -247,12 +247,12 @@ function problemSignature(p) {
  * 真实工程常由旧版本编辑器保存，最新校验器会对既有旧字段报 SCHEMA_REQUIRED 等存量错误；
  * 复验只把「改版后新出现的 error」视为失败，存量问题原样继承并如实报告。
  */
-export function collectFormatBaseline(root, files) {
+export function collectFormatBaseline(root, files, { allowMissing = false } = {}) {
   const map = new Map();
   for (const rel of files.keys()) {
     const r = formatValidate(join(root, rel));
     map.set(rel, {
-      available: !r.unavailable,
+      available: !r.unavailable, allowMissing: allowMissing && r.missingClient === true,
       envelopeOk: Boolean(r.envelopeOk),
       validatorOk: r.validatorOk,
       errorCount: r.errorCount,
@@ -268,7 +268,8 @@ export function validateFile(root, rel, baseline) {
   const base = baseline?.get?.(rel) ?? null;
   if (r.unavailable) {
     return {
-      file: rel, ok: false, skipped: Boolean(process.env.ERESPIN_OFFLINE === '1'), unavailable: true,
+      file: rel, ok: false, skipped: process.env.ERESPIN_OFFLINE === '1' || (base?.allowMissing === true && r.missingClient === true),
+      unavailable: true, reason: r.missingClient ? '找不到 EDA CLI，仅可完成元数据检查' : r.reason,
       errorCount: 0, infoCount: 0, command: r.command, errors: [],
     };
   }

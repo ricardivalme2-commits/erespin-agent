@@ -146,7 +146,7 @@ function withEditorSession(projectRoot, fn) {
     return { ok: false, error: err.message };
   } finally {
     if (sessionId) {
-      try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* 会话已关闭 */ }
+      try { runCli(['session', 'close', '--session', sessionId, '--destroy'], { timeout: 30000 }); } catch { /* 会话已关闭 */ }
     }
     try { rmSync(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 }); } catch { /* 留给系统清理 */ }
   }
@@ -272,7 +272,7 @@ export function runAutorouteStage({ outputDir, option = true, geometryBefore, ed
       };
     }
     // 关闭会话后再回写文件（避免编辑器占用句柄）。
-    try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* ignore */ }
+    try { runCli(['session', 'close', '--session', sessionId, '--destroy'], { timeout: 30000 }); } catch { /* ignore */ }
     sessionId = null;
     const changedFiles = copyBackChanges(tempProject, outputDir);
     const afterFiles = loadProject(outputDir);
@@ -322,7 +322,7 @@ export function runAutorouteStage({ outputDir, option = true, geometryBefore, ed
     restoreSnapshot(outputDir, snap);
     return { requested: true, stage: 'autoroute', ran: false, passed: false, status: 'failed', reason: `自动布线阶段异常：${err.message}`, durationMs: Date.now() - started };
   } finally {
-    if (sessionId) { try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* ignore */ } }
+    if (sessionId) { try { runCli(['session', 'close', '--session', sessionId, '--destroy'], { timeout: 30000 }); } catch { /* ignore */ } }
     try { rmSync(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 }); } catch { /* ignore */ }
   }
 }
@@ -559,7 +559,7 @@ export function runImportChangesFixStage({ outputDir, beforeGraph, editorCheck =
     if (!open.ok || !open.value?.sessionId) return { ...base, ran: false, passed: false, status: 'failed', reason: `编辑器不可用：${open.error?.message ?? '未返回会话 ID'}`, durationMs: Date.now() - started };
     sessionId = open.value.sessionId;
     invokeResult = invokeCode(sessionId, IMPORT_CHANGES_CODE(pcbDocs[0]?.uuid ?? null, schDocs.map((d) => d.uuid).slice(0, 6)), 240000);
-    try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* ignore */ }
+    try { runCli(['session', 'close', '--session', sessionId, '--destroy'], { timeout: 30000 }); } catch { /* ignore */ }
     sessionId = null;
     if (!invokeResult.ok || !invokeResult.value?.ok) {
       restoreSnapshot(outputDir, snap);
@@ -610,7 +610,7 @@ export function runImportChangesFixStage({ outputDir, beforeGraph, editorCheck =
     restoreSnapshot(outputDir, snap);
     return { ...base, ran: true, passed: false, status: 'failed', reason: `importChanges 阶段异常，已保持原输出：${err.message}`, durationMs: Date.now() - started };
   } finally {
-    if (sessionId) { try { runCli(['session', 'close', '--session', sessionId], { timeout: 30000 }); } catch { /* ignore */ } }
+    if (sessionId) { try { runCli(['session', 'close', '--session', sessionId, '--destroy'], { timeout: 30000 }); } catch { /* ignore */ } }
     try { rmSync(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 }); } catch { /* ignore */ }
   }
 }
