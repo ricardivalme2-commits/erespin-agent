@@ -127,12 +127,13 @@ export function checkBom(afterGraph, adjudication, beforeGraph = null, options =
       value: schComp.value,
     } : null;
     // 基线该端存在该字段才要求改后与目标档案一致；基线本来没有的字段不凭空要求。
+    const namesMatch = (c) => (c?.explicitDeviceNames ?? []).every((name) => name === expected.device);
     const schFields = ['device'];
     if (!schBase || hasValue(schBase.manufacturerPart)) schFields.push('manufacturerPart');
     if (!schBase || hasValue(schBase.supplierPart)) schFields.push('supplierPart');
     if (!schBase || hasValue(schBase.value)) schFields.push('value');
     const match = (actual, fields) => Boolean(actual) && fields.every((f) => String(actual[f] ?? '') === String(expected[f] ?? ''));
-    let schOk = Boolean(schComp) && match(schActual, schFields);
+    let schOk = Boolean(schComp) && namesMatch(schComp) && match(schActual, schFields);
     let schPendingRebind = false;
     if (!schOk && allowPendingRebind && schComp && schBase && !schBase.deviceNameWritable) {
       const restOk = match(schActual, schFields.filter((f) => f !== 'device'));
@@ -154,7 +155,7 @@ export function checkBom(afterGraph, adjudication, beforeGraph = null, options =
         supplierPart: comp.supplierPart,
         value: comp.value,
       };
-      let ok = match(actual, fieldsChecked);
+      let ok = namesMatch(comp) && match(actual, fieldsChecked);
       let pendingRebind = false;
       if (!ok && allowPendingRebind && base && !base.deviceNameWritable) {
         const restOk = match(actual, fieldsChecked.filter((f) => f !== 'device'));
@@ -162,7 +163,7 @@ export function checkBom(afterGraph, adjudication, beforeGraph = null, options =
         if (restOk && unchanged) { pendingRebind = true; ok = true; }
       }
       pcbItems.push({
-        path: comp.path, id: comp.id, key: comp.key, actual, ok, pendingRebind,
+        path: comp.path, id: comp.id, key: comp.key, actual, names: comp.explicitDeviceNames, ok, pendingRebind,
         fieldsChecked, manufacturerPartPresent: fieldsChecked.includes('manufacturerPart'),
       });
     }

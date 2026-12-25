@@ -1,4 +1,4 @@
-import { canonicalDeviceName, parseCapacitanceUf, parseRailVoltage } from './pinmap.mjs';
+import { canonicalDeviceName, railCapacitors, parseRailVoltage, withinSupply } from './pinmap.mjs';
 
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const sortDesignators = (list) => [...list].sort((a, b) => collator.compare(a, b));
@@ -80,7 +80,7 @@ export function buildMaterialList(graph, profiles) {
     }
     const fields = {
       name: deviceNameOf(c.deviceName),
-      value: clean(c.value),
+      value: clean(c.value) ?? clean(c.libraryValue),
       footprint: readableFootprint(c.domain, c.footprint),
       manufacturerPart: clean(c.manufacturerPart),
       supplierPart: clean(c.supplierPart),
@@ -220,10 +220,10 @@ function buildPinMap(graph) {
     if (!comp) continue;
     const pad = String(parts[2]);
     if (!byNet.has(p.net)) byNet.set(p.net, []);
-    const key = `${comp.designator}::${pad}::${p.net}`;
+    const key = `${comp.path}::${comp.designator}::${pad}::${p.net}`;
     if (!seen.has(key)) {
       seen.add(key);
-      byNet.get(p.net).push({ net: p.net, designator: comp.designator, pad });
+      byNet.get(p.net).push({ net: p.net, path: comp.path, designator: comp.designator, pad });
     }
     padNet.set(`${comp.designator}::${pad}`, p.net);
   }
@@ -254,10 +254,10 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
   for (const [net, rawPins] of byNet) {
     if (!isPowerRailName(net)) continue;
     const pins = [];
-    const unknownCaps = [];
-    const capDesignators = [];
-    const capSeen = new Set();
-    let capTotalUf = 0;
+    const boards = [...new Set(rawPins.map(p => p.path))].map(path => ({ path, ...railCapacitors(graph, path, net) }));
+    const unknownCaps = boards.flatMap(b => b.unknown);
+    const capDesignators = boards.flatMap(b => b.caps.map(c => c.designator));
+    const capTotalUf = boards.length === 1 ? boards[0].totalUf : null;
     for (const p of rawPins) {
       const mat = matByDes.get(p.designator);
       const { profile } = profileOf(profiles, mat?.name);
@@ -269,13 +269,6 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
         profileRegistered: Boolean(mat?.profileRegistered),
         signal,
       });
-      if (/^C\d/i.test(p.designator) && !capSeen.has(p.designator)) {
-        capSeen.add(p.designator);
-        const uf = parseCapacitanceUf(mat?.value ?? '');
-        if (uf === null) unknownCaps.push(p.designator);
-        else capTotalUf += uf;
-        capDesignators.push(p.designator);
-      }
     }
     // 同一器件多个焊盘接同一网络（如多地脚）时合并列出，但保留焊盘号。
     const devices = [];
@@ -299,8 +292,8 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
       devices,
       capacitors: {
         designators: sortDesignators(new Set(capDesignators)),
-        count: new Set(capDesignators).size,
-        totalUf: Number(capTotalUf.toFixed(6)),
+        count: capDesignators.length,
+        totalUf: capTotalUf, boards,
         unknownValue: sortDesignators(new Set(unknownCaps)),
       },
     });
@@ -370,12 +363,12 @@ export function buildPowerTree(graph, profiles, materialList = buildMaterialList
         const minV = elec.supplyMinV ?? elec.inputMinV;
         const maxV = elec.supplyMaxV ?? elec.inputMaxV;
         if (supplySignals.length && minV !== undefined && maxV !== undefined) {
-          if (rail.parsedVoltage < minV || rail.parsedVoltage > maxV) {
+          if (withinSupply(rail.parsedVoltage, minV, maxV) === false) {
             warnings.push(`${d.designator}（${d.name}）${supplySignals[0]} 接在 ${rail.net}（标称 ${rail.parsedVoltage}V），超出档案供电范围 ${minV}–${maxV}V。`);
           }
         }
         if (padSignals.includes('VOUT') && elec.outputVoltageV !== undefined) {
-          if (Math.abs(rail.parsedVoltage - elec.outputVoltageV) > 0.05) {
+          if (Math.abs(rail.parsedVoltage - elec.outputVoltageV) > 1e-9) {
             warnings.push(`${d.designator}（${d.name}）VOUT 接在 ${rail.net}（标称 ${rail.parsedVoltage}V），与档案输出电压 ${elec.outputVoltageV}V 不一致。`);
           }
         }
@@ -494,7 +487,7 @@ export function renderPowerTreeMarkdown(powerTree) {
       return `${d.designator}（${pins}）`;
     }).join('；');
     const caps = r.capacitors.count
-      ? `${r.capacitors.designators.join('、')}，合计 ${r.capacitors.totalUf} µF${r.capacitors.unknownValue.length ? `；无 Value 无法计入：${r.capacitors.unknownValue.join('、')}` : ''}`
+      ? `${r.capacitors.designators.join('、')}，${r.capacitors.totalUf === null ? '合计未确定，详见分板明细' : `对地标称合计 ${r.capacitors.totalUf} µF`}${r.capacitors.unknownValue.length ? `；无 Value 无法计入：${r.capacitors.unknownValue.join('、')}` : ''}`
       : '—';
     const voltage = r.ground ? '地（0 V）' : (r.parsedVoltage === null ? '未知（网名未含电压）' : `${r.parsedVoltage} V`);
     L.push(`| ${mdCell(r.net)} | ${mdCell(voltage)} | ${r.deviceCount} | ${r.pinCount} | ${mdCell(devs)} | ${mdCell(caps)} |`);

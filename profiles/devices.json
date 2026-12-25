@@ -13,7 +13,8 @@
     "XC6206P332MR": "https://atta.szlcsc.com/upload/public/pdf/source/20230315/7D5B35EFFBBF81C2EFC36318D2A1A670.pdf",
     "TLV70233DBVR": "https://www.lcsc.com/zh-CN/product-detail/Voltage-Regulators-Linear-Low-Drop-Out-LDO-Regulators_Texas-Instruments-TLV70233DBVR_C26833.html",
     "MIC5504-3.3YM5-TR": "https://www.lcsc.com/product-detail/Linear-Voltage-Regulators-LDO_Microchip-Tech-MIC5504-3-3YM5-TR_C88419.html",
-    "RT9080-33GJ5": "https://www.lcsc.com/product-detail/Voltage-Regulators-Linear-Low-Drop-Out-LDO-Regulators_Richtek-Tech-RT9080-33GJ5_C841192.html"
+    "RT9080-33GJ5": "https://www.lcsc.com/product-detail/Voltage-Regulators-Linear-Low-Drop-Out-LDO-Regulators_Richtek-Tech-RT9080-33GJ5_C841192.html",
+    "TLV75533PDBVR": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
   },
   "devices": {
     "CH32V203C8T6": {
@@ -182,7 +183,7 @@
         "inputMaxV": 6,
         "outputVoltageV": 3.3,
         "outputCurrentA": 0.5,
-        "iqA": 0.00006,
+        "iqA": 6e-05,
         "psrrDb": 70,
         "outputNoiseUvRms": 50,
         "tempMinC": -40,
@@ -212,7 +213,7 @@
         "inputMaxV": 5.5,
         "outputVoltageV": 3.3,
         "outputCurrentA": 0.25,
-        "iqA": 0.000012,
+        "iqA": 1.2e-05,
         "dropoutV": 0.12,
         "psrrDb": 82,
         "outputNoiseUvRms": 10,
@@ -241,7 +242,7 @@
         "inputMaxV": 6,
         "outputVoltageV": 3.3,
         "outputCurrentA": 0.6,
-        "iqA": 0.000055,
+        "iqA": 5.5e-05,
         "dropoutV": 0.25,
         "psrrDb": 65,
         "outputNoiseUvRms": 50,
@@ -290,7 +291,7 @@
         "inputMaxV": 5.5,
         "outputVoltageV": 3.3,
         "outputCurrentA": 0.3,
-        "iqA": 0.000035,
+        "iqA": 3.5e-05,
         "dropoutV": 0.22,
         "psrrDb": 68,
         "tempMinC": -40,
@@ -318,7 +319,7 @@
         "inputMaxV": 5.5,
         "outputVoltageV": 3.3,
         "outputCurrentA": 0.3,
-        "iqA": 0.000038,
+        "iqA": 3.8e-05,
         "dropoutV": 0.16,
         "tempMinC": -40,
         "tempMaxC": 125,
@@ -349,7 +350,7 @@
         "inputMaxV": 5.5,
         "outputVoltageV": 3.3,
         "outputCurrentA": 0.6,
-        "iqA": 0.000002,
+        "iqA": 2e-06,
         "dropoutV": 0.31,
         "psrrDb": 75,
         "tempMinC": -40,
@@ -362,6 +363,34 @@
         "NC": "4",
         "VOUT": "5"
       }
+    },
+    "TLV75533PDBVR": {
+      "family": "LDO",
+      "package": "SOT-23-5",
+      "manufacturerPart": "TLV75533PDBVR",
+      "supplierPart": "C404027",
+      "value": "3.3V LDO",
+      "footprint": "SOT-23-5",
+      "electrical": {
+        "inputMinV": 1.45,
+        "inputMaxV": 5.5,
+        "outputVoltageV": 3.3,
+        "outputCurrentA": 0.5,
+        "dropoutV": 0.238,
+        "tempMinC": -40,
+        "tempMaxC": 125,
+        "outputDischarge": true,
+        "outputCapMinUf": 1
+      },
+      "signals": {
+        "VIN": "1",
+        "GND": "2",
+        "EN": "3",
+        "NC": "4",
+        "VOUT": "5"
+      },
+      "electricalNote": "TI SBVS320D，DBV，表 4-1 及电气特性。压差按 500 mA、−40 至 125 °C 的最大值。输入和输出各需至少 1 µF，输入电容需人工核对。",
+      "supplierSource": "https://www.lcsc.com/product-detail/C404027.html"
     }
   },
   "compatibleSubstitutions": [
@@ -436,6 +465,12 @@
       "to": "APM32F103C8T6",
       "kind": "pin-to-pin",
       "note": "同 LQFP-48 封装与 STM32F103 引脚定义一致，可直接换型（固件需按目标厂商外设/时钟差异重新编译验证）"
+    },
+    {
+      "from": "ME6211C33M5G",
+      "to": "TLV75533PDBVR",
+      "kind": "pin-to-pin",
+      "note": "SOT-23-5 DBV，引脚表静态核对，输入范围及使能、放电、输入输出电容需核对，未做实板测试"
     }
   ]
 }

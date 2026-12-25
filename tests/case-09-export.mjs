@@ -102,6 +102,8 @@ export default async function run() {
         { path: 'pcb/Board1.epcb2', id: JSON.stringify(['PAD_NET', 'c1', '1', 'e1']), net: '+5V' },
         { path: 'pcb/Board1.epcb2', id: JSON.stringify(['PAD_NET', 'c1', '2', 'e2']), net: '+5V' },
         { path: 'pcb/Board1.epcb2', id: JSON.stringify(['PAD_NET', 'c2', '1', 'e3']), net: '+5V' },
+        { path: 'pcb/Board1.epcb2', id: JSON.stringify(['PAD_NET', 'c1', '3', 'e4']), net: 'GND' },
+        { path: 'pcb/Board1.epcb2', id: JSON.stringify(['PAD_NET', 'c2', '2', 'e5']), net: 'GND' },
       ],
     };
     const synMat = buildMaterialList(synthetic, profiles);

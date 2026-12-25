@@ -43,6 +43,9 @@ export default async function run() {
   assert(v.padRemapCheck?.passed === true && v.netlistCheck?.padNetCheck?.passed === true, '焊盘重映射落实检查与完整焊盘网络映射检查必须通过');
   checks.push('原理图器件型号 + 立创编号 + PCB 属性三端联动（测试同时断言原理图与 PCB 两端）');
 
+  const pcbName = afterFiles.get('pcb/Board1.epcb2').records.find(r =>
+    r.shell.type === 'ATTR' && r.payload.parentId === u1Pcb.id && r.payload.key === 'DeviceName');
+  assert(pcbName?.payload.value === 'STM32F103C8T6' && result.report.changeCount === 9, 'PCB 独立 DeviceName 属性必须同步');
   const nameAttr = afterFiles.get('sch/Main/P1.esch2').records.find((r) => r.shell.type === 'ATTR'
     && r.payload.parentId === '0000000000000001' && r.payload.key === 'Name');
   assert(nameAttr && nameAttr.payload.value === '={Value}', 'Name 属性公式 ={Value} 必须保留，不得被改成硬编码型号');

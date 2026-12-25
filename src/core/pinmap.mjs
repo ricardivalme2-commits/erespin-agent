@@ -11,7 +11,7 @@ export function loadProfiles(path = join(here, '../../profiles/devices.json')) {
 
 /** 实际 MPN 可能带订货后缀（如 ME6211C33M5G-N），通过 aliases 归一到档案主键。 */
 export function canonicalDeviceName(profiles, name) {
-  if (profiles.devices[name]) return name;
+  if (Object.hasOwn(profiles.devices, name)) return name;
   for (const [key, device] of Object.entries(profiles.devices)) {
     if (Array.isArray(device.aliases) && device.aliases.includes(name)) return key;
   }
@@ -25,7 +25,7 @@ export function deviceProfile(profiles, name) {
 
 /** TSOT-23-5 与 SOT-23-5 共焊盘：profile 用 altPackages 显式声明此类兼容，不做泛指推断。 */
 export function packagesCompatible(source, target) {
-  if (!source?.package || !target?.package) return true;
+  if (!source?.package || !target?.package) return false;
   if (source.package === target.package) return true;
   if ((source.altPackages ?? []).includes(target.package)) return true;
   if ((target.altPackages ?? []).includes(source.package)) return true;
@@ -51,10 +51,17 @@ export function mapSignals(fromDevice, toDevice, profiles) {
 /** 从网络名解析标称电压：3V3 → 3.3，5V → 5，1V8 → 1.8，3.3V → 3.3；无法解析返回 null。 */
 export function parseRailVoltage(netName) {
   if (typeof netName !== 'string') return null;
-  const m = netName.trim().match(/^\+?(\d+(?:\.\d+)?)(?:V(\d))?V?$/i);
-  if (!m) return null;
-  if (m[2] !== undefined) return Number(`${m[1]}.${m[2]}`);
-  return Number(m[1]);
+  const t = netName.trim();
+  if (/^(?:[ADP]?GND|[AD]?VSS)$/i.test(t)) return 0;
+  const embedded = t.match(/^([+-]?\d+)V(\d+)$/i);
+  const decimal = t.match(/^([+-]?\d+(?:\.\d+)?)V$/i);
+  const value = embedded ? Number(embedded[1] + '.' + embedded[2]) : decimal ? Number(decimal[1]) : null;
+  return Number.isFinite(value) ? value : null;
+}
+
+export function withinSupply(rail, min, max) {
+  if (![rail, min, max].every(Number.isFinite)) return null;
+  return rail >= min - 1e-9 && rail <= max + 1e-9;
 }
 
 /** 取器件某信号焊盘在 PCB 上连接的网络名。 */
@@ -83,38 +90,51 @@ export function parseCapacitanceUf(text) {
   if (!m) return null;
   const n = Number(m[1]);
   const unit = m[2];
+  if (!unit && /f$/i.test(head)) return n * 1e6;
   if (!unit) {
     if (/^\d{3}$/.test(m[1])) return (Number(m[1].slice(0, 2)) * 10 ** Number(m[1][2])) / 1e6;
     return n;
   }
+  if (unit === 'm') return n * 1000;
   if (unit === 'p') return n / 1e6;
   if (unit === 'n') return n / 1e3;
   return n;
 }
 
-/** 沿器件某焊盘所在网络统计 PCB 上 C* 器件标称容值合计（µF）。 */
-export function capacitanceOnNet(graph, designator, pad) {
-  const net = padNetFromGraph(graph, designator, pad);
-  if (!net) return { net: null, totalUf: 0, caps: [] };
-  const comps = new Map([...graph.components.values()]
-    .filter((c) => c.domain === 'pcb')
-    .map((c) => [`${c.path}::${String(c.id)}`, c]));
-  const seen = new Set();
-  const caps = [];
+// 限定同一块板、同一对网络。没有可解析值的电容单独列出，绝不按 0 µF 判不足。
+export function railCapacitors(graph, path, net, ground = null) {
+  const connections = new Map();
   for (const p of graph.padNets ?? []) {
-    if (p.net !== net) continue;
-    let parts;
-    try { parts = JSON.parse(p.id); } catch { continue; }
-    if (!Array.isArray(parts) || parts[0] !== 'PAD_NET') continue;
-    const c = comps.get(`${p.path}::${String(parts[1])}`);
-    if (!c || seen.has(c.key)) continue;
-    if (!/^C\d/i.test(c.designator)) continue;
-    seen.add(c.key);
-    const uF = parseCapacitanceUf(c.value);
-    caps.push({ designator: c.designator, value: c.value ?? null, uF });
+    if (p.path !== path || !p.net) continue;
+    let id;
+    try { id = JSON.parse(p.id); } catch { continue; }
+    if (!Array.isArray(id) || id[0] !== 'PAD_NET') continue;
+    const key = String(id[1]);
+    if (!connections.has(key)) connections.set(key, new Set());
+    connections.get(key).add(p.net);
   }
-  const totalUf = caps.reduce((sum, x) => sum + (x.uF ?? 0), 0);
-  return { net, totalUf, caps };
+  const caps = [];
+  for (const c of graph.components.values()) {
+    if (c.domain !== 'pcb' || c.path !== path || !/^C\d/i.test(c.designator)) continue;
+    const nets = connections.get(String(c.id));
+    if (!nets?.has(net) || nets.size !== 2) continue;
+    const other = [...nets].find((n) => n !== net);
+    if (ground ? other !== ground : !/^(?:[ADP]?GND|[AD]?VSS)$/i.test(other)) continue;
+    const value = String(c.value ?? '').trim() || c.libraryValue || null;
+    caps.push({ designator: c.designator, value, uF: parseCapacitanceUf(value),
+      source: String(c.value ?? '').trim() ? 'instance' : c.libraryValue ? 'device' : 'unknown' });
+  }
+  const knownUf = Number(caps.reduce((sum, c) => sum + (c.uF ?? 0), 0).toFixed(9));
+  const unknown = caps.filter((c) => c.uF === null).map((c) => c.designator);
+  return { net, knownUf, totalUf: unknown.length ? null : knownUf, unknown, caps };
+}
+
+export function capacitanceOnNet(graph, designator, pad, groundPad) {
+  const owner = [...graph.components.values()].find(c => c.domain === 'pcb' && c.designator === designator);
+  const net = padNetFromGraph(graph, designator, pad);
+  const ground = groundPad == null ? null : padNetFromGraph(graph, designator, groundPad);
+  if (!net || !owner) return { net: null, totalUf: null, knownUf: 0, unknown: [], caps: [] };
+  return railCapacitors(graph, owner.path, net, ground);
 }
 
 /**
@@ -140,7 +160,7 @@ export function checkElectrical(rep, graph, profiles, railOverrides = new Map())
 
   // 供电电压：用原理图/PCB 上 VDD 焊盘连接的网络名推断板载电压（可被同一计划里的 LDO 输出电压覆盖）。
   if (t && t.supplyMinV !== undefined && t.supplyMaxV !== undefined) {
-    const vddPad = target.signals?.VDD ?? source?.signals?.VDD;
+    const vddPad = source?.signals?.VDD ?? target.signals?.VDD;
     const net = padNetFromGraph(graph, rep.designator, vddPad);
     const rail = net ? (railOverrides.get(net.trim().toLowerCase()) ?? parseRailVoltage(net)) : null;
     if (rail === null) {
@@ -148,7 +168,7 @@ export function checkElectrical(rep, graph, profiles, railOverrides = new Map())
       warnings.push(detail);
       item('supply-rail', null, detail, { net, railV: null, range: [t.supplyMinV, t.supplyMaxV] });
     } else {
-      const ok = rail >= t.supplyMinV - 1e-9 && rail <= t.supplyMaxV + 1e-9;
+      const ok = withinSupply(rail, t.supplyMinV, t.supplyMaxV);
       const detail = ok
         ? `板载网络 ${net} 为 ${fmtV(rail)}，在 ${rep.to} 标称供电范围 ${fmtV(t.supplyMinV)}–${fmtV(t.supplyMaxV)} 内`
         : `${rep.designator}: 目标 ${rep.to} 供电范围 ${fmtV(t.supplyMinV)}–${fmtV(t.supplyMaxV)} 不包含板载网络 ${net}（${fmtV(rail)}）`;
@@ -170,7 +190,11 @@ export function checkElectrical(rep, graph, profiles, railOverrides = new Map())
       const detail = `${rep.designator}: 输出电压由 ${fmtV(s.outputVoltageV)} 变为 ${fmtV(t.outputVoltageV)}，会改变整板供电`;
       item('output-voltage', false, detail, { fromV: s.outputVoltageV, toV: t.outputVoltageV, net });
       reasons.push(detail);
-    } else if (rail !== null && Math.abs(rail - t.outputVoltageV) > 1e-9) {
+    } else if (rail === null) {
+      const detail = `${rep.designator}: 未能解析 VOUT 网络 ${net ?? '未知'}，未校验板载电压与 ${fmtV(t.outputVoltageV)} 是否一致`;
+      item('output-voltage', null, detail, { net, railV: null, toV: t.outputVoltageV });
+      warnings.push(detail);
+    } else if (Math.abs(rail - t.outputVoltageV) > 1e-9) {
       const detail = `${rep.designator}: 目标 ${rep.to} 输出 ${fmtV(t.outputVoltageV)}，与板载网络 ${net}（${fmtV(rail)}）不一致`;
       item('output-voltage', false, detail, { toV: t.outputVoltageV, net, railV: rail });
       reasons.push(detail);
@@ -278,6 +302,17 @@ export function checkElectrical(rep, graph, profiles, railOverrides = new Map())
   // LDO 专属：压差、静态电流、PSRR、输出噪声、EN/放电行为、输出电容要求。
   const ldoCtx = source?.family === 'LDO' || target?.family === 'LDO';
   if (ldoCtx) {
+    const vinPad = source?.signals?.VIN ?? target?.signals?.VIN;
+    const net = vinPad !== undefined ? padNetFromGraph(graph, rep.designator, vinPad) : null;
+    const vin = net ? (railOverrides.get(net.trim().toLowerCase()) ?? parseRailVoltage(net)) : null;
+    const inRange = withinSupply(vin, t?.inputMinV, t?.inputMaxV);
+    const vinDetail = inRange === null
+      ? `${rep.designator}: VIN 网络 ${net ?? '未知'} 电压或输入范围缺失，未校验输入电压`
+      : `${rep.designator}: VIN ${net}（${fmtV(vin)}）${inRange ? '在' : '超出'} ${rep.to} 输入范围 ${t.inputMinV}–${t.inputMaxV}V`;
+    item('input-rail', inRange, vinDetail, { net, vinV: vin, range: [t?.inputMinV, t?.inputMaxV] });
+    if (inRange === false) reasons.push(vinDetail);
+    if (inRange === null) warnings.push(vinDetail);
+
     if (s?.dropoutV !== undefined && t?.dropoutV !== undefined) {
       if (Number(t.dropoutV) > Number(s.dropoutV)) {
         const detail = `${rep.designator}: 标称压差由 ${fmtV(s.dropoutV)} 增至 ${fmtV(t.dropoutV)}，低压输入时需重新核算输入余量`;
@@ -292,9 +327,6 @@ export function checkElectrical(rep, graph, profiles, railOverrides = new Map())
 
     if (t?.outputVoltageV !== undefined && t?.dropoutV !== undefined) {
       const requiredVinV = Number((Number(t.outputVoltageV) + Number(t.dropoutV)).toFixed(3));
-      const vinPad = source?.signals?.VIN ?? target?.signals?.VIN;
-      const net = vinPad !== undefined ? padNetFromGraph(graph, rep.designator, vinPad) : null;
-      const vin = net ? (railOverrides.get(net.trim().toLowerCase()) ?? parseRailVoltage(net)) : null;
       if (vin === null) {
         item('dropout-headroom', null, `未能从 ${rep.designator} 的 VIN 网络${net ? `（${net}）` : ''} 解析输入电压，未校验压差余量（需输入 ≥ ${fmtV(requiredVinV)}）`, { net, requiredVinV });
       } else {
@@ -373,16 +405,22 @@ export function checkElectrical(rep, graph, profiles, railOverrides = new Map())
 
     if (t?.outputCapMinUf !== undefined) {
       const voutPad = source?.signals?.VOUT ?? target?.signals?.VOUT;
-      const cap = voutPad !== undefined ? capacitanceOnNet(graph, rep.designator, voutPad) : { net: null, totalUf: 0, caps: [] };
+      const cap = voutPad !== undefined ? capacitanceOnNet(graph, rep.designator, voutPad, source?.signals?.GND) : { net: null, totalUf: 0, caps: [] };
       if (!cap.net) {
         item('output-cap', null, `未能定位 ${rep.designator} 的 VOUT 网络，未校验输出电容要求（${rep.to} 要求 ≥ ${t.outputCapMinUf}µF）`, { requiredUf: t.outputCapMinUf });
       } else {
-        const totalUf = Number(cap.totalUf.toFixed(3));
+        if (cap.unknown.length) {
+          const detail = `${rep.designator}: ${cap.net} 对地电容已知标称值合计 ${cap.knownUf}µF，${cap.unknown.join('、')} 容值未知，需人工核对`;
+          item('output-cap', null, detail, { ...cap, requiredUf: t.outputCapMinUf });
+          warnings.push(detail);
+          return { items, reasons, warnings };
+        }
+        const totalUf = cap.totalUf;
         const enough = cap.totalUf + 1e-9 >= Number(t.outputCapMinUf);
         const capsText = cap.caps.map((c) => `${c.designator}=${c.value ?? '?'}`).join('、') || '无';
         const detail = enough
-          ? `VOUT 网络 ${cap.net} 上 PCB 电容合计 ${totalUf}µF（${capsText}），满足 ${rep.to} 要求的 ≥ ${t.outputCapMinUf}µF`
-          : `${rep.designator}: VOUT 网络 ${cap.net} 上 PCB 电容合计 ${totalUf}µF（${capsText}），低于 ${rep.to} 要求的 ≥ ${t.outputCapMinUf}µF，需调整输出电容（设计提示，不阻断）`;
+          ? `VOUT 网络 ${cap.net} 对地标称电容合计 ${totalUf}µF（${capsText}），达到档案标称门槛 ${t.outputCapMinUf}µF，实际有效容值与位置需人工确认`
+          : `${rep.designator}: VOUT 网络 ${cap.net} 对地标称电容合计 ${totalUf}µF（${capsText}），低于 ${rep.to} 要求的 ≥ ${t.outputCapMinUf}µF，需调整输出电容（设计提示，不阻断）`;
         item('output-cap', enough, detail, { net: cap.net, totalUf, requiredUf: t.outputCapMinUf, caps: cap.caps });
         if (!enough) warnings.push(detail);
       }
@@ -450,6 +488,7 @@ export function adjudicate(plan, graph, profiles) {
     }
 
     const { mapping, unmapped, remapCount } = mapSignals(from, to, profiles);
+    if (!mapping.length) reasons.push(`${from} → ${to} 未提供可核验的信号映射`);
     if (unmapped.length) {
       reasons.push(`${to} 缺少 ${unmapped.length} 个原器件信号：${unmapped.map((u) => u.signal).join(', ')}`);
     }
@@ -476,26 +515,46 @@ export function adjudicate(plan, graph, profiles) {
     prepared.push({ r, entry, comp, from, target, source: sourceProfile });
   }
 
-  // 同一计划里若更换了电源器件，先按目标输出电压覆盖对应电源轨，再用它核验其它被更换器件。
+  // 每块 PCB 独立计算电源轨。不同板上同名 3V3、电容和位号不能混算。
+  const boards = new Set([...graph.components.values()].filter(c => c.domain === 'pcb').map(c => c.path));
   const railOverrides = new Map();
-  for (const p of prepared) {
-    const outV = p.target?.electrical?.outputVoltageV;
-    if (outV === undefined) continue;
-    const voutPad = p.source?.signals?.VOUT ?? p.target?.signals?.VOUT;
-    const net = voutPad !== undefined ? padNetFromGraph(graph, p.r.designator, voutPad) : null;
-    if (net) railOverrides.set(net.trim().toLowerCase(), Number(outV));
-  }
-
-  for (const p of prepared) {
-    const elec = checkElectrical(
-      { designator: p.r.designator, from: p.from, to: p.entry.to },
-      graph,
-      profiles,
-      railOverrides,
-    );
-    electricalChecks.push(...elec.items);
-    reasons.push(...elec.reasons);
-    warnings.push(...elec.warnings);
+  for (const path of boards.size ? boards : [null]) {
+    const board = { components: new Map([...graph.components].filter(([,c]) => c.path === path)),
+      padNets: (graph.padNets ?? []).filter(p => p.path === path) };
+    const local = new Map();
+    for (const p of prepared) {
+      const outV = p.target?.electrical?.outputVoltageV;
+      const pad = p.source?.signals?.VOUT ?? p.target?.signals?.VOUT;
+      if (outV === undefined || pad === undefined) continue;
+      const net = padNetFromGraph(board, p.r.designator, pad);
+      if (net) {
+        const key = net.trim().toLowerCase();
+        if (local.has(key) && local.get(key) !== outV) reasons.push(`${path} ${net} 存在相互冲突的输出电压`);
+        local.set(key, Number(outV));
+        railOverrides.set(boards.size > 1 ? `${path}::${key}` : key, Number(outV));
+      }
+    }
+    for (const p of prepared) {
+      const designator = p.r.designator;
+      const instances = [...board.components.values()].filter(c => c.designator === designator);
+      if (!instances.length && boards.size > 1) continue;
+      if (instances.length > 1) reasons.push(`${path} 存在重复位号 ${designator}，无法确认电气约束`);
+      const elec = checkElectrical({ designator, from: p.from, to: p.entry.to }, board, profiles, local);
+      electricalChecks.push(...elec.items.map(x => ({ ...x, path })));
+      reasons.push(...elec.reasons);
+      warnings.push(...elec.warnings);
+      const profilePads = new Set(Object.values(p.source?.signals ?? {}).map(String));
+      const used = new Set();
+      for (const pad of board.padNets) {
+        if (!pad.net) continue;
+        let id;
+        try { id = JSON.parse(pad.id); } catch { continue; }
+        if (id?.[0] === 'PAD_NET' && instances.some(c => String(c.id) === String(id[1]))) used.add(String(id[2]));
+      }
+      const uncovered = [...used].filter(n => !profilePads.has(n)).sort((a,b) => Number(a)-Number(b));
+      (p.entry.coverage ??= []).push({ path, connected: used.size, covered: used.size-uncovered.length, uncovered });
+      if (uncovered.length) warnings.push(`${designator}（${path}）有 ${uncovered.length} 个已接网焊盘未被档案覆盖，须人工核对：${uncovered.join(', ')}`);
+    }
   }
 
   for (const d of plan.preserve ?? []) {
@@ -512,6 +571,6 @@ export function adjudicate(plan, graph, profiles) {
     pinMap: adjudicated.pinRemap,
     electricalChecks,
     railOverrides: Object.fromEntries(railOverrides),
-    signalChecks: adjudicated.replacements.map((r) => ({ designator: r.designator, from: r.from, to: r.to, signalCount: r.signalCount })),
+    signalChecks: adjudicated.replacements.map((r) => ({ designator: r.designator, from: r.from, to: r.to, signalCount: r.signalCount, coverage: r.coverage ?? [] })),
   };
 }

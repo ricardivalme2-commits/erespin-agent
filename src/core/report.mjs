@@ -90,7 +90,10 @@ export function renderEcoMarkdown(report) {
     }
     if (report.adjudication.signalChecks.length) {
       L.push('- 引脚信号核验：');
-      for (const s of report.adjudication.signalChecks) L.push(`  - ${s.designator}: ${s.from} → ${s.to}，核验 ${s.signalCount} 个信号`);
+      for (const s of report.adjudication.signalChecks) {
+        L.push(`  - ${s.designator} · ${s.from} → ${s.to}，档案核对 ${s.signalCount} 个信号`);
+        for (const b of s.coverage ?? []) L.push(`    - ${b.path} 已接网焊盘覆盖 ${b.covered}/${b.connected}，待核对 ${b.uncovered.join('、') || '无'}`);
+      }
     }
     const elec = report.adjudication.electricalChecks ?? [];
     if (elec.length) {

@@ -35,7 +35,10 @@ function deviceTitleIndex(files) {
   for (const [path, file] of files) {
     for (const doc of documentsOf(file.records, path)) {
       if (doc.docType !== 'DEVICE') continue;
-      const title = doc.records.find((r) => r.shell.type === 'META')?.payload?.title;
+      const meta = doc.records.find((r) => r.shell.type === 'META')?.payload;
+      const title = meta?.title;
+      const value = nonEmpty(meta?.attributes?.Value);
+      if (value) titles.set(`${path}::${doc.uuid}::value`, value);
       if (typeof title === 'string' && title.trim()) titles.set(`${path}::${doc.uuid}`, title.trim());
     }
   }
@@ -107,7 +110,10 @@ export function buildGraph(files) {
             device: get('Device'),
             manufacturerPart: get('Manufacturer Part'),
             supplierPart: get('Supplier Part'),
+            // 分开保留实例与库默认值，避免把未写入的默认值当成 BOM 实例字段。
             value: get('Value'),
+            libraryValue: deviceTitles.get(`${path}::${get('Device')}::value`) ?? null,
+            explicitDeviceNames: [payloadAttr(rec, 'DeviceName'), get('DeviceName')].filter(nonEmpty).map(displayDevice),
             x: rec.payload.x ?? null,
             y: rec.payload.y ?? null,
             rotation: rec.payload.rotation ?? rec.payload.angle ?? null,

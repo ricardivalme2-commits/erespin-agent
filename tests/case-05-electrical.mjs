@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { assert, BASELINE, SCENARIOS, OUT, hashDir, sameDir } from './harness.mjs';
 import { runReSpin } from '../src/agent.mjs';
-import { loadProfiles, parseCapacitanceUf, capacitanceOnNet } from '../src/core/pinmap.mjs';
+import { adjudicate, loadProfiles, parseCapacitanceUf, capacitanceOnNet } from '../src/core/pinmap.mjs';
 import { loadProject } from '../src/core/records.mjs';
 import { buildGraph, displayDevice } from '../src/core/graph.mjs';
 
@@ -66,6 +66,34 @@ export default async function run() {
   const cap = capacitanceOnNet(baseGraphForCap, 'U2', '5');
   assert(cap.net === '3V3' && cap.totalUf === 0 && cap.caps.length === 0, `夹具 3V3 网络无电容应统计为 0µF：${JSON.stringify(cap)}`);
   checks.push('容值解析（nF/uF/µF/pF/EIA）与 VOUT 网络电容统计可用；夹具无电容时输出电容检查记为不满足设计提示但不阻断');
+
+  assert(parseCapacitanceUf('1mF') === 1000 && parseCapacitanceUf('1F') === 1e6, '毫法/法单位换算');
+  const profiles = loadProfiles();
+  function judge(vin, vout, to = 'LP5907MFX-3.3/NOPB') {
+    const g = structuredClone(baseGraphForCap);
+    for (const p of g.padNets) {
+      if (p.net === 'VCC') p.net = vin;
+      else if (p.net === '3V3') p.net = vout;
+    }
+    return adjudicate(planOf([{ designator:'U2', from:'ME6211C33M5G', to }], '换 U2'),g,profiles);
+  }
+  for (const [vin, pass] of [['5V',true],['5V5',true],['5V8',false],['5.51V',false],['1V8',false],['3V4',false],['VCC',true]]) {
+    const r = judge(vin,'3V3');
+    assert(r.accepted === pass, `VIN ${vin} 范围或压差判定错误`);
+  }
+  assert(judge('5V','VOUT_A').electricalChecks.some(x=>x.kind==='output-voltage' && x.passed===null), '未知 VOUT 不判定匹配');
+  assert(judge('5V','3V3','TLV75533PDBVR').accepted && !judge('5V8','3V3','TLV75533PDBVR').accepted,'TLV75533 范围边界');
+  const withCap = structuredClone(baseGraphForCap);
+  const path = 'pcb/Board1.epcb2';
+  for (const [id,libraryValue,other] of [['C7','10uF','GND'],['C8','100nF','GND'],['C9','100uF','VIN']]) {
+    withCap.components.set(id,{id,path,domain:'pcb',designator:id,libraryValue});
+    for (const [n,net] of ['3V3',other].entries()) withCap.padNets.push({path,net,id:JSON.stringify(['PAD_NET',id,String(n)])});
+  }
+  assert(capacitanceOnNet(withCap,'U2','5','2').totalUf===10.1, '对地电容按库值回填，排除跨轨电容');
+  withCap.components.get('C8').value='unknown';
+  const partial=capacitanceOnNet(withCap,'U2','5','2');
+  assert(partial.totalUf===null && partial.knownUf===10 && partial.unknown[0]==='C8','未知值与零分离');
+  checks.push('VIN 上下限、压差、未知网名、对地容值、分单位与 TLV75533PDBVR 档案回归');
 
   // 3. 同一计划更换 U1 与 U2：联合电源轨约束下均通过
   const both = await runReSpin({

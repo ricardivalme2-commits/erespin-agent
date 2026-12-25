@@ -1,5 +1,12 @@
 import { documentsOf, markDirty } from './records.mjs';
 
+function renamedAttribute(value, to) {
+  if (typeof value !== 'string' || !value.trim().startsWith('{')) return to;
+  const object = JSON.parse(value);
+  if (typeof object.name !== 'string') throw new Error('DeviceName 缺少 name，无法安全改写');
+  return JSON.stringify({ ...object, name: to });
+}
+
 /** 记录级写入：只改型号、料号、值、焊盘号；未改动的行保持原始字节。 */
 export function applyAdjudicated(files, adjudication) {
   const changeLog = [];
@@ -56,7 +63,8 @@ export function applyAdjudicated(files, adjudication) {
     for (const lineNo of rep.attrLineNos) {
       const rec = file.records.find((r) => r.lineNo === lineNo);
       if (!rec || rec.shell.type !== 'ATTR') continue;
-      const next = attrValues[rec.payload.key];
+      const next = rec.payload.key === 'DeviceName' ? renamedAttribute(rec.payload.value, rep.to)
+        : Object.hasOwn(attrValues, rec.payload.key) ? attrValues[rec.payload.key] : undefined;
       if (next === undefined || String(rec.payload.value) === String(next)) continue;
       log(rep.path, markDirty(file, lineNo, { value: next }, `同步 BOM 属性 ${rec.payload.key}`), 'schematic-bom-attr', rec.payload.key, { designator: rep.designator, field: rec.payload.key });
     }
@@ -128,6 +136,7 @@ function applyPcbSide(files, rep, adjudication, changeLog, log) {
         }
         if (rec.shell.type === 'ATTR' && rec.payload.parentId === matchedId) {
           const next = rec.payload.key === 'Designator' ? null
+            : rec.payload.key === 'DeviceName' ? renamedAttribute(rec.payload.value, rep.to)
             : rec.payload.key === 'Value' ? rep.target.value
             : rec.payload.key === 'Supplier Part' ? rep.target.supplierPart
             : rec.payload.key === 'Manufacturer Part' ? rep.target.manufacturerPart : null;
