@@ -19,8 +19,8 @@ export default async function run() {
     const config = join(OUT, 'mock-models.json'), suite = join(OUT, 'mock-suite.json'), output = join(OUT, 'mock-suite-output');
     writeFileSync(config, JSON.stringify([{ name: 'mock', model: 'mock', baseURL: `http://127.0.0.1:${server.address().port}/v1`, keyEnv: 'ERESPIN_TEST_KEY' }]));
     writeFileSync(suite, JSON.stringify({ project: BASELINE, cases: [
-      { id: 'accept', request: '换 U1', expect: { outcome: 'accepted', replacements: [{ designator: 'U1', to: 'STM32F103C8T6' }] } },
-      { id: 'locked', request: '换 U1', lock: ['U1'], expect: { outcome: 'rejected' } },
+      { id: 'accept', request: '把 U1 换成 STM32F103C8T6', expect: { outcome: 'accepted', replacements: [{ designator: 'U1', to: 'STM32F103C8T6' }] } },
+      { id: 'locked', request: '把 U1 换成 STM32F103C8T6', lock: ['U1'], expect: { outcome: 'rejected', code: 'LOCKED_COMPONENT_CHANGED', designator:'U1',target:'STM32F103C8T6' } },
     ] }));
     await promisify(execFile)(process.execPath, [join(ROOT, 'tools/run-model-suite.mjs'), config, suite, output, '2'], {
       env: { ...process.env, ERESPIN_TEST_KEY: 'local-mock', ERESPIN_OFFLINE: '1' }, timeout: 120000,
@@ -29,7 +29,7 @@ export default async function run() {
     assert(results.status === 'passed' && results.summary.total === 4 && results.summary.successRate === 1, '重复模型测试汇总');
     assert(results.summary.promptTokens === 40 && results.summary.completionTokens === 20, 'Token 汇总');
     const single = join(OUT, 'mock-single-comparison');
-    await promisify(execFile)(process.execPath, [join(ROOT, 'tools/compare-models.mjs'), config, BASELINE, '换 U1', single], {
+    await promisify(execFile)(process.execPath, [join(ROOT, 'tools/compare-models.mjs'), config, BASELINE, '把 U1 换成 STM32F103C8T6', single], {
       env: { ...process.env, ERESPIN_TEST_KEY: 'local-mock', ERESPIN_OFFLINE: '1' }, timeout: 120000,
     });
     const comparison = JSON.parse(readFileSync(join(single, 'comparison.json'), 'utf8'));

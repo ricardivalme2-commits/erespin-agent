@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { suiteSource } from './suite-source.mjs';
 import { runModelCase } from './run-model-case.mjs';
 import { evaluateCase, summarizeRuns, totalUsage, classifyRunFailure } from './model-suite-lib.mjs';
 
@@ -18,6 +19,7 @@ const out = resolve(output);
 if (!Array.isArray(models) || !models.length || !Array.isArray(suite.cases) || !suite.cases.length || !suite.project) throw new Error('配置或测试集格式错误');
 if (existsSync(out)) throw new Error(`输出目录已存在：${out}`);
 mkdirSync(out, { recursive: true });
+const source = suiteSource(root,models,suite);
 const results = [];
 for (const [mi, model] of models.entries()) {
   if (!model.model || !model.baseURL || !model.keyEnv || !process.env[model.keyEnv]) {
@@ -38,12 +40,18 @@ for (const [mi, model] of models.entries()) {
     const { child, cli, report } = runModelCase({ root, model, project: resolve(root, suite.project),
       request: test.request, outputDir: `${stem}-project`, reportPath, lock: test.lock });
     const verdict = evaluateCase(test.expect, cli, report, child.status);
+    if (test.expect.outcome === 'rejected' && existsSync(`${stem}-project`)) {
+      verdict.passed = false;
+      verdict.reason = '拒绝后输出工程仍存在';
+    }
     runs.push({ case: test.id, run: i + 1, ...verdict, failure: classifyRunFailure(verdict, cli, report), stage: cli?.stage ?? null, exitCode: child.status,
-      elapsedMs: Date.now() - started, usage: totalUsage(report?.llm), modelVersion: report?.llm?.version ?? null,
+      actual: report?.plan?.replacements?.map(r=>({designator:r?.designator,to:r?.to})),
+      refusal: report?.adjudication?.refusal ?? null, lockCodes: report?.verification?.lockCheck?.violations?.map(v=>v.code),
+      committed: Boolean(cli?.transaction?.committed), elapsedMs: Date.now() - started, usage: totalUsage(report?.llm), modelVersion: report?.llm?.version ?? null,
       report: existsSync(reportPath) ? reportPath : null });
   }
   results.push({ model: model.model, provider: model.name ?? null, status: runs.every((r) => r.passed) ? 'passed' : 'failed', summary: summarizeRuns(runs), runs });
 }
-writeFileSync(join(out, 'suite-results.json'), JSON.stringify({ suite: resolve(suitePath), project: suite.project, repeat, results }, null, 2));
+writeFileSync(join(out, 'suite-results.json'), JSON.stringify({ source, scope: 'metadata-only; EDA offline', suite: resolve(suitePath), project: suite.project, repeat, results }, null, 2));
 process.stdout.write(`结果：${join(out, 'suite-results.json')}\n`);
 if (results.some((r) => r.status !== 'passed')) process.exitCode = 1;
