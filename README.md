@@ -2,7 +2,7 @@
 
 已有的 `.eprj3` 工程要换料，哪些记录会跟着变？ReSpin 把自然语言转成换型计划，逐项核对用户授权、器件档案和板上网络，只向副本写入改动。审阅页可查看字段前后值、拒绝理由、存量问题和待核对的焊盘。
 
-#嘉立创EDA AI生态热身赛　·　[赛事](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)　·　[视频演示](https://www.bilibili.com/video/BV1bDUVzxEFX/)　·　[验收表](docs/acceptance.md)　·　[开发记录](docs/development.md)　·　[MIT 许可](LICENSE)
+#嘉立创EDA AI生态热身赛　·　[赛事](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)　·　[项目演示视频（抖音）](https://v.douyin.com/hToFxhEXGgM/)　·　[验收表](docs/acceptance.md)　·　[开发记录](docs/development.md)　·　[MIT 许可](LICENSE)
 
 ## 一条命令看演示
 
